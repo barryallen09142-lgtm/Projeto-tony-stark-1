@@ -9,18 +9,36 @@
     input, textarea, button { width: 100%; margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid #333; box-sizing: border-box; }
     input, textarea { background: #1e1e1e; color: #fff; }
     button { background: #2563eb; color: #fff; font-weight: bold; border: none; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .nota { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-top: 12px; border: 1px solid #2c2c2c; }
+    .resposta-ia { background: #172554; border: 1px solid #1d4ed8; padding: 10px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; font-size: 0.95rem; }
+    .acoes { display: flex; gap: 8px; margin-top: 10px; }
+    .acoes button { margin-top: 0; }
+    .btn-ia { background: #059669; }
+    .btn-apagar { background: #dc2626; }
   </style>
 </head>
 <body>
   <h2>Minhas Notas</h2>
+
+  <label for="senha">Senha pessoal da IA:</label>
+  <input id="senha" type="password" placeholder="Digite a MINHA_SENHA configurada no Render" oninput="salvarSenha()" />
+
   <input id="titulo" placeholder="Título da nota" />
   <textarea id="conteudo" rows="4" placeholder="Escreva sua anotação aqui..."></textarea>
   <button onclick="salvarNota()">Salvar Nota</button>
   <div id="lista"></div>
 
   <script>
+    // TROQUE APENAS O TRECHO ABAIXO PELO LINK DO SEU SERVIÇO NO RENDER:
+    const API_URL = "https://projeto-tony-stark-1-6.onrender.com";
+
     let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
+    document.getElementById("senha").value = localStorage.getItem("minha_senha_ia") || "";
+
+    function salvarSenha() {
+      localStorage.setItem("minha_senha_ia", document.getElementById("senha").value);
+    }
 
     function renderizar() {
       const lista = document.getElementById("lista");
@@ -28,7 +46,11 @@
         <div class="nota">
           <strong>${n.titulo}</strong>
           <p>${n.conteudo}</p>
-          <button style="background:#dc2626" onclick="apagarNota(${i})">Apagar</button>
+          ${n.respostaIA ? `<div class="resposta-ia"><strong>IA:</strong>\n${n.respostaIA}</div>` : ""}
+          <div class="acoes">
+            <button id="btn-ia-${i}" class="btn-ia" onclick="pedirIA(${i})">Pedir ajuda à IA</button>
+            <button class="btn-apagar" onclick="apagarNota(${i})">Apagar</button>
+          </div>
         </div>
       `).join("");
     }
@@ -37,7 +59,7 @@
       const titulo = document.getElementById("titulo").value.trim();
       const conteudo = document.getElementById("conteudo").value.trim();
       if (!titulo || !conteudo) return;
-      notas.unshift({ titulo, conteudo });
+      notas.unshift({ titulo, conteudo, respostaIA: "" });
       localStorage.setItem("minhas_notas", JSON.stringify(notas));
       document.getElementById("titulo").value = "";
       document.getElementById("conteudo").value = "";
@@ -48,6 +70,45 @@
       notas.splice(index, 1);
       localStorage.setItem("minhas_notas", JSON.stringify(notas));
       renderizar();
+    }
+
+    async function pedirIA(index) {
+      const senha = document.getElementById("senha").value.trim();
+      if (!senha) {
+        alert("Digite a sua senha pessoal antes de chamar a IA.");
+        return;
+      }
+
+      const btn = document.getElementById(`btn-ia-${index}`);
+      btn.disabled = true;
+      btn.textContent = "Pensando...";
+
+      try {
+        const nota = notas[index];
+        const resp = await fetch(`${API_URL}/ia`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-senha": senha
+          },
+          body: JSON.stringify({
+            texto: `Título: ${nota.titulo}\n\n${nota.conteudo}`
+          })
+        });
+
+        const dados = await resp.json();
+        if (!resp.ok) {
+          throw new Error(dados.detail || "Falha ao falar com o servidor.");
+        }
+
+        notas[index].respostaIA = dados.resposta;
+        localStorage.setItem("minhas_notas", JSON.stringify(notas));
+        renderizar();
+      } catch (err) {
+        alert("Erro: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "Pedir ajuda à IA";
+      }
     }
 
     renderizar();
