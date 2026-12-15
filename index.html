@@ -3,34 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minhas Notas Pessoais</title>
+  <title>Minhas Notas Inteligentes</title>
   <style>
-    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 16px; background: #121212; color: #f5f5f5; }
-    input, textarea, button { width: 100%; margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid #333; box-sizing: border-box; }
-    input, textarea { background: #1e1e1e; color: #fff; }
-    button { background: #2563eb; color: #fff; font-weight: bold; border: none; cursor: pointer; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .nota { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-top: 12px; border: 1px solid #2c2c2c; }
-    .resposta-ia { background: #172554; border: 1px solid #1d4ed8; padding: 10px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; font-size: 0.95rem; }
-    .acoes { display: flex; gap: 8px; margin-top: 10px; }
-    .acoes button { margin-top: 0; }
-    .btn-ia { background: #059669; }
-    .btn-apagar { background: #dc2626; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 640px; margin: 20px auto; padding: 0 16px 40px; background: #0f1115; color: #f3f4f6; line-height: 1.5; }
+    h2, h3 { margin-bottom: 8px; color: #fff; }
+    .card { background: #181b20; padding: 14px; border-radius: 12px; margin-top: 14px; border: 1px solid #2a2f3a; }
+    input, textarea, button { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid #323846; box-sizing: border-box; font-size: 0.95rem; }
+    input, textarea { background: #121418; color: #fff; }
+    input:focus, textarea:focus { outline: none; border-color: #3b82f6; }
+    button { background: #2563eb; color: #fff; font-weight: 600; border: none; cursor: pointer; transition: opacity 0.2s; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .nota-titulo { font-size: 1.05rem; font-weight: 700; color: #93c5fd; }
+    .nota-texto { white-space: pre-wrap; margin: 8px 0; color: #e5e7eb; }
+    .resposta-ia { background: #132238; border-left: 3px solid #3b82f6; padding: 12px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; font-size: 0.93rem; color: #dbeafe; }
+    .acoes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .acoes-grid button { margin-top: 0; padding: 8px 6px; font-size: 0.82rem; }
+    .btn-acao { background: #059669; }
+    .btn-geral { background: #7c3aed; }
+    .btn-apagar { background: #991b1b; margin-top: 8px; font-size: 0.82rem; padding: 7px; }
+    .pergunta-box { display: flex; gap: 6px; margin-top: 8px; }
+    .pergunta-box input { margin-top: 0; flex: 1; }
+    .pergunta-box button { margin-top: 0; width: auto; padding: 0 14px; background: #0284c7; }
+    .label-pequena { font-size: 0.82rem; color: #9ca3af; display: block; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <h2>Minhas Notas</h2>
+  <h2>Minhas Notas IA</h2>
 
-  <label for="senha">Senha pessoal da IA:</label>
-  <input id="senha" type="password" placeholder="Digite a MINHA_SENHA configurada no Render" oninput="salvarSenha()" />
+  <div class="card">
+    <span class="label-pequena">Senha pessoal (MINHA_SENHA no Render):</span>
+    <input id="senha" type="password" placeholder="Digite sua senha..." oninput="salvarSenha()" />
+  </div>
 
-  <input id="titulo" placeholder="Título da nota" />
-  <textarea id="conteudo" rows="4" placeholder="Escreva sua anotação aqui..."></textarea>
-  <button onclick="salvarNota()">Salvar Nota</button>
+  <!-- Assistente Geral com memória de todas as notas -->
+  <div class="card">
+    <h3>Cérebro Geral (Todas as Notas)</h3>
+    <span class="label-pequena">Pergunte algo cruzando tudo que você já anotou:</span>
+    <div class="pergunta-box">
+      <input id="pergunta-geral" placeholder="Ex: O que tenho pendente? Resuma minha semana..." />
+      <button id="btn-geral" class="btn-geral" onclick="perguntarGeral()">Perguntar</button>
+    </div>
+    <div id="resposta-geral" class="resposta-ia" style="display:none;"></div>
+  </div>
+
+  <!-- Criar nova nota -->
+  <div class="card">
+    <h3>Nova Anotação</h3>
+    <input id="titulo" placeholder="Título da nota" />
+    <textarea id="conteudo" rows="4" placeholder="Escreva suas ideias, tarefas ou rascunhos..."></textarea>
+    <button onclick="salvarNota()">Salvar Nota</button>
+  </div>
+
   <div id="lista"></div>
 
   <script>
-    // TROQUE APENAS O TRECHO ABAIXO PELO LINK DO SEU SERVIÇO NO RENDER:
+    // TROQUE APENAS O LINK ABAIXO PELO ENDEREÇO DO SEU SERVIÇO NO RENDER:
     const API_URL = "https://projeto-tony-stark-1-6.onrender.com";
 
     let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
@@ -40,17 +67,36 @@
       localStorage.setItem("minha_senha_ia", document.getElementById("senha").value);
     }
 
+    function montarContextoOutrasNotas(ignorarIndex = -1) {
+      return notas
+        .filter((_, idx) => idx !== ignorarIndex)
+        .slice(0, 15)
+        .map((n, idx) => `- [${n.titulo}]: ${n.conteudo.slice(0, 220)}`)
+        .join("\n");
+    }
+
     function renderizar() {
       const lista = document.getElementById("lista");
       lista.innerHTML = notas.map((n, i) => `
-        <div class="nota">
-          <strong>${n.titulo}</strong>
-          <p>${n.conteudo}</p>
-          ${n.respostaIA ? `<div class="resposta-ia"><strong>IA:</strong>\n${n.respostaIA}</div>` : ""}
-          <div class="acoes">
-            <button id="btn-ia-${i}" class="btn-ia" onclick="pedirIA(${i})">Pedir ajuda à IA</button>
-            <button class="btn-apagar" onclick="apagarNota(${i})">Apagar</button>
+        <div class="card">
+          <div class="nota-titulo">${n.titulo}</div>
+          <div class="nota-texto">${n.conteudo}</div>
+
+          <div class="acoes-grid">
+            <button class="btn-acao" onclick="acaoNota(${i}, 'Resuma esta nota de forma direta e destaque os pontos principais.')">Resumir</button>
+            <button class="btn-acao" onclick="acaoNota(${i}, 'Extraia todas as tarefas, pendências e próximos passos desta nota em formato de checklist.')">Tarefas</button>
+            <button class="btn-acao" onclick="acaoNota(${i}, 'Reescreva e organize este texto deixando-o mais claro, bem estruturado e profissional, mantendo o sentido original.')">Melhorar</button>
           </div>
+
+          <div class="pergunta-box">
+            <input id="pergunta-nota-${i}" placeholder="Pergunte ou peça algo sobre esta nota..." />
+            <button onclick="perguntarNaNota(${i})">Enviar</button>
+          </div>
+
+          <div id="status-nota-${i}" class="label-pequena" style="display:none;">Pensando...</div>
+          ${n.respostaIA ? `<div class="resposta-ia"><strong>Assistente:</strong>\n${n.respostaIA}</div>` : ""}
+
+          <button class="btn-apagar" onclick="apagarNota(${i})">Apagar nota</button>
         </div>
       `).join("");
     }
@@ -72,42 +118,75 @@
       renderizar();
     }
 
-    async function pedirIA(index) {
+    async function chamarBackend(texto, instrucao, contextoNotas) {
       const senha = document.getElementById("senha").value.trim();
-      if (!senha) {
-        alert("Digite a sua senha pessoal antes de chamar a IA.");
-        return;
-      }
+      if (!senha) throw new Error("Digite sua senha pessoal no topo primeiro.");
 
-      const btn = document.getElementById(`btn-ia-${index}`);
-      btn.disabled = true;
-      btn.textContent = "Pensando...";
+      const resp = await fetch(`${API_URL}/ia`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-senha": senha
+        },
+        body: JSON.stringify({
+          texto: texto,
+          instrucao: instrucao,
+          contexto_notas: contextoNotas
+        })
+      });
+
+      const dados = await resp.json();
+      if (!resp.ok) throw new Error(dados.detail || "Falha ao falar com o servidor.");
+      return dados.resposta;
+    }
+
+    async function acaoNota(index, instrucao) {
+      const status = document.getElementById(`status-nota-${index}`);
+      status.style.display = "block";
+      status.textContent = "Analisando nota e conectando ideias...";
 
       try {
         const nota = notas[index];
-        const resp = await fetch(`${API_URL}/ia`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-senha": senha
-          },
-          body: JSON.stringify({
-            texto: `Título: ${nota.titulo}\n\n${nota.conteudo}`
-          })
-        });
-
-        const dados = await resp.json();
-        if (!resp.ok) {
-          throw new Error(dados.detail || "Falha ao falar com o servidor.");
-        }
-
-        notas[index].respostaIA = dados.resposta;
+        const contexto = montarContextoOutrasNotas(index);
+        const resposta = await chamarBackend(`Título: ${nota.titulo}\n\n${nota.conteudo}`, instrucao, contexto);
+        notas[index].respostaIA = resposta;
         localStorage.setItem("minhas_notas", JSON.stringify(notas));
         renderizar();
       } catch (err) {
+        status.style.display = "none";
         alert("Erro: " + err.message);
+      }
+    }
+
+    function perguntarNaNota(index) {
+      const campo = document.getElementById(`pergunta-nota-${index}`);
+      const pergunta = campo.value.trim();
+      if (!pergunta) return;
+      acaoNota(index, pergunta);
+    }
+
+    async function perguntarGeral() {
+      const campo = document.getElementById("pergunta-geral");
+      const btn = document.getElementById("btn-geral");
+      const caixaResp = document.getElementById("resposta-geral");
+      const pergunta = campo.value.trim();
+      if (!pergunta) return;
+
+      btn.disabled = true;
+      btn.textContent = "...";
+      caixaResp.style.display = "block";
+      caixaResp.textContent = "Consultando todas as suas notas...";
+
+      try {
+        const todasNotas = notas.map(n => `### ${n.titulo}\n${n.conteudo}`).join("\n\n");
+        const resposta = await chamarBackend(todasNotas || "Nenhuma nota salva ainda.", pergunta, "");
+        caixaResp.textContent = resposta;
+      } catch (err) {
+        caixaResp.style.display = "none";
+        alert("Erro: " + err.message);
+      } finally {
         btn.disabled = false;
-        btn.textContent = "Pedir ajuda à IA";
+        btn.textContent = "Perguntar";
       }
     }
 
