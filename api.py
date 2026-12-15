@@ -29,7 +29,7 @@ async def processar_ia(pedido: PedidoIA, x_senha: str = Header(default="")):
     if not API_KEY:
         raise HTTPException(status_code=500, detail="Chave da IA não configurada no servidor.")
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={API_KEY}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
     payload = {
         "contents": [
             {
