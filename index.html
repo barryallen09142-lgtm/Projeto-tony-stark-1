@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minhas Notas Pessoais</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 16px; background: #121212; color: #f5f5f5; }
+    input, textarea, button { width: 100%; margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid #333; box-sizing: border-box; }
+    input, textarea { background: #1e1e1e; color: #fff; }
+    button { background: #2563eb; color: #fff; font-weight: bold; border: none; cursor: pointer; }
+    .nota { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-top: 12px; border: 1px solid #2c2c2c; }
+  </style>
+</head>
+<body>
+  <h2>Minhas Notas</h2>
+  <input id="titulo" placeholder="Título da nota" />
+  <textarea id="conteudo" rows="4" placeholder="Escreva sua anotação aqui..."></textarea>
+  <button onclick="salvarNota()">Salvar Nota</button>
+  <div id="lista"></div>
+
+  <script>
+    let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
+
+    function renderizar() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = notas.map((n, i) => `
+        <div class="nota">
+          <strong>${n.titulo}</strong>
+          <p>${n.conteudo}</p>
+          <button style="background:#dc2626" onclick="apagarNota(${i})">Apagar</button>
+        </div>
+      `).join("");
+    }
+
+    function salvarNota() {
+      const titulo = document.getElementById("titulo").value.trim();
+      const conteudo = document.getElementById("conteudo").value.trim();
+      if (!titulo || !conteudo) return;
+      notas.unshift({ titulo, conteudo });
+      localStorage.setItem("minhas_notas", JSON.stringify(notas));
+      document.getElementById("titulo").value = "";
+      document.getElementById("conteudo").value = "";
+      renderizar();
+    }
+
+    function apagarNota(index) {
+      notas.splice(index, 1);
+      localStorage.setItem("minhas_notas", JSON.stringify(notas));
+      renderizar();
+    }
+
+    renderizar();
+  </script>
+</body>
+</html>
