@@ -432,17 +432,23 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Notas salvas</div>
-          <button class="secondary small" id="refreshNotesBtn">Atualizar</button>
         </div>
         <div id="notesList"></div>
       </div>
     </section>
 
-    <!-- INTERFACE 4: JARVIS / STATUS -->
+    <!-- INTERFACE 4: JARVIS / CONFIGURAÇÃO -->
     <section id="view-jarvis" class="view">
       <div class="panel">
-        <div class="panel-title">Jarvis e Clima</div>
-        <p class="panel-sub">Controle de modo e voz separados da conversa.</p>
+        <div class="panel-title">Jarvis e Acesso</div>
+        <p class="panel-sub">Configure sua senha do backend e controle o modo de voz.</p>
+
+        <div class="item-card">
+          <div class="item-title">Senha pessoal (x-senha)</div>
+          <input id="senhaInput" type="password" placeholder="Digite sua MINHA_SENHA do Render..." style="margin-top:8px;" />
+          <button class="secondary small" id="saveSenhaBtn">Salvar senha</button>
+          <p class="panel-sub" id="senhaStatus" style="margin-top:8px; margin-bottom:0; font-size:0.78rem;"></p>
+        </div>
 
         <div class="item-card">
           <div class="item-title">Estado do Jarvis</div>
@@ -451,12 +457,6 @@
             <button class="secondary" id="toggleJarvisBtn">Alternar Jarvis On / Off</button>
             <button class="success" id="speakLastAiBtn">Ouvir última resposta</button>
           </div>
-        </div>
-
-        <div class="item-card">
-          <div class="item-title">Clima</div>
-          <p class="item-body" id="weatherDetailText">25°C · Parcialmente nublado</p>
-          <button class="secondary small" id="refreshWeatherBtn" style="margin-top:10px;">Atualizar clima</button>
         </div>
       </div>
     </section>
@@ -471,14 +471,14 @@
 
   <script>
     // Troque pela URL do seu backend no Render (sem barra no final)
-    const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
+    const API_BASE = "https://SEU-BACKEND-NO-RENDER.onrender.com";
 
-    let notes = [];
-    let tasks = [];
+    let notes = JSON.parse(localStorage.getItem("notas_ia_notes") || "[]");
+    let tasks = JSON.parse(localStorage.getItem("notas_ia_tasks") || "[]");
     let chatHistory = [
       {
         role: "ai",
-        text: "Olá! Sistema pronto. Escolha uma aba embaixo para usar Chat, Tarefas, Notas ou Jarvis."
+        text: "Olá! Tudo separado por abas. Se der erro 401, salve sua senha na aba Jarvis."
       }
     ];
     let jarvisOn = false;
@@ -488,7 +488,18 @@
     let isListening = false;
     let recognition = null;
 
-    // 1. Relógio no canto superior direito (sempre roda primeiro)
+    function getSenha() {
+      return localStorage.getItem("notas_ia_senha") || "";
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem("notas_ia_notes", JSON.stringify(notes));
+        localStorage.setItem("notas_ia_tasks", JSON.stringify(tasks));
+      } catch (_) {}
+    }
+
+    // Relógio no canto superior direito
     function updateClock() {
       try {
         const now = new Date();
@@ -501,21 +512,17 @@
     updateClock();
     setInterval(updateClock, 10000);
 
-    // 2. Troca de abas (sempre ativa e segura)
-    function setupTabs() {
-      const navBtns = document.querySelectorAll(".nav-btn");
-      navBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetId = btn.dataset.target;
-          navBtns.forEach((b) => b.classList.remove("active"));
-          document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-          btn.classList.add("active");
-          const viewEl = document.getElementById(targetId);
-          if (viewEl) viewEl.classList.add("active");
-        });
+    // Troca de abas
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.target;
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        const viewEl = document.getElementById(targetId);
+        if (viewEl) viewEl.classList.add("active");
       });
-    }
-    setupTabs();
+    });
 
     function escapeHtml(str) {
       return String(str || "")
@@ -550,6 +557,19 @@
       }
     }
 
+    // Senha
+    const senhaInput = document.getElementById("senhaInput");
+    const senhaStatus = document.getElementById("senhaStatus");
+    senhaInput.value = getSenha();
+    if (getSenha()) senhaStatus.textContent = "Senha salva neste aparelho.";
+
+    document.getElementById("saveSenhaBtn").addEventListener("click", () => {
+      const val = senhaInput.value.trim();
+      localStorage.setItem("notas_ia_senha", val);
+      senhaStatus.textContent = val ? "Senha salva!" : "Senha limpa.";
+    });
+
+    // Jarvis
     function syncJarvisUI() {
       const label = jarvisOn ? "🤖 Jarvis: On" : "🤖 Jarvis: Off";
       document.getElementById("jarvisTopBtn").textContent = label;
@@ -566,35 +586,7 @@
     document.getElementById("jarvisTopBtn").addEventListener("click", toggleJarvis);
     document.getElementById("toggleJarvisBtn").addEventListener("click", toggleJarvis);
 
-    async function loadWeather() {
-      try {
-        if (!API_BASE || API_BASE.includes("SEU-BACKEND-NO-RENDER")) return;
-        const res = await fetch(`${API_BASE}/weather`);
-        if (res.ok) {
-          const w = await res.json();
-          const text = `${w.temp ?? 25}°C · ${w.condition || "Parcialmente nublado"}`;
-          document.getElementById("weatherBadge").textContent = text;
-          document.getElementById("weatherDetailText").textContent = text;
-        }
-      } catch (_) {}
-    }
-    document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
-
     // --- NOTAS ---
-    async function loadNotes() {
-      try {
-        if (!API_BASE || API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
-          renderNotes();
-          return;
-        }
-        const res = await fetch(`${API_BASE}/notes`);
-        if (res.ok) {
-          notes = await res.json();
-        }
-      } catch (_) {}
-      renderNotes();
-    }
-
     function renderNotes() {
       const box = document.getElementById("notesList");
       if (!notes.length) {
@@ -612,48 +604,21 @@
         .join("");
     }
 
-    document.getElementById("saveNoteBtn").addEventListener("click", async () => {
+    document.getElementById("saveNoteBtn").addEventListener("click", () => {
       const titleEl = document.getElementById("noteTitle");
       const contentEl = document.getElementById("noteContent");
       const title = titleEl.value.trim();
       const content = contentEl.value.trim();
       if (!title && !content) return;
 
-      let item = { title, content };
-      try {
-        if (API_BASE && !API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
-          const res = await fetch(`${API_BASE}/notes`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, content }),
-          });
-          if (res.ok) item = await res.json();
-        }
-      } catch (_) {}
-
-      notes.unshift(item);
+      notes.unshift({ title, content });
+      saveLocalState();
       titleEl.value = "";
       contentEl.value = "";
       renderNotes();
     });
 
-    document.getElementById("refreshNotesBtn").addEventListener("click", loadNotes);
-
     // --- TAREFAS ---
-    async function loadTasks() {
-      try {
-        if (!API_BASE || API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
-          renderTasks();
-          return;
-        }
-        const res = await fetch(`${API_BASE}/tasks`);
-        if (res.ok) {
-          tasks = await res.json();
-        }
-      } catch (_) {}
-      renderTasks();
-    }
-
     function renderTasks() {
       const box = document.getElementById("tasksList");
       if (!tasks.length) {
@@ -665,64 +630,42 @@
           (t, idx) => `
           <div class="task-row">
             <label class="task-left">
-              <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${idx}, ${t.id ?? "null"}, this.checked)" />
+              <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${idx}, this.checked)" />
               <span class="${t.done ? "task-done" : ""}">${escapeHtml(t.title)}</span>
             </label>
-            <button class="danger small" onclick="deleteTask(${idx}, ${t.id ?? "null"})">✕</button>
+            <button class="danger small" onclick="deleteTask(${idx})">✕</button>
           </div>`
         )
         .join("");
     }
 
-    async function addTaskDirect(title) {
+    function addTaskDirect(title) {
       const clean = String(title || "").trim();
       if (!clean) return;
-      let taskObj = { id: Date.now(), title: clean, done: false };
-      try {
-        if (API_BASE && !API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
-          const res = await fetch(`${API_BASE}/tasks`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title: clean, done: false }),
-          });
-          if (res.ok) taskObj = await res.json();
-        }
-      } catch (_) {}
-      tasks.unshift(taskObj);
+      tasks.unshift({ id: Date.now(), title: clean, done: false });
+      saveLocalState();
       renderTasks();
     }
 
-    window.toggleTask = async function (idx, id, done) {
+    window.toggleTask = function (idx, done) {
       tasks[idx].done = done;
+      saveLocalState();
       renderTasks();
-      if (id !== null && API_BASE && !API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
-        try {
-          await fetch(`${API_BASE}/tasks/${id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ done }),
-          });
-        } catch (_) {}
-      }
     };
 
-    window.deleteTask = async function (idx, id) {
+    window.deleteTask = function (idx) {
       tasks.splice(idx, 1);
+      saveLocalState();
       renderTasks();
-      if (id !== null && API_BASE && !API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
-        try {
-          await fetch(`${API_BASE}/tasks/${id}`, { method: "DELETE" });
-        } catch (_) {}
-      }
     };
 
-    document.getElementById("addTaskBtn").addEventListener("click", async () => {
+    document.getElementById("addTaskBtn").addEventListener("click", () => {
       const input = document.getElementById("taskInput");
-      await addTaskDirect(input.value);
+      addTaskDirect(input.value);
       input.value = "";
     });
 
-    // --- VOZ E MODO LIGAÇÃO (INICIALIZAÇÃO PROTEGIDA) ---
+    // --- VOZ E MODO LIGAÇÃO ---
     const micBtn = document.getElementById("micBtn");
     const micStatus = document.getElementById("micStatus");
     const callModeBtn = document.getElementById("callModeBtn");
@@ -840,24 +783,7 @@
       }
     });
 
-    // --- CHAT IA ---
-    function extractReplyText(data) {
-      if (!data) return "";
-      if (typeof data === "string") return data.trim();
-      const candidate =
-        data.reply ??
-        data.response ??
-        data.answer ??
-        data.text ??
-        data.mensagem ??
-        data.output ??
-        "";
-      if (typeof candidate === "string" && candidate.trim()) {
-        return candidate.trim();
-      }
-      return `JSON recebido (${JSON.stringify(data)})`;
-    }
-
+    // --- CHAT IA (/ia) ---
     function renderChat() {
       const box = document.getElementById("chatList");
       if (!chatHistory.length) {
@@ -892,11 +818,19 @@
     window.speakIndex = (i) => speakText(chatHistory[i]?.text || "");
     window.copyIndex = (i) => navigator.clipboard?.writeText(chatHistory[i]?.text || "");
 
-    window.turnReplyIntoTask = async (i) => {
+    window.turnReplyIntoTask = (i) => {
       const text = chatHistory[i]?.text || "";
       if (!text) return;
-      await addTaskDirect(text.split("\n")[0].slice(0, 120));
+      addTaskDirect(text.split("\n")[0].slice(0, 120));
     };
+
+    function buildContexto() {
+      const hora = document.getElementById("clockBadge")?.textContent || "";
+      const clima = document.getElementById("weatherBadge")?.textContent || "";
+      const resumoNotas = notes.slice(0, 5).map((n) => `- ${n.title}: ${n.content}`).join("\n");
+      const resumoTarefas = tasks.slice(0, 8).map((t) => `- [${t.done ? "x" : " "}] ${t.title}`).join("\n");
+      return `Horário: ${hora}\nClima: ${clima}\nJarvis: ${jarvisOn ? "On" : "Off"}\nTarefas:\n${resumoTarefas}\nNotas recentes:\n${resumoNotas}`;
+    }
 
     async function sendChatMessage(overrideText = null, fromCall = false) {
       const input = document.getElementById("chatInput");
@@ -914,13 +848,24 @@
 
       let reply = "";
       try {
-        const res = await fetch(`${API_BASE}/chat`, {
+        const historicoFormatado = chatHistory.slice(-12).map((m) => ({
+          role: m.role === "user" ? "user" : "assistant",
+          text: m.text,
+        }));
+
+        const res = await fetch(`${API_BASE}/ia`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-senha": getSenha(),
+          },
           body: JSON.stringify({
-            message: text,
-            mode: jarvisOn ? "On" : "Off",
-            call_mode: callModeActive || fromCall,
+            texto: text,
+            instrucao: fromCall || callModeActive
+              ? "Responda de forma clara e direta para conversa por voz."
+              : "Responda à mensagem do usuário no chat.",
+            contexto_notas: buildContexto(),
+            historico: historicoFormatado,
           }),
         });
 
@@ -934,15 +879,20 @@
 
         if (!res.ok) {
           const detail =
-            (parsed && typeof parsed === "object" && (parsed.detail || parsed.error || parsed.message)) ||
+            (parsed && typeof parsed === "object" && (parsed.detail || parsed.error)) ||
             rawText ||
             `HTTP ${res.status}`;
-          reply = `Erro ${res.status} do backend: ${detail}`;
+          reply = `Erro ${res.status}: ${detail}`;
+        } else if (parsed && typeof parsed === "object") {
+          reply = (parsed.resposta || "").trim() || "A IA retornou vazio.";
+          if (parsed.acao === "criar_tarefa" && parsed.tarefa_titulo) {
+            addTaskDirect(parsed.tarefa_titulo);
+          }
         } else {
-          reply = extractReplyText(parsed) || `Resposta vazia (HTTP ${res.status}).`;
+          reply = String(parsed || "").trim() || "Sem resposta.";
         }
       } catch (err) {
-        reply = `Falha de rede ao acessar ${API_BASE}: ${err?.message || "verifique o URL e o Render"}.`;
+        reply = `Falha de conexão com ${API_BASE}: ${err?.message || "verifique o URL e o Render"}.`;
       }
 
       lastAiReply = reply;
@@ -975,9 +925,8 @@
     });
 
     renderChat();
-    loadNotes();
-    loadTasks();
-    loadWeather();
+    renderNotes();
+    renderTasks();
   </script>
 </body>
 </html>
