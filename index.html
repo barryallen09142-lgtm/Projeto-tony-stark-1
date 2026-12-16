@@ -25,42 +25,77 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 640px;
       margin: 0 auto;
-      padding: 14px 14px 165px;
+      padding: 10px 14px 165px;
       background: radial-gradient(circle at 50% 25%, #131c31 0%, var(--bg) 65%);
       min-height: 100vh;
       color: var(--text);
       line-height: 1.5;
     }
 
+    body.modo-antigo {
+      background: #0f1115;
+    }
+
+    /* Relógio pequeno no canto superior direito */
+    .relogio-canto {
+      position: fixed;
+      top: 6px;
+      right: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(15, 18, 26, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      padding: 2px 8px;
+      z-index: 40;
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+
+    /* Barra superior */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 2px 12px;
+      padding: 18px 2px 10px;
       flex-wrap: wrap;
     }
-    .topbar-left {
+    .topbar-left, .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .app-title {
+    .menu-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 1.05rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .app-title {
+      font-size: 1.02rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
     }
     .clima-pill {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
+      padding: 4px 10px;
+      font-size: 0.76rem;
       color: #bfdbfe;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
     }
     .icon-btn {
@@ -68,8 +103,8 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.78rem;
+      padding: 5px 10px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -77,6 +112,89 @@
       border-color: var(--ok);
       color: #6ee7b7;
       background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Gaveta lateral do menu superior esquerdo */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 50;
+    }
+    .drawer-backdrop.aberta { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 280px;
+      max-width: 82vw;
+      height: 100%;
+      background: #121620;
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      z-index: 60;
+      transition: left 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .drawer.aberta { left: 0; }
+    .drawer-titulo {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .drawer-item.ativa {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .drawer-secao {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-top: 6px;
+    }
+
+    /* Tela de senha ao entrar */
+    .auth-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 15, 0.92);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .auth-modal.visivel { display: flex; }
+    .auth-box {
+      width: 100%;
+      max-width: 400px;
+      background: #141821;
+      border: 1px solid #2e384e;
+      border-radius: 16px;
+      padding: 18px;
     }
 
     .call-banner {
@@ -88,9 +206,9 @@
       border: 1px solid rgba(16, 185, 129, 0.45);
       color: #d1fae5;
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       margin-bottom: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
     .call-banner.ativa { display: flex; }
     .btn-hangup {
@@ -98,19 +216,22 @@
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
+      padding: 5px 11px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .card {
-      background: rgba(20, 24, 33, 0.92);
+      background: rgba(20, 24, 33, 0.94);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 14px;
       margin-top: 12px;
+    }
+    body.modo-antigo .card {
+      background: #181b20;
+      border-radius: 12px;
     }
     .card-encerrada {
       background: rgba(16, 20, 28, 0.85);
@@ -118,14 +239,14 @@
       opacity: 0.92;
     }
 
-    h3 { margin: 0 0 6px; font-size: 0.98rem; }
+    h3 { margin: 0 0 6px; font-size: 0.96rem; }
     .label-pequena { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 4px; }
 
     input, textarea {
       width: 100%;
       margin-top: 8px;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: #0e1117;
       color: var(--text);
@@ -145,9 +266,8 @@
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Área de Chat contínuo */
     .chat-box {
-      background: rgba(17, 21, 30, 0.94);
+      background: rgba(17, 21, 30, 0.95);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 12px;
@@ -160,11 +280,7 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-    .chat-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #e5e7eb;
-    }
+    .chat-title { font-size: 0.88rem; font-weight: 700; }
     .chat-mensagens {
       display: flex;
       flex-direction: column;
@@ -206,6 +322,42 @@
     .btn-copiar { padding: 4px 9px; font-size: 0.75rem; background: #1e3a8a; border: 1px solid #3b82f6; }
     .btn-falar { padding: 4px 9px; font-size: 0.75rem; background: #047857; border: 1px solid #10b981; }
     .btn-limpar-chat { padding: 4px 9px; font-size: 0.74rem; background: #262e3f; border: 1px solid #374151; }
+
+    /* Tarefas */
+    .tarefa-linha {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #0e121a;
+      border: 1px solid #222a3a;
+      margin-top: 8px;
+    }
+    .tarefa-esq {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+    .tarefa-esq input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+    .tarefa-texto { font-size: 0.9rem; }
+    .tarefa-texto.concluida {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .btn-pequeno-vermelho {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      background: #991b1b;
+    }
 
     .acoes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
     .btn-acao { background: #059669; }
@@ -326,16 +478,68 @@
   </style>
 </head>
 <body>
+  <!-- Relógio pequeno bem no canto superior direito -->
+  <div id="relogio-canto" class="relogio-canto">--:--</div>
+
+  <!-- Menu lateral superior esquerdo -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="fecharMenu()"></div>
+  <aside id="drawer" class="drawer">
+    <div class="drawer-titulo">
+      <span>Menu</span>
+      <button class="icon-btn" onclick="fecharMenu()">✕</button>
+    </div>
+
+    <span class="drawer-secao">Navegação</span>
+    <button id="nav-chats" class="drawer-item ativa" onclick="irParaSecao('chats')">
+      <span>💬 Chats</span>
+      <span id="badge-qtd-chat">0</span>
+    </button>
+    <button id="nav-tarefas" class="drawer-item" onclick="irParaSecao('tarefas')">
+      <span>✅ Tarefas</span>
+      <span id="badge-qtd-tarefas">0</span>
+    </button>
+
+    <span class="drawer-secao">Interface</span>
+    <button id="btn-ui-nova" class="drawer-item ativa" onclick="escolherInterface('nova')">
+      <span>✨ Interface Nova</span>
+      <span>Ativa</span>
+    </button>
+    <button id="btn-ui-antiga" class="drawer-item" onclick="escolherInterface('antiga')">
+      <span>🗂️ Interface Antiga</span>
+      <span>Clássica</span>
+    </button>
+
+    <span class="drawer-secao">Segurança</span>
+    <button class="drawer-item" onclick="abrirModalSenha(true)">
+      <span>🔐 Senha do Render</span>
+      <span>Editar</span>
+    </button>
+  </aside>
+
+  <!-- Modal de senha ao entrar no site/aplicativo -->
+  <div id="auth-modal" class="auth-modal">
+    <div class="auth-box">
+      <h3>Acesso ao aplicativo</h3>
+      <span class="label-pequena">Digite a senha pessoal (MINHA_SENHA configurada no Render):</span>
+      <input id="senha-modal" type="password" placeholder="Sua senha do Render..." onkeydown="if(event.key==='Enter') confirmarSenhaEntrada()" />
+      <div class="acoes-rodape-dois">
+        <button onclick="confirmarSenhaEntrada()">Entrar</button>
+        <button id="btn-fechar-modal" class="btn-editar" onclick="fecharModalSenha()">Depois</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra superior -->
   <div class="topbar">
     <div class="topbar-left">
+      <button class="menu-btn" onclick="abrirMenu()" title="Abrir menu">☰</button>
       <span class="app-title">Notas IA</span>
       <button class="clima-pill" onclick="carregarClima()" title="Atualizar clima">
         <span id="clima-texto">Carregando clima...</span>
       </button>
     </div>
-    <div class="topbar-left">
-      <button id="btn-auto-voz" class="icon-btn" onclick="alternarAutoVoz()" title="Ler respostas automaticamente">🔊 Auto: Off</button>
-      <button class="icon-btn" onclick="alternarConfig()">Senha</button>
+    <div class="topbar-right">
+      <button id="btn-auto-voz" class="icon-btn" onclick="alternarAutoVoz()" title="Voz estilo Jarvis automática">🤖 Jarvis: Off</button>
     </div>
   </div>
 
@@ -344,20 +548,27 @@
     <button class="btn-hangup" onclick="encerrarLigacao()">Desligar</button>
   </div>
 
-  <div id="painel-config" class="card" style="display:none;">
-    <span class="label-pequena">Senha pessoal (MINHA_SENHA no Render):</span>
-    <input id="senha" type="password" placeholder="Digite sua senha..." oninput="salvarSenha()" />
+  <!-- Bloco de Tarefas -->
+  <div id="bloco-tarefas" class="card">
+    <h3>Tarefas</h3>
+    <span class="label-pequena">Adicione ou peça para a IA executar e jogar aqui automaticamente:</span>
+    <div class="pergunta-nota-box">
+      <input id="nova-tarefa-input" placeholder="Nova tarefa..." onkeydown="if(event.key==='Enter') adicionarTarefaManual()" />
+      <button onclick="adicionarTarefaManual()">Adicionar</button>
+    </div>
+    <div id="lista-tarefas"></div>
   </div>
 
-  <!-- Conversa contínua em chat -->
+  <!-- Bloco de Chat contínuo -->
   <div id="bloco-chat" class="chat-box" style="display:none;">
     <div class="chat-header">
-      <span class="chat-title">Conversa em chat</span>
+      <span class="chat-title">Chat com IA</span>
       <button class="btn-limpar-chat" onclick="limparChat()">Limpar chat</button>
     </div>
     <div id="chat-mensagens" class="chat-mensagens"></div>
   </div>
 
+  <!-- Criar nova nota -->
   <div id="painel-nova-nota" class="card" style="display:none;">
     <h3>Nova anotação</h3>
     <input id="titulo" placeholder="Título da nota" />
@@ -368,8 +579,10 @@
     </div>
   </div>
 
+  <!-- Notas ativas -->
   <div id="lista-ativas"></div>
 
+  <!-- Notas guardadas / encerradas -->
   <div id="bloco-encerradas" class="secao-arquivadas" style="display:none;">
     <button class="toggle-arquivadas" onclick="alternarEncerradas()">
       <span id="titulo-encerradas">Notas guardadas (0)</span>
@@ -378,7 +591,8 @@
     <div id="lista-encerradas" style="display:none;"></div>
   </div>
 
-  <div class="bottom-dock">
+  <!-- Dock inferior (Interface Nova) -->
+  <div id="dock-nova" class="bottom-dock">
     <div class="dock-inner">
       <div class="mode-chips">
         <div class="chips-grupo">
@@ -392,10 +606,10 @@
         <input
           id="pergunta-geral"
           class="capsule-input"
-          placeholder="Converse no chat ou toque no microfone..."
+          placeholder="Fale ou escreva uma tarefa/pergunta..."
           onkeydown="if(event.key==='Enter') perguntarGeral()"
         />
-        <button id="btn-mic" class="capsule-circle" onclick="alternarLigacaoVoz()" title="Iniciar/desligar ligação por voz">🎤</button>
+        <button id="btn-mic" class="capsule-circle" onclick="alternarLigacaoVoz()" title="Ligação ao vivo por voz">🎤</button>
         <button id="btn-geral" class="capsule-circle send-btn" onclick="perguntarGeral()" title="Enviar">➤</button>
       </div>
     </div>
@@ -405,7 +619,11 @@
     const API_URL = "https://projeto-tony-stark-1-6.onrender.com";
 
     let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
+    let tarefas = JSON.parse(localStorage.getItem("minhas_tarefas_ia") || "[]");
     let historicoChat = JSON.parse(localStorage.getItem("historico_chat_ia") || "[]");
+    let senhaSalva = localStorage.getItem("minha_senha_ia") || "";
+    let interfaceAtual = localStorage.getItem("interface_estilo_ia") || "nova";
+
     let editandoIndex = null;
     let mostrarEncerradas = false;
     let modoAtual = "chat";
@@ -417,15 +635,152 @@
     let enviandoPorVoz = false;
     let autoVoz = localStorage.getItem("auto_voz_ia") === "true";
 
-    document.getElementById("senha").value = localStorage.getItem("minha_senha_ia") || "";
-    atualizarBotaoAutoVoz();
+    function atualizarRelogio() {
+      const agora = new Date();
+      const hh = String(agora.getHours()).padStart(2, "0");
+      const mm = String(agora.getMinutes()).padStart(2, "0");
+      document.getElementById("relogio-canto").textContent = `${hh}:${mm}`;
+    }
+
+    function obterSaudacaoPorHorario() {
+      const h = new Date().getHours();
+      if (h >= 5 && h < 12) return "Olá, bom dia!";
+      if (h >= 12 && h < 18) return "Olá, boa tarde!";
+      return "Olá, boa noite!";
+    }
+
+    function abrirModalSenha(forcarEdicao = false) {
+      fecharMenu();
+      const modal = document.getElementById("auth-modal");
+      const input = document.getElementById("senha-modal");
+      const btnFechar = document.getElementById("btn-fechar-modal");
+      input.value = senhaSalva;
+      btnFechar.style.display = forcarEdicao ? "inline-block" : (senhaSalva ? "inline-block" : "none");
+      modal.classList.add("visivel");
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function fecharModalSenha() {
+      document.getElementById("auth-modal").classList.remove("visivel");
+    }
+
+    function confirmarSenhaEntrada() {
+      const valor = document.getElementById("senha-modal").value.trim();
+      if (!valor) {
+        alert("Digite a senha do Render para continuar.");
+        return;
+      }
+      senhaSalva = valor;
+      localStorage.setItem("minha_senha_ia", senhaSalva);
+      fecharModalSenha();
+    }
+
+    function abrirMenu() {
+      document.getElementById("drawer").classList.add("aberta");
+      document.getElementById("drawer-backdrop").classList.add("aberta");
+    }
+
+    function fecharMenu() {
+      document.getElementById("drawer").classList.remove("aberta");
+      document.getElementById("drawer-backdrop").classList.remove("aberta");
+    }
+
+    function irParaSecao(secao) {
+      fecharMenu();
+      if (secao === "tarefas") {
+        definirModo("tarefas");
+        document.getElementById("bloco-tarefas").scrollIntoView({ behavior: "smooth" });
+      } else {
+        definirModo("chat");
+        document.getElementById("bloco-chat").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function escolherInterface(estilo) {
+      interfaceAtual = estilo === "antiga" ? "antiga" : "nova";
+      localStorage.setItem("interface_estilo_ia", interfaceAtual);
+      aplicarEstiloInterface();
+      fecharMenu();
+    }
+
+    function aplicarEstiloInterface() {
+      const ehAntiga = interfaceAtual === "antiga";
+      document.body.classList.toggle("modo-antigo", ehAntiga);
+      document.getElementById("dock-nova").style.display = ehAntiga ? "none" : "block";
+      document.getElementById("painel-nova-nota").style.display = ehAntiga ? "block" : "none";
+      document.getElementById("btn-ui-nova").classList.toggle("ativa", !ehAntiga);
+      document.getElementById("btn-ui-antiga").classList.toggle("ativa", ehAntiga);
+      document.body.style.paddingBottom = ehAntiga ? "40px" : "165px";
+    }
 
     function persistirNotas() {
       localStorage.setItem("minhas_notas", JSON.stringify(notas));
     }
 
+    function persistirTarefas() {
+      localStorage.setItem("minhas_tarefas_ia", JSON.stringify(tarefas));
+      atualizarContadoresMenu();
+    }
+
     function persistirChat() {
       localStorage.setItem("historico_chat_ia", JSON.stringify(historicoChat.slice(-24)));
+      atualizarContadoresMenu();
+    }
+
+    function atualizarContadoresMenu() {
+      document.getElementById("badge-qtd-chat").textContent = String(historicoChat.length);
+      document.getElementById("badge-qtd-tarefas").textContent = String(tarefas.filter((t) => !t.concluida).length);
+    }
+
+    function adicionarTarefa(tituloTarefa) {
+      const limpo = (tituloTarefa || "").trim();
+      if (!limpo) return;
+      tarefas.unshift({
+        id: Date.now() + Math.random(),
+        titulo: limpo,
+        concluida: false,
+        criadaEm: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      });
+      persistirTarefas();
+      renderizarTarefas();
+    }
+
+    function adicionarTarefaManual() {
+      const input = document.getElementById("nova-tarefa-input");
+      const val = input.value.trim();
+      if (!val) return;
+      adicionarTarefa(val);
+      input.value = "";
+    }
+
+    function alternarTarefa(index) {
+      if (!tarefas[index]) return;
+      tarefas[index].concluida = !tarefas[index].concluida;
+      persistirTarefas();
+      renderizarTarefas();
+    }
+
+    function apagarTarefa(index) {
+      tarefas.splice(index, 1);
+      persistirTarefas();
+      renderizarTarefas();
+    }
+
+    function renderizarTarefas() {
+      const lista = document.getElementById("lista-tarefas");
+      if (!tarefas.length) {
+        lista.innerHTML = `<span class="label-pequena">Nenhuma tarefa registrada ainda.</span>`;
+        return;
+      }
+      lista.innerHTML = tarefas.map((t, i) => `
+        <div class="tarefa-linha">
+          <div class="tarefa-esq">
+            <input type="checkbox" ${t.concluida ? "checked" : ""} onchange="alternarTarefa(${i})" />
+            <span class="tarefa-texto ${t.concluida ? "concluida" : ""}">${escaparHtml(t.titulo)}</span>
+          </div>
+          <button class="btn-pequeno-vermelho" onclick="apagarTarefa(${i})">✕</button>
+        </div>
+      `).join("");
     }
 
     function renderizarChat() {
@@ -466,11 +821,6 @@
       renderizarChat();
     }
 
-    function alternarConfig() {
-      const el = document.getElementById("painel-config");
-      el.style.display = el.style.display === "none" ? "block" : "none";
-    }
-
     function abrirNovaNota() {
       const el = document.getElementById("painel-nova-nota");
       el.style.display = "block";
@@ -479,19 +829,23 @@
     }
 
     function fecharNovaNota() {
-      document.getElementById("painel-nova-nota").style.display = "none";
+      if (interfaceAtual === "nova") {
+        document.getElementById("painel-nova-nota").style.display = "none";
+      }
     }
 
     function definirModo(modo) {
       modoAtual = modo;
       document.getElementById("chip-chat").classList.toggle("ativa", modo === "chat");
       document.getElementById("chip-tarefas").classList.toggle("ativa", modo === "tarefas");
+      document.getElementById("nav-chats").classList.toggle("ativa", modo === "chat");
+      document.getElementById("nav-tarefas").classList.toggle("ativa", modo === "tarefas");
       renderizar();
     }
 
     function atualizarBotaoAutoVoz() {
       const btn = document.getElementById("btn-auto-voz");
-      btn.textContent = autoVoz ? "🔊 Auto: On" : "🔊 Auto: Off";
+      btn.textContent = autoVoz ? "🤖 Jarvis: On" : "🤖 Jarvis: Off";
       btn.classList.toggle("ativo", autoVoz);
     }
 
@@ -524,6 +878,27 @@
         .trim();
     }
 
+    function escolherVozEstiloJarvis() {
+      if (!("speechSynthesis" in window)) return null;
+      const vozes = window.speechSynthesis.getVoices() || [];
+      if (!vozes.length) return null;
+
+      const ptVozes = vozes.filter((v) => /pt(-|_)?(BR|PT)?/i.test(v.lang));
+      const pool = ptVozes.length ? ptVozes : vozes;
+
+      const nomesMasculinos = [
+        "daniel", "felipe", "mateus", "antonio", "antónio", "ricardo",
+        "bruno", "lucas", "joao", "joão", "paulo", "gustavo", "male", "man", "jarvis"
+      ];
+
+      const masculina = pool.find((v) => {
+        const n = (v.name || "").toLowerCase();
+        return nomesMasculinos.some((chave) => n.includes(chave));
+      });
+
+      return masculina || pool[0];
+    }
+
     function pararFala() {
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -549,8 +924,11 @@
 
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(limpo);
-      utterance.lang = "pt-BR";
-      utterance.rate = 1.05;
+      const vozJarvis = escolherVozEstiloJarvis();
+      if (vozJarvis) utterance.voice = vozJarvis;
+      utterance.lang = (vozJarvis && vozJarvis.lang) || "pt-BR";
+      utterance.pitch = 0.82;
+      utterance.rate = 1.02;
 
       const btnParar = document.getElementById("btn-parar-fala");
       let finalizado = false;
@@ -563,7 +941,7 @@
 
       utterance.onstart = () => {
         btnParar.style.display = "inline-block";
-        if (emLigacao) atualizarStatusLigacao("🔊 IA falando...");
+        if (emLigacao) atualizarStatusLigacao("🤖 Jarvis falando...");
       };
       utterance.onend = concluir;
       utterance.onerror = concluir;
@@ -649,10 +1027,6 @@
       );
     }
 
-    function salvarSenha() {
-      localStorage.setItem("minha_senha_ia", document.getElementById("senha").value);
-    }
-
     function montarContextoOutrasNotas(ignorarIndex = -1) {
       return notas
         .filter((n, idx) => idx !== ignorarIndex && !n.encerrada)
@@ -663,9 +1037,13 @@
 
     function montarContextoCompleto(contextoNotas = "") {
       const agora = new Date().toLocaleString("pt-BR");
+      const saudacaoSugerida = obterSaudacaoPorHorario();
+      const resumoTarefas = tarefas.slice(0, 15).map((t) => `- [${t.concluida ? "OK" : "PENDENTE"}] ${t.titulo}`).join("\n");
       return [
         `Data e hora atual do usuário: ${agora}`,
+        `Saudação adequada ao horário atual: ${saudacaoSugerida} (não use "senhor Alex")`,
         `Clima atual exibido na interface: ${climaAtual}`,
+        resumoTarefas ? `Tarefas atuais:\n${resumoTarefas}` : "",
         contextoNotas ? `Notas ativas:\n${contextoNotas}` : ""
       ].filter(Boolean).join("\n\n");
     }
@@ -818,11 +1196,7 @@
         }
       });
 
-      listaAtivas.innerHTML = htmlAtivas.join("") || (
-        modoAtual === "tarefas"
-          ? `<div class="card"><span class="label-pequena">Nenhuma nota com palavra-chave de tarefa no momento. Mude para "Chat" ou crie uma nova nota com "+".</span></div>`
-          : ""
-      );
+      listaAtivas.innerHTML = htmlAtivas.join("");
 
       if (htmlEncerradas.length > 0) {
         blocoEncerradas.style.display = "block";
@@ -880,14 +1254,16 @@
     }
 
     async function chamarBackend(texto, instrucao, contextoNotas, historico = []) {
-      const senha = document.getElementById("senha").value.trim();
-      if (!senha) throw new Error("Digite sua senha em 'Senha' no topo.");
+      if (!senhaSalva) {
+        abrirModalSenha(false);
+        throw new Error("Digite a senha do Render para continuar.");
+      }
 
       const resp = await fetch(`${API_URL}/ia`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-senha": senha
+          "x-senha": senhaSalva
         },
         body: JSON.stringify({
           texto,
@@ -902,6 +1278,16 @@
       return dados;
     }
 
+    function aplicarAcaoDaIA(dados) {
+      if (!dados) return;
+      if (dados.acao === "criar_tarefa" && dados.tarefa_titulo) {
+        adicionarTarefa(dados.tarefa_titulo);
+      }
+      if (dados.acao === "encerrar_nota" && dados.titulo_alvo) {
+        encerrarNotaPorTitulo(dados.titulo_alvo, dados.resposta);
+      }
+    }
+
     async function acaoNota(index, instrucao) {
       const status = document.getElementById(`status-nota-${index}`);
       status.style.display = "block";
@@ -911,6 +1297,8 @@
         const nota = notas[index];
         const contexto = montarContextoOutrasNotas(index);
         const dados = await chamarBackend(`Título: ${nota.titulo}\n\n${nota.conteudo}`, instrucao, contexto, []);
+
+        aplicarAcaoDaIA(dados);
 
         if (dados.acao === "encerrar_nota") {
           encerrarNotaPorIndex(index, dados.resposta);
@@ -960,9 +1348,7 @@
         const todasNotas = notasAtivas.map((n) => `### ${n.titulo}\n${n.conteudo}`).join("\n\n");
         const dados = await chamarBackend(todasNotas || "Nenhuma nota ativa no momento.", pergunta, "", historicoAnterior);
 
-        if (dados.acao === "encerrar_nota" && dados.titulo_alvo) {
-          encerrarNotaPorTitulo(dados.titulo_alvo, dados.resposta);
-        }
+        aplicarAcaoDaIA(dados);
 
         historicoChat[historicoChat.length - 1] = { role: "assistant", text: dados.resposta };
         persistirChat();
@@ -1107,9 +1493,23 @@
       }
     }
 
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    atualizarRelogio();
+    setInterval(atualizarRelogio, 15000);
+    aplicarEstiloInterface();
+    atualizarContadoresMenu();
     carregarClima();
+    renderizarTarefas();
     renderizarChat();
     renderizar();
+
+    if (!senhaSalva) {
+      abrirModalSenha(false);
+    }
   </script>
 </body>
 </html>
