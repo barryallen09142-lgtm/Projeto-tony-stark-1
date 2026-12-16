@@ -1,1515 +1,664 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notas IA</title>
+  <title>Notas IA — Interfaces Separadas</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #141821;
-      --surface-2: #1c2230;
-      --border: #283042;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #0b0f17;
+      --card: #131b2b;
+      --card-2: #19243a;
+      --text: #eef2ff;
+      --muted: #94a3b8;
       --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --user-soft: rgba(99, 102, 241, 0.22);
-      --ok: #10b981;
+      --accent-2: #10b981;
       --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 10px 14px 165px;
-      background: radial-gradient(circle at 50% 25%, #131c31 0%, var(--bg) 65%);
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      color: var(--text);
-      line-height: 1.5;
+      padding-bottom: 84px;
     }
 
-    body.modo-antigo {
-      background: #0f1115;
-    }
-
-    /* Relógio pequeno no canto superior direito */
-    .relogio-canto {
-      position: fixed;
-      top: 6px;
-      right: 10px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(15, 18, 26, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 999px;
-      padding: 2px 8px;
-      z-index: 40;
-      pointer-events: none;
-      letter-spacing: 0.02em;
-    }
-
-    /* Barra superior */
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 18px 2px 10px;
-      flex-wrap: wrap;
-    }
-    .topbar-left, .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .menu-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      cursor: pointer;
-    }
-    .app-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-    }
-    .clima-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      color: #bfdbfe;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-    }
-    .icon-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .icon-btn.ativo {
-      border-color: var(--ok);
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.12);
-    }
-
-    /* Gaveta lateral do menu superior esquerdo */
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      z-index: 50;
-    }
-    .drawer-backdrop.aberta { display: block; }
-    .drawer {
-      position: fixed;
+      position: sticky;
       top: 0;
-      left: -290px;
-      width: 280px;
-      max-width: 82vw;
-      height: 100%;
-      background: #121620;
-      border-right: 1px solid var(--border);
-      padding: 18px 14px;
-      z-index: 60;
-      transition: left 0.22s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-    }
-    .drawer.aberta { left: 0; }
-    .drawer-titulo {
-      font-size: 0.96rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 8px;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-    }
-    .drawer-item {
-      width: 100%;
-      text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.85rem;
+      padding: 12px 16px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-    .drawer-item.ativa {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .drawer-secao {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-      margin-top: 6px;
-    }
-
-    /* Tela de senha ao entrar */
-    .auth-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 10, 15, 0.92);
-      z-index: 80;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    .auth-modal.visivel { display: flex; }
-    .auth-box {
-      width: 100%;
-      max-width: 400px;
-      background: #141821;
-      border: 1px solid #2e384e;
-      border-radius: 16px;
-      padding: 18px;
-    }
-
-    .call-banner {
-      display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #d1fae5;
-      border-radius: 14px;
-      padding: 9px 12px;
-      margin-bottom: 10px;
-      font-size: 0.82rem;
     }
-    .call-banner.ativa { display: flex; }
-    .btn-hangup {
-      background: var(--danger);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.76rem;
+
+    .brand {
       font-weight: 700;
-      cursor: pointer;
+      font-size: 1.05rem;
     }
 
-    .card {
-      background: rgba(20, 24, 33, 0.94);
+    .status-pill {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
-    }
-    body.modo-antigo .card {
-      background: #181b20;
-      border-radius: 12px;
-    }
-    .card-encerrada {
-      background: rgba(16, 20, 28, 0.85);
-      border-color: #1f2635;
-      opacity: 0.92;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
-    h3 { margin: 0 0 6px; font-size: 0.96rem; }
-    .label-pequena { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 4px; }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .panel-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
 
     input, textarea {
       width: 100%;
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0e1117;
+      background: var(--bg);
       color: var(--text);
-      font-size: 0.92rem;
-    }
-    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-weight: 600;
-      font-size: 0.84rem;
-      color: #fff;
-      background: var(--accent);
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .chat-box {
-      background: rgba(17, 21, 30, 0.95);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 12px;
       padding: 12px;
-      margin-top: 8px;
-    }
-    .chat-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      font-size: 0.96rem;
       margin-bottom: 10px;
     }
-    .chat-title { font-size: 0.88rem; font-weight: 700; }
-    .chat-mensagens {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 360px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-    .msg-item {
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-    }
-    .msg-user {
-      background: var(--user-soft);
-      border: 1px solid rgba(129, 140, 248, 0.35);
-      color: #eef2ff;
-      align-self: flex-end;
-      max-width: 90%;
-    }
-    .msg-ia {
-      background: var(--accent-soft);
-      border-left: 3px solid var(--accent);
-      color: #dbeafe;
-      align-self: stretch;
-    }
-    .msg-item p { margin: 0 0 8px; }
-    .msg-item p:last-child { margin-bottom: 0; }
-    .msg-item ul { margin: 6px 0 10px 18px; padding: 0; }
-    .msg-item li { margin-bottom: 4px; }
-    .resposta-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .resposta-acoes { display: flex; gap: 6px; align-items: center; }
-    .btn-copiar { padding: 4px 9px; font-size: 0.75rem; background: #1e3a8a; border: 1px solid #3b82f6; }
-    .btn-falar { padding: 4px 9px; font-size: 0.75rem; background: #047857; border: 1px solid #10b981; }
-    .btn-limpar-chat { padding: 4px 9px; font-size: 0.74rem; background: #262e3f; border: 1px solid #374151; }
 
-    /* Tarefas */
-    .tarefa-linha {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: #0e121a;
-      border: 1px solid #222a3a;
-      margin-top: 8px;
+    textarea {
+      min-height: 110px;
+      resize: vertical;
     }
-    .tarefa-esq {
+
+    .row {
       display: flex;
-      align-items: center;
       gap: 8px;
+      align-items: center;
+    }
+
+    .row > input {
+      margin-bottom: 0;
       flex: 1;
     }
-    .tarefa-esq input[type="checkbox"] {
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.success {
+      background: var(--accent-2);
+      color: #062118;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    button.small {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    .item-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .item-body {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .task-left input[type="checkbox"] {
       width: 18px;
       height: 18px;
       margin: 0;
-      accent-color: var(--ok);
-      cursor: pointer;
     }
-    .tarefa-texto { font-size: 0.9rem; }
-    .tarefa-texto.concluida {
+
+    .task-done {
       text-decoration: line-through;
       color: var(--muted);
     }
-    .btn-pequeno-vermelho {
-      padding: 4px 8px;
-      font-size: 0.74rem;
-      background: #991b1b;
-    }
 
-    .acoes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-    .btn-acao { background: #059669; }
-    .acoes-rodape { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .acoes-rodape-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .btn-guardar { background: #1d4ed8; }
-    .btn-editar { background: #374151; }
-    .btn-apagar { background: #991b1b; }
-    .btn-reabrir { background: #0d9488; }
-
-    .nota-titulo {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: #93c5fd;
+    .chat-list {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .nota-texto { white-space: pre-wrap; margin: 8px 0; color: #e5e7eb; font-size: 0.92rem; }
-    .badge-encerrada {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      max-height: 55vh;
+      overflow-y: auto;
     }
 
-    .pergunta-nota-box { display: flex; gap: 6px; margin-top: 8px; }
-    .pergunta-nota-box input { margin-top: 0; flex: 1; }
-
-    .secao-arquivadas { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px; }
-    .toggle-arquivadas {
-      width: 100%;
-      background: var(--surface);
+    .msg {
+      border-radius: 14px;
+      padding: 12px;
       border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      border-radius: 12px;
     }
 
-    .bottom-dock {
+    .msg.user {
+      background: #1d2d4e;
+      align-self: flex-end;
+      max-width: 85%;
+    }
+
+    .msg.ai {
+      background: var(--card-2);
+      align-self: stretch;
+    }
+
+    .msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bottom-nav {
       position: fixed;
+      bottom: 0;
       left: 0;
       right: 0;
-      bottom: 0;
-      padding: 8px 12px 14px;
-      background: linear-gradient(to top, rgba(11, 13, 18, 0.98) 72%, rgba(11, 13, 18, 0));
-      z-index: 20;
-    }
-    .dock-inner { max-width: 640px; margin: 0 auto; }
-    .mode-chips {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 0 4px 8px;
-    }
-    .chips-grupo { display: flex; gap: 8px; }
-    .chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.ativa {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: #4b5563;
-    }
-    .prompt-capsule {
-      display: flex;
-      align-items: center;
+      background: rgba(11, 15, 23, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px;
       gap: 6px;
-      background: #171b24;
-      border: 1px solid #2e374b;
-      border-radius: 999px;
-      padding: 6px 8px 6px 10px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 30;
     }
-    .capsule-circle {
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      padding: 0;
-      display: inline-flex;
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      flex-shrink: 0;
-      background: #232938;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      background: var(--card-2);
       color: var(--text);
-    }
-    .capsule-circle.send-btn { background: var(--accent); color: #fff; }
-    .capsule-circle.em-ligacao { background: var(--ok); color: #052e16; }
-    .capsule-circle.ouvindo { background: #dc2626; color: #fff; }
-    .capsule-input {
-      flex: 1;
-      border: none !important;
-      background: transparent !important;
-      margin-top: 0 !important;
-      padding: 6px 4px !important;
-      font-size: 0.92rem !important;
-    }
-    .edit-box {
-      background: #0e1117;
-      border: 1px solid var(--accent);
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 10px;
+      border: 1px solid var(--border);
     }
   </style>
 </head>
 <body>
-  <!-- Relógio pequeno bem no canto superior direito -->
-  <div id="relogio-canto" class="relogio-canto">--:--</div>
+  <header class="topbar">
+    <div class="brand">Notas IA</div>
+    <div class="status-pill" id="weatherBadge">Clima: --°C</div>
+  </header>
 
-  <!-- Menu lateral superior esquerdo -->
-  <div id="drawer-backdrop" class="drawer-backdrop" onclick="fecharMenu()"></div>
-  <aside id="drawer" class="drawer">
-    <div class="drawer-titulo">
-      <span>Menu</span>
-      <button class="icon-btn" onclick="fecharMenu()">✕</button>
-    </div>
-
-    <span class="drawer-secao">Navegação</span>
-    <button id="nav-chats" class="drawer-item ativa" onclick="irParaSecao('chats')">
-      <span>💬 Chats</span>
-      <span id="badge-qtd-chat">0</span>
-    </button>
-    <button id="nav-tarefas" class="drawer-item" onclick="irParaSecao('tarefas')">
-      <span>✅ Tarefas</span>
-      <span id="badge-qtd-tarefas">0</span>
-    </button>
-
-    <span class="drawer-secao">Interface</span>
-    <button id="btn-ui-nova" class="drawer-item ativa" onclick="escolherInterface('nova')">
-      <span>✨ Interface Nova</span>
-      <span>Ativa</span>
-    </button>
-    <button id="btn-ui-antiga" class="drawer-item" onclick="escolherInterface('antiga')">
-      <span>🗂️ Interface Antiga</span>
-      <span>Clássica</span>
-    </button>
-
-    <span class="drawer-secao">Segurança</span>
-    <button class="drawer-item" onclick="abrirModalSenha(true)">
-      <span>🔐 Senha do Render</span>
-      <span>Editar</span>
-    </button>
-  </aside>
-
-  <!-- Modal de senha ao entrar no site/aplicativo -->
-  <div id="auth-modal" class="auth-modal">
-    <div class="auth-box">
-      <h3>Acesso ao aplicativo</h3>
-      <span class="label-pequena">Digite a senha pessoal (MINHA_SENHA configurada no Render):</span>
-      <input id="senha-modal" type="password" placeholder="Sua senha do Render..." onkeydown="if(event.key==='Enter') confirmarSenhaEntrada()" />
-      <div class="acoes-rodape-dois">
-        <button onclick="confirmarSenhaEntrada()">Entrar</button>
-        <button id="btn-fechar-modal" class="btn-editar" onclick="fecharModalSenha()">Depois</button>
+  <main class="container">
+    <!-- INTERFACE 1: APENAS NOTAS -->
+    <section id="view-notes" class="view active">
+      <div class="panel">
+        <div class="panel-title">Notas</div>
+        <p class="panel-sub">Interface exclusiva para escrever, guardar e consultar as tuas notas.</p>
+        <input id="noteTitle" type="text" placeholder="Título da nota" />
+        <textarea id="noteContent" placeholder="Escreve a tua nota..."></textarea>
+        <button id="saveNoteBtn">Guardar nota</button>
       </div>
-    </div>
-  </div>
 
-  <!-- Barra superior -->
-  <div class="topbar">
-    <div class="topbar-left">
-      <button class="menu-btn" onclick="abrirMenu()" title="Abrir menu">☰</button>
-      <span class="app-title">Notas IA</span>
-      <button class="clima-pill" onclick="carregarClima()" title="Atualizar clima">
-        <span id="clima-texto">Carregando clima...</span>
-      </button>
-    </div>
-    <div class="topbar-right">
-      <button id="btn-auto-voz" class="icon-btn" onclick="alternarAutoVoz()" title="Voz estilo Jarvis automática">🤖 Jarvis: Off</button>
-    </div>
-  </div>
-
-  <div id="call-banner" class="call-banner">
-    <span id="call-status-texto">📞 Ligação ativa — fale naturalmente...</span>
-    <button class="btn-hangup" onclick="encerrarLigacao()">Desligar</button>
-  </div>
-
-  <!-- Bloco de Tarefas -->
-  <div id="bloco-tarefas" class="card">
-    <h3>Tarefas</h3>
-    <span class="label-pequena">Adicione ou peça para a IA executar e jogar aqui automaticamente:</span>
-    <div class="pergunta-nota-box">
-      <input id="nova-tarefa-input" placeholder="Nova tarefa..." onkeydown="if(event.key==='Enter') adicionarTarefaManual()" />
-      <button onclick="adicionarTarefaManual()">Adicionar</button>
-    </div>
-    <div id="lista-tarefas"></div>
-  </div>
-
-  <!-- Bloco de Chat contínuo -->
-  <div id="bloco-chat" class="chat-box" style="display:none;">
-    <div class="chat-header">
-      <span class="chat-title">Chat com IA</span>
-      <button class="btn-limpar-chat" onclick="limparChat()">Limpar chat</button>
-    </div>
-    <div id="chat-mensagens" class="chat-mensagens"></div>
-  </div>
-
-  <!-- Criar nova nota -->
-  <div id="painel-nova-nota" class="card" style="display:none;">
-    <h3>Nova anotação</h3>
-    <input id="titulo" placeholder="Título da nota" />
-    <textarea id="conteudo" rows="4" placeholder="Escreva suas ideias, tarefas ou rascunhos..."></textarea>
-    <div class="acoes-rodape-dois">
-      <button onclick="salvarNota()">Salvar nota</button>
-      <button class="btn-editar" onclick="fecharNovaNota()">Fechar</button>
-    </div>
-  </div>
-
-  <!-- Notas ativas -->
-  <div id="lista-ativas"></div>
-
-  <!-- Notas guardadas / encerradas -->
-  <div id="bloco-encerradas" class="secao-arquivadas" style="display:none;">
-    <button class="toggle-arquivadas" onclick="alternarEncerradas()">
-      <span id="titulo-encerradas">Notas guardadas (0)</span>
-      <span id="seta-encerradas">Mostrar</span>
-    </button>
-    <div id="lista-encerradas" style="display:none;"></div>
-  </div>
-
-  <!-- Dock inferior (Interface Nova) -->
-  <div id="dock-nova" class="bottom-dock">
-    <div class="dock-inner">
-      <div class="mode-chips">
-        <div class="chips-grupo">
-          <button id="chip-chat" class="chip ativa" onclick="definirModo('chat')">Chat</button>
-          <button id="chip-tarefas" class="chip" onclick="definirModo('tarefas')">Tarefas</button>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">As tuas notas</div>
+          <button class="secondary small" id="refreshNotesBtn">Atualizar</button>
         </div>
-        <button id="btn-parar-fala" class="chip" style="display:none;" onclick="pararFala()">⏹ Parar voz</button>
+        <div id="notesList"></div>
       </div>
-      <div class="prompt-capsule">
-        <button class="capsule-circle" onclick="abrirNovaNota()" title="Nova nota">+</button>
-        <input
-          id="pergunta-geral"
-          class="capsule-input"
-          placeholder="Fale ou escreva uma tarefa/pergunta..."
-          onkeydown="if(event.key==='Enter') perguntarGeral()"
-        />
-        <button id="btn-mic" class="capsule-circle" onclick="alternarLigacaoVoz()" title="Ligação ao vivo por voz">🎤</button>
-        <button id="btn-geral" class="capsule-circle send-btn" onclick="perguntarGeral()" title="Enviar">➤</button>
+    </section>
+
+    <!-- INTERFACE 2: APENAS TAREFAS -->
+    <section id="view-tasks" class="view">
+      <div class="panel">
+        <div class="panel-title">Tarefas</div>
+        <p class="panel-sub">Interface exclusiva para a tua lista de tarefas.</p>
+        <div class="row">
+          <input id="taskInput" type="text" placeholder="Nova tarefa..." />
+          <button id="addTaskBtn">Adicionar</button>
+        </div>
+        <div id="tasksList"></div>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- INTERFACE 3: APENAS CHAT IA -->
+    <section id="view-chat" class="view">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Chat com IA</div>
+            <div class="panel-sub" style="margin-bottom:0;">Conversa limpa. Se quiseres guardar algo como tarefa, usa o botão na resposta.</div>
+          </div>
+          <button class="secondary small" id="clearChatBtn">Limpar chat</button>
+        </div>
+
+        <div id="chatList" class="chat-list"></div>
+
+        <div class="row">
+          <input id="chatInput" type="text" placeholder="Escreve a tua mensagem..." />
+          <button id="sendChatBtn">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERFACE 4: VOZ E CLIMA -->
+    <section id="view-voice" class="view">
+      <div class="panel">
+        <div class="panel-title">Voz e Clima</div>
+        <p class="panel-sub">Controlos separados do chat para não misturar comandos e estado na conversa.</p>
+
+        <div class="item-card">
+          <div class="item-title">Estado da IA / Voz</div>
+          <p class="item-body" id="voiceStatusText">Modo atual: Espera</p>
+          <div class="row" style="margin-top:10px;">
+            <button class="success" id="toggleVoiceModeBtn">Alternar Espera / Ativo</button>
+            <button class="secondary" id="speakLastAiBtn">Ouvir última resposta</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-title">Clima local</div>
+          <p class="item-body" id="weatherDetailText">A carregar clima...</p>
+          <button class="secondary small" id="refreshWeatherBtn" style="margin-top:10px;">Atualizar clima</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="view-notes">📝<span>Notas</span></button>
+    <button class="nav-btn" data-target="view-tasks">✅<span>Tarefas</span></button>
+    <button class="nav-btn" data-target="view-chat">💬<span>Chat</span></button>
+    <button class="nav-btn" data-target="view-voice">🎙️<span>Voz/Clima</span></button>
+  </nav>
 
   <script>
-    const API_URL = "https://projeto-tony-stark-1-6.onrender.com";
+    const API_BASE = "https://SEU-BACKEND-NO-RENDER.onrender.com";
 
-    let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
-    let tarefas = JSON.parse(localStorage.getItem("minhas_tarefas_ia") || "[]");
-    let historicoChat = JSON.parse(localStorage.getItem("historico_chat_ia") || "[]");
-    let senhaSalva = localStorage.getItem("minha_senha_ia") || "";
-    let interfaceAtual = localStorage.getItem("interface_estilo_ia") || "nova";
+    let notes = [];
+    let tasks = [];
+    let chatHistory = [];
+    let activeMode = "Espera";
+    let lastAiReply = "";
 
-    let editandoIndex = null;
-    let mostrarEncerradas = false;
-    let modoAtual = "chat";
-    let climaAtual = "Clima ainda não carregado na tela.";
-
-    let reconhecimento = null;
-    let emLigacao = false;
-    let ouvindoAgora = false;
-    let enviandoPorVoz = false;
-    let autoVoz = localStorage.getItem("auto_voz_ia") === "true";
-
-    function atualizarRelogio() {
-      const agora = new Date();
-      const hh = String(agora.getHours()).padStart(2, "0");
-      const mm = String(agora.getMinutes()).padStart(2, "0");
-      document.getElementById("relogio-canto").textContent = `${hh}:${mm}`;
-    }
-
-    function obterSaudacaoPorHorario() {
-      const h = new Date().getHours();
-      if (h >= 5 && h < 12) return "Olá, bom dia!";
-      if (h >= 12 && h < 18) return "Olá, boa tarde!";
-      return "Olá, boa noite!";
-    }
-
-    function abrirModalSenha(forcarEdicao = false) {
-      fecharMenu();
-      const modal = document.getElementById("auth-modal");
-      const input = document.getElementById("senha-modal");
-      const btnFechar = document.getElementById("btn-fechar-modal");
-      input.value = senhaSalva;
-      btnFechar.style.display = forcarEdicao ? "inline-block" : (senhaSalva ? "inline-block" : "none");
-      modal.classList.add("visivel");
-      setTimeout(() => input.focus(), 60);
-    }
-
-    function fecharModalSenha() {
-      document.getElementById("auth-modal").classList.remove("visivel");
-    }
-
-    function confirmarSenhaEntrada() {
-      const valor = document.getElementById("senha-modal").value.trim();
-      if (!valor) {
-        alert("Digite a senha do Render para continuar.");
-        return;
-      }
-      senhaSalva = valor;
-      localStorage.setItem("minha_senha_ia", senhaSalva);
-      fecharModalSenha();
-    }
-
-    function abrirMenu() {
-      document.getElementById("drawer").classList.add("aberta");
-      document.getElementById("drawer-backdrop").classList.add("aberta");
-    }
-
-    function fecharMenu() {
-      document.getElementById("drawer").classList.remove("aberta");
-      document.getElementById("drawer-backdrop").classList.remove("aberta");
-    }
-
-    function irParaSecao(secao) {
-      fecharMenu();
-      if (secao === "tarefas") {
-        definirModo("tarefas");
-        document.getElementById("bloco-tarefas").scrollIntoView({ behavior: "smooth" });
-      } else {
-        definirModo("chat");
-        document.getElementById("bloco-chat").scrollIntoView({ behavior: "smooth" });
-      }
-    }
-
-    function escolherInterface(estilo) {
-      interfaceAtual = estilo === "antiga" ? "antiga" : "nova";
-      localStorage.setItem("interface_estilo_ia", interfaceAtual);
-      aplicarEstiloInterface();
-      fecharMenu();
-    }
-
-    function aplicarEstiloInterface() {
-      const ehAntiga = interfaceAtual === "antiga";
-      document.body.classList.toggle("modo-antigo", ehAntiga);
-      document.getElementById("dock-nova").style.display = ehAntiga ? "none" : "block";
-      document.getElementById("painel-nova-nota").style.display = ehAntiga ? "block" : "none";
-      document.getElementById("btn-ui-nova").classList.toggle("ativa", !ehAntiga);
-      document.getElementById("btn-ui-antiga").classList.toggle("ativa", ehAntiga);
-      document.body.style.paddingBottom = ehAntiga ? "40px" : "165px";
-    }
-
-    function persistirNotas() {
-      localStorage.setItem("minhas_notas", JSON.stringify(notas));
-    }
-
-    function persistirTarefas() {
-      localStorage.setItem("minhas_tarefas_ia", JSON.stringify(tarefas));
-      atualizarContadoresMenu();
-    }
-
-    function persistirChat() {
-      localStorage.setItem("historico_chat_ia", JSON.stringify(historicoChat.slice(-24)));
-      atualizarContadoresMenu();
-    }
-
-    function atualizarContadoresMenu() {
-      document.getElementById("badge-qtd-chat").textContent = String(historicoChat.length);
-      document.getElementById("badge-qtd-tarefas").textContent = String(tarefas.filter((t) => !t.concluida).length);
-    }
-
-    function adicionarTarefa(tituloTarefa) {
-      const limpo = (tituloTarefa || "").trim();
-      if (!limpo) return;
-      tarefas.unshift({
-        id: Date.now() + Math.random(),
-        titulo: limpo,
-        concluida: false,
-        criadaEm: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+    // Navegação entre interfaces separadas
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.target;
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(targetId).classList.add("active");
       });
-      persistirTarefas();
-      renderizarTarefas();
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
     }
 
-    function adicionarTarefaManual() {
-      const input = document.getElementById("nova-tarefa-input");
-      const val = input.value.trim();
-      if (!val) return;
-      adicionarTarefa(val);
-      input.value = "";
-    }
-
-    function alternarTarefa(index) {
-      if (!tarefas[index]) return;
-      tarefas[index].concluida = !tarefas[index].concluida;
-      persistirTarefas();
-      renderizarTarefas();
-    }
-
-    function apagarTarefa(index) {
-      tarefas.splice(index, 1);
-      persistirTarefas();
-      renderizarTarefas();
-    }
-
-    function renderizarTarefas() {
-      const lista = document.getElementById("lista-tarefas");
-      if (!tarefas.length) {
-        lista.innerHTML = `<span class="label-pequena">Nenhuma tarefa registrada ainda.</span>`;
-        return;
-      }
-      lista.innerHTML = tarefas.map((t, i) => `
-        <div class="tarefa-linha">
-          <div class="tarefa-esq">
-            <input type="checkbox" ${t.concluida ? "checked" : ""} onchange="alternarTarefa(${i})" />
-            <span class="tarefa-texto ${t.concluida ? "concluida" : ""}">${escaparHtml(t.titulo)}</span>
-          </div>
-          <button class="btn-pequeno-vermelho" onclick="apagarTarefa(${i})">✕</button>
-        </div>
-      `).join("");
-    }
-
-    function renderizarChat() {
-      const bloco = document.getElementById("bloco-chat");
-      const container = document.getElementById("chat-mensagens");
-
-      if (!historicoChat.length) {
-        bloco.style.display = "none";
-        container.innerHTML = "";
-        return;
-      }
-
-      bloco.style.display = "block";
-      container.innerHTML = historicoChat.map((m) => {
-        if (m.role === "user") {
-          return `<div class="msg-item msg-user">${escaparHtml(m.text)}</div>`;
-        }
-        return `
-          <div class="msg-item msg-ia">
-            <div class="resposta-topo">
-              <strong>Assistente</strong>
-              <div class="resposta-acoes">
-                <button class="btn-falar" data-raw="${escaparHtml(m.text)}" onclick="falarTexto(this.dataset.raw, true)">🔊 Ouvir</button>
-                <button class="btn-copiar" data-raw="${escaparHtml(m.text)}" onclick="copiarTexto(this.dataset.raw, this)">Copiar</button>
-              </div>
-            </div>
-            <div>${formatarRespostaIA(m.text)}</div>
-          </div>
-        `;
-      }).join("");
-
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function limparChat() {
-      historicoChat = [];
-      persistirChat();
-      renderizarChat();
-    }
-
-    function abrirNovaNota() {
-      const el = document.getElementById("painel-nova-nota");
-      el.style.display = "block";
-      document.getElementById("titulo").focus();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function fecharNovaNota() {
-      if (interfaceAtual === "nova") {
-        document.getElementById("painel-nova-nota").style.display = "none";
-      }
-    }
-
-    function definirModo(modo) {
-      modoAtual = modo;
-      document.getElementById("chip-chat").classList.toggle("ativa", modo === "chat");
-      document.getElementById("chip-tarefas").classList.toggle("ativa", modo === "tarefas");
-      document.getElementById("nav-chats").classList.toggle("ativa", modo === "chat");
-      document.getElementById("nav-tarefas").classList.toggle("ativa", modo === "tarefas");
-      renderizar();
-    }
-
-    function atualizarBotaoAutoVoz() {
-      const btn = document.getElementById("btn-auto-voz");
-      btn.textContent = autoVoz ? "🤖 Jarvis: On" : "🤖 Jarvis: Off";
-      btn.classList.toggle("ativo", autoVoz);
-    }
-
-    function alternarAutoVoz() {
-      autoVoz = !autoVoz;
-      localStorage.setItem("auto_voz_ia", String(autoVoz));
-      atualizarBotaoAutoVoz();
-      if (!autoVoz && !emLigacao) pararFala();
-    }
-
-    function atualizarStatusLigacao(msg = "") {
-      const banner = document.getElementById("call-banner");
-      const texto = document.getElementById("call-status-texto");
-      const btnMic = document.getElementById("btn-mic");
-
-      banner.classList.toggle("ativa", emLigacao);
-      btnMic.classList.toggle("em-ligacao", emLigacao);
-      btnMic.classList.toggle("ouvindo", ouvindoAgora);
-      btnMic.textContent = emLigacao ? "📞" : "🎤";
-
-      if (msg) texto.textContent = msg;
-    }
-
-    function limparTextoParaFala(texto = "") {
-      return String(texto)
-        .replace(/\*\*(.+?)\*\*/g, "$1")
-        .replace(/\*(.+?)\*/g, "$1")
-        .replace(/^(\*|-)\s+/gm, "")
-        .replace(/[#`]/g, "")
-        .trim();
-    }
-
-    function escolherVozEstiloJarvis() {
-      if (!("speechSynthesis" in window)) return null;
-      const vozes = window.speechSynthesis.getVoices() || [];
-      if (!vozes.length) return null;
-
-      const ptVozes = vozes.filter((v) => /pt(-|_)?(BR|PT)?/i.test(v.lang));
-      const pool = ptVozes.length ? ptVozes : vozes;
-
-      const nomesMasculinos = [
-        "daniel", "felipe", "mateus", "antonio", "antónio", "ricardo",
-        "bruno", "lucas", "joao", "joão", "paulo", "gustavo", "male", "man", "jarvis"
-      ];
-
-      const masculina = pool.find((v) => {
-        const n = (v.name || "").toLowerCase();
-        return nomesMasculinos.some((chave) => n.includes(chave));
-      });
-
-      return masculina || pool[0];
-    }
-
-    function pararFala() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      document.getElementById("btn-parar-fala").style.display = "none";
-    }
-
-    function falarTexto(texto = "", forcar = false, aoTerminar = null) {
-      const deveFalar = forcar || autoVoz || emLigacao;
-      if (!("speechSynthesis" in window) || !deveFalar) {
-        if (forcar && !("speechSynthesis" in window)) {
-          alert("Seu navegador não suporta leitura em voz alta.");
-        }
-        if (aoTerminar) aoTerminar();
-        return;
-      }
-
-      const limpo = limparTextoParaFala(texto);
-      if (!limpo) {
-        if (aoTerminar) aoTerminar();
-        return;
-      }
-
+    function speakText(text) {
+      if (!("speechSynthesis" in window) || !text) return;
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(limpo);
-      const vozJarvis = escolherVozEstiloJarvis();
-      if (vozJarvis) utterance.voice = vozJarvis;
-      utterance.lang = (vozJarvis && vozJarvis.lang) || "pt-BR";
-      utterance.pitch = 0.82;
-      utterance.rate = 1.02;
-
-      const btnParar = document.getElementById("btn-parar-fala");
-      let finalizado = false;
-      const concluir = () => {
-        if (finalizado) return;
-        finalizado = true;
-        btnParar.style.display = "none";
-        if (aoTerminar) aoTerminar();
-      };
-
-      utterance.onstart = () => {
-        btnParar.style.display = "inline-block";
-        if (emLigacao) atualizarStatusLigacao("🤖 Jarvis falando...");
-      };
-      utterance.onend = concluir;
-      utterance.onerror = concluir;
-
-      window.speechSynthesis.speak(utterance);
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "pt-PT";
+      window.speechSynthesis.speak(utter);
     }
 
-    function escaparHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatarRespostaIA(texto = "") {
-      const linhas = escaparHtml(texto).split("\n");
-      let html = "";
-      let emLista = false;
-
-      for (let linha of linhas) {
-        let t = linha.trim();
-        t = t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-        t = t.replace(/\*(.+?)\*/g, "<em>$1</em>");
-
-        if (/^(\*|-)\s+/.test(t)) {
-          if (!emLista) {
-            html += "<ul>";
-            emLista = true;
-          }
-          html += `<li>${t.replace(/^(\*|-)\s+/, "")}</li>`;
-        } else {
-          if (emLista) {
-            html += "</ul>";
-            emLista = false;
-          }
-          html += t === "" ? "<br/>" : `<p>${t}</p>`;
-        }
-      }
-      if (emLista) html += "</ul>";
-      return html;
-    }
-
-    function descreverClima(codigo) {
-      if (codigo === 0) return "Céu limpo";
-      if ([1, 2, 3].includes(codigo)) return "Parcialmente nublado";
-      if ([45, 48].includes(codigo)) return "Névoa";
-      if ([51, 53, 55, 56, 57].includes(codigo)) return "Garoa";
-      if ([61, 63, 65, 66, 67, 80, 81, 82].includes(codigo)) return "Chuva";
-      if ([71, 73, 75, 77, 85, 86].includes(codigo)) return "Neve";
-      if ([95, 96, 99].includes(codigo)) return "Trovoada";
-      return "Clima variável";
-    }
-
-    async function buscarClimaPorCoords(lat, lon, fallbackLocal = "") {
-      const el = document.getElementById("clima-texto");
+    // --- NOTAS ---
+    async function loadNotes() {
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
-        const resp = await fetch(url);
-        const data = await resp.json();
-        const temp = Math.round(data.current.temperature_2m);
-        const desc = descreverClima(data.current.weather_code);
-        const localInfo = fallbackLocal ? ` (${fallbackLocal})` : ` (lat ${lat.toFixed(2)}, lon ${lon.toFixed(2)})`;
-        el.textContent = `${temp}°C · ${desc}`;
-        climaAtual = `${temp}°C · ${desc}${localInfo}`;
-      } catch (e) {
-        el.textContent = "Clima indisponível";
-        climaAtual = "Clima indisponível na tela.";
-      }
-    }
-
-    function carregarClima() {
-      const el = document.getElementById("clima-texto");
-      el.textContent = "Buscando clima...";
-      if (!navigator.geolocation) {
-        buscarClimaPorCoords(-3.119, -60.0217, "Manaus - sem GPS");
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => buscarClimaPorCoords(pos.coords.latitude, pos.coords.longitude),
-        () => buscarClimaPorCoords(-3.119, -60.0217, "Manaus - fallback GPS"),
-        { timeout: 8000 }
-      );
-    }
-
-    function montarContextoOutrasNotas(ignorarIndex = -1) {
-      return notas
-        .filter((n, idx) => idx !== ignorarIndex && !n.encerrada)
-        .slice(0, 15)
-        .map((n) => `- [${n.titulo}]: ${n.conteudo.slice(0, 220)}`)
-        .join("\n");
-    }
-
-    function montarContextoCompleto(contextoNotas = "") {
-      const agora = new Date().toLocaleString("pt-BR");
-      const saudacaoSugerida = obterSaudacaoPorHorario();
-      const resumoTarefas = tarefas.slice(0, 15).map((t) => `- [${t.concluida ? "OK" : "PENDENTE"}] ${t.titulo}`).join("\n");
-      return [
-        `Data e hora atual do usuário: ${agora}`,
-        `Saudação adequada ao horário atual: ${saudacaoSugerida} (não use "senhor Alex")`,
-        `Clima atual exibido na interface: ${climaAtual}`,
-        resumoTarefas ? `Tarefas atuais:\n${resumoTarefas}` : "",
-        contextoNotas ? `Notas ativas:\n${contextoNotas}` : ""
-      ].filter(Boolean).join("\n\n");
-    }
-
-    function copiarTexto(texto, btnEl) {
-      navigator.clipboard?.writeText(texto).then(() => {
-        const antigo = btnEl.textContent;
-        btnEl.textContent = "Copiado!";
-        setTimeout(() => { btnEl.textContent = antigo; }, 1500);
-      });
-    }
-
-    function encerrarNotaPorIndex(index, resumoFinal = "") {
-      if (index < 0 || index >= notas.length) return;
-      notas[index].encerrada = true;
-      notas[index].encerradaEm = new Date().toLocaleString("pt-BR");
-      if (resumoFinal) notas[index].respostaIA = resumoFinal;
-      if (editandoIndex === index) editandoIndex = null;
-      persistirNotas();
-      renderizar();
-    }
-
-    function encerrarNotaPorTitulo(tituloAlvo, resumoFinal = "") {
-      const alvo = (tituloAlvo || "").trim().toLowerCase();
-      if (!alvo) return false;
-      let idx = notas.findIndex((n) => !n.encerrada && n.titulo.trim().toLowerCase() === alvo);
-      if (idx === -1) {
-        idx = notas.findIndex((n) => !n.encerrada && n.titulo.toLowerCase().includes(alvo));
-      }
-      if (idx !== -1) {
-        encerrarNotaPorIndex(idx, resumoFinal);
-        return true;
-      }
-      return false;
-    }
-
-    function reabrirNota(index) {
-      notas[index].encerrada = false;
-      delete notas[index].encerradaEm;
-      persistirNotas();
-      renderizar();
-    }
-
-    function alternarEncerradas() {
-      mostrarEncerradas = !mostrarEncerradas;
-      renderizar();
-    }
-
-    function parecerTarefa(nota) {
-      const txt = `${nota.titulo} ${nota.conteudo}`.toLowerCase();
-      return /tarefa|fazer|comprar|pagar|enviar|ligar|agendar|reunião|reuniao|pendente|hoje|amanhã|amanha/.test(txt);
-    }
-
-    function renderizarCardAtiva(n, i) {
-      return `
-        <div class="card">
-          <div class="nota-titulo">${escaparHtml(n.titulo)}</div>
-          <div class="nota-texto">${escaparHtml(n.conteudo)}</div>
-
-          <div class="acoes-grid">
-            <button class="btn-acao" onclick="acaoNota(${i}, 'Resuma esta nota de forma direta, destaque os pontos principais e dê dicas práticas considerando o clima e a hora atuais.')">Resumir</button>
-            <button class="btn-acao" onclick="acaoNota(${i}, 'Extraia todas as tarefas, pendências e próximos passos desta nota em formato de checklist, indicando o que faz sentido fazer agora ou adiar.')">Tarefas</button>
-            <button class="btn-acao" onclick="acaoNota(${i}, 'Reescreva e organize este texto deixando-o mais claro, bem estruturado e prático, mantendo o sentido original.')">Melhorar</button>
-          </div>
-
-          <div class="pergunta-nota-box">
-            <input id="pergunta-nota-${i}" placeholder="Pergunte algo ou diga 'encerra esta nota'..." onkeydown="if(event.key==='Enter') perguntarNaNota(${i})" />
-            <button onclick="perguntarNaNota(${i})">Enviar</button>
-          </div>
-
-          <div id="status-nota-${i}" class="label-pequena" style="display:none;">Pensando...</div>
-
-          ${n.respostaIA ? `
-            <div class="msg-item msg-ia" style="margin-top:10px;">
-              <div class="resposta-topo">
-                <strong>Assistente</strong>
-                <div class="resposta-acoes">
-                  <button class="btn-falar" data-raw="${escaparHtml(n.respostaIA)}" onclick="falarTexto(this.dataset.raw, true)">🔊 Ouvir</button>
-                  <button class="btn-copiar" onclick="copiarRespostaNota(${i}, this)">Copiar</button>
-                </div>
-              </div>
-              <div>${formatarRespostaIA(n.respostaIA)}</div>
-            </div>
-          ` : ""}
-
-          ${editandoIndex === i ? `
-            <div class="edit-box">
-              <input id="edit-titulo-${i}" value="${escaparHtml(n.titulo)}" />
-              <textarea id="edit-conteudo-${i}" rows="3">${escaparHtml(n.conteudo)}</textarea>
-              <div class="acoes-rodape-dois">
-                <button onclick="salvarEdicao(${i})">Salvar edição</button>
-                <button class="btn-editar" onclick="cancelarEdicao()">Cancelar</button>
-              </div>
-            </div>
-          ` : `
-            <div class="acoes-rodape">
-              <button class="btn-guardar" onclick="encerrarNotaPorIndex(${i})">Guardar e sair</button>
-              <button class="btn-editar" onclick="abrirEdicao(${i})">Editar</button>
-              <button class="btn-apagar" onclick="apagarNota(${i})">Apagar</button>
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    function renderizarCardEncerrada(n, i) {
-      return `
-        <div class="card card-encerrada">
-          <div class="nota-titulo">
-            <span>${escaparHtml(n.titulo)}</span>
-            <span class="badge-encerrada">Guardada</span>
-          </div>
-          ${n.encerradaEm ? `<span class="label-pequena">Guardada em: ${escaparHtml(n.encerradaEm)}</span>` : ""}
-          <div class="nota-texto">${escaparHtml(n.conteudo)}</div>
-          ${n.respostaIA ? `
-            <div class="msg-item msg-ia" style="margin-top:10px;">
-              <div class="resposta-topo">
-                <strong>Registro da IA</strong>
-                <div class="resposta-acoes">
-                  <button class="btn-falar" data-raw="${escaparHtml(n.respostaIA)}" onclick="falarTexto(this.dataset.raw, true)">🔊 Ouvir</button>
-                  <button class="btn-copiar" onclick="copiarRespostaNota(${i}, this)">Copiar</button>
-                </div>
-              </div>
-              <div>${formatarRespostaIA(n.respostaIA)}</div>
-            </div>
-          ` : ""}
-          <div class="acoes-rodape-dois">
-            <button class="btn-reabrir" onclick="reabrirNota(${i})">Reabrir</button>
-            <button class="btn-apagar" onclick="apagarNota(${i})">Apagar</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderizar() {
-      const listaAtivas = document.getElementById("lista-ativas");
-      const blocoEncerradas = document.getElementById("bloco-encerradas");
-      const listaEncerradas = document.getElementById("lista-encerradas");
-      const tituloEncerradas = document.getElementById("titulo-encerradas");
-      const setaEncerradas = document.getElementById("seta-encerradas");
-
-      const htmlAtivas = [];
-      const htmlEncerradas = [];
-
-      notas.forEach((n, i) => {
-        if (n.encerrada) {
-          htmlEncerradas.push(renderizarCardEncerrada(n, i));
-        } else if (modoAtual === "chat" || parecerTarefa(n)) {
-          htmlAtivas.push(renderizarCardAtiva(n, i));
+        const res = await fetch(`${API_BASE}/notes`);
+        if (res.ok) {
+          notes = await res.json();
+          renderNotes();
         }
-      });
-
-      listaAtivas.innerHTML = htmlAtivas.join("");
-
-      if (htmlEncerradas.length > 0) {
-        blocoEncerradas.style.display = "block";
-        tituloEncerradas.textContent = `Notas guardadas (${htmlEncerradas.length})`;
-        setaEncerradas.textContent = mostrarEncerradas ? "Ocultar" : "Mostrar";
-        listaEncerradas.style.display = mostrarEncerradas ? "block" : "none";
-        listaEncerradas.innerHTML = htmlEncerradas.join("");
-      } else {
-        blocoEncerradas.style.display = "none";
-      }
-    }
-
-    function copiarRespostaNota(index, btnEl) {
-      copiarTexto(notas[index]?.respostaIA || "", btnEl);
-    }
-
-    function abrirEdicao(index) {
-      editandoIndex = index;
-      renderizar();
-    }
-
-    function cancelarEdicao() {
-      editandoIndex = null;
-      renderizar();
-    }
-
-    function salvarEdicao(index) {
-      const novoTitulo = document.getElementById(`edit-titulo-${index}`).value.trim();
-      const novoConteudo = document.getElementById(`edit-conteudo-${index}`).value.trim();
-      if (!novoTitulo || !novoConteudo) return;
-      notas[index].titulo = novoTitulo;
-      notas[index].conteudo = novoConteudo;
-      editandoIndex = null;
-      persistirNotas();
-      renderizar();
-    }
-
-    function salvarNota() {
-      const titulo = document.getElementById("titulo").value.trim();
-      const conteudo = document.getElementById("conteudo").value.trim();
-      if (!titulo || !conteudo) return;
-      notas.unshift({ titulo, conteudo, respostaIA: "", encerrada: false });
-      persistirNotas();
-      document.getElementById("titulo").value = "";
-      document.getElementById("conteudo").value = "";
-      fecharNovaNota();
-      renderizar();
-    }
-
-    function apagarNota(index) {
-      notas.splice(index, 1);
-      if (editandoIndex === index) editandoIndex = null;
-      persistirNotas();
-      renderizar();
-    }
-
-    async function chamarBackend(texto, instrucao, contextoNotas, historico = []) {
-      if (!senhaSalva) {
-        abrirModalSenha(false);
-        throw new Error("Digite a senha do Render para continuar.");
-      }
-
-      const resp = await fetch(`${API_URL}/ia`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-senha": senhaSalva
-        },
-        body: JSON.stringify({
-          texto,
-          instrucao,
-          contexto_notas: montarContextoCompleto(contextoNotas),
-          historico
-        })
-      });
-
-      const dados = await resp.json();
-      if (!resp.ok) throw new Error(dados.detail || "Falha ao falar com o servidor.");
-      return dados;
-    }
-
-    function aplicarAcaoDaIA(dados) {
-      if (!dados) return;
-      if (dados.acao === "criar_tarefa" && dados.tarefa_titulo) {
-        adicionarTarefa(dados.tarefa_titulo);
-      }
-      if (dados.acao === "encerrar_nota" && dados.titulo_alvo) {
-        encerrarNotaPorTitulo(dados.titulo_alvo, dados.resposta);
-      }
-    }
-
-    async function acaoNota(index, instrucao) {
-      const status = document.getElementById(`status-nota-${index}`);
-      status.style.display = "block";
-      status.textContent = "Analisando nota e contexto...";
-
-      try {
-        const nota = notas[index];
-        const contexto = montarContextoOutrasNotas(index);
-        const dados = await chamarBackend(`Título: ${nota.titulo}\n\n${nota.conteudo}`, instrucao, contexto, []);
-
-        aplicarAcaoDaIA(dados);
-
-        if (dados.acao === "encerrar_nota") {
-          encerrarNotaPorIndex(index, dados.resposta);
-          historicoChat.push({ role: "assistant", text: dados.resposta });
-          persistirChat();
-          renderizarChat();
-          falarTexto(dados.resposta);
-          return;
-        }
-
-        notas[index].respostaIA = dados.resposta;
-        persistirNotas();
-        renderizar();
-        falarTexto(dados.resposta);
-      } catch (err) {
-        status.style.display = "none";
-        alert("Erro: " + err.message);
-      }
-    }
-
-    function perguntarNaNota(index) {
-      const campo = document.getElementById(`pergunta-nota-${index}`);
-      const pergunta = campo.value.trim();
-      if (!pergunta) return;
-      acaoNota(index, pergunta);
-    }
-
-    async function perguntarGeral(textoDireto = null) {
-      const campo = document.getElementById("pergunta-geral");
-      const btn = document.getElementById("btn-geral");
-      const pergunta = (textoDireto !== null ? textoDireto : campo.value).trim();
-      if (!pergunta) return;
-
-      if (textoDireto === null) campo.value = "";
-      btn.disabled = true;
-      enviandoPorVoz = true;
-      if (emLigacao) atualizarStatusLigacao("⏳ IA pensando...");
-
-      const historicoAnterior = [...historicoChat];
-      historicoChat.push({ role: "user", text: pergunta });
-      historicoChat.push({ role: "assistant", text: "Pensando..." });
-      persistirChat();
-      renderizarChat();
-
-      try {
-        const notasAtivas = notas.filter((n) => !n.encerrada);
-        const todasNotas = notasAtivas.map((n) => `### ${n.titulo}\n${n.conteudo}`).join("\n\n");
-        const dados = await chamarBackend(todasNotas || "Nenhuma nota ativa no momento.", pergunta, "", historicoAnterior);
-
-        aplicarAcaoDaIA(dados);
-
-        historicoChat[historicoChat.length - 1] = { role: "assistant", text: dados.resposta };
-        persistirChat();
-        renderizarChat();
-
-        falarTexto(dados.resposta, false, () => {
-          enviandoPorVoz = false;
-          if (emLigacao) iniciarEscutaContinua();
-        });
-      } catch (err) {
-        enviandoPorVoz = false;
-        historicoChat.pop();
-        persistirChat();
-        renderizarChat();
-
-        if (emLigacao) {
-          atualizarStatusLigacao("⚠️ Erro na resposta — tentando ouvir de novo...");
-          iniciarEscutaContinua();
-        } else {
-          alert("Erro: " + err.message);
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function iniciarEscutaContinua() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("O reconhecimento de voz não é suportado neste navegador.");
-        emLigacao = false;
-        atualizarStatusLigacao("");
-        return;
-      }
-      if (!emLigacao || enviandoPorVoz) return;
-
-      pararFala();
-
-      try {
-        if (reconhecimento) {
-          reconhecimento.onend = null;
-          reconhecimento.onerror = null;
-          reconhecimento.abort();
-        }
-      } catch (_) {}
-
-      reconhecimento = new SpeechRec();
-      reconhecimento.lang = "pt-BR";
-      reconhecimento.interimResults = true;
-      reconhecimento.continuous = false;
-
-      let transcricaoFinal = "";
-
-      reconhecimento.onstart = () => {
-        ouvindoAgora = true;
-        atualizarStatusLigacao("🎙️ Ouvindo você... fale agora");
-      };
-
-      reconhecimento.onresult = (event) => {
-        let parcial = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const trecho = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            transcricaoFinal += trecho + " ";
-          } else {
-            parcial += trecho;
-          }
-        }
-        const exibido = (transcricaoFinal + parcial).trim();
-        if (exibido) {
-          document.getElementById("pergunta-geral").value = exibido;
-        }
-      };
-
-      reconhecimento.onend = () => {
-        ouvindoAgora = false;
-        const falaPronta = transcricaoFinal.trim() || document.getElementById("pergunta-geral").value.trim();
-
-        if (!emLigacao) {
-          atualizarStatusLigacao("");
-          return;
-        }
-
-        if (falaPronta) {
-          document.getElementById("pergunta-geral").value = "";
-          perguntarGeral(falaPronta);
-        } else if (!enviandoPorVoz) {
-          setTimeout(() => {
-            if (emLigacao && !enviandoPorVoz) iniciarEscutaContinua();
-          }, 250);
-        }
-      };
-
-      reconhecimento.onerror = (event) => {
-        ouvindoAgora = false;
-        if (!emLigacao) {
-          atualizarStatusLigacao("");
-          return;
-        }
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          emLigacao = false;
-          atualizarStatusLigacao("");
-          alert("Permissão de microfone negada no navegador.");
-          return;
-        }
-        setTimeout(() => {
-          if (emLigacao && !enviandoPorVoz) iniciarEscutaContinua();
-        }, 400);
-      };
-
-      try {
-        reconhecimento.start();
       } catch (_) {
-        setTimeout(() => {
-          if (emLigacao && !enviandoPorVoz) iniciarEscutaContinua();
-        }, 400);
+        renderNotes();
       }
     }
 
-    function encerrarLigacao() {
-      emLigacao = false;
-      ouvindoAgora = false;
-      enviandoPorVoz = false;
-      pararFala();
+    function renderNotes() {
+      const box = document.getElementById("notesList");
+      if (!notes.length) {
+        box.innerHTML = `<p class="panel-sub">Sem notas guardadas ainda.</p>`;
+        return;
+      }
+      box.innerHTML = notes
+        .map(
+          (n) => `
+          <div class="item-card">
+            <div class="item-title">${escapeHtml(n.title || "Sem título")}</div>
+            <div class="item-body">${escapeHtml(n.content || "")}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    document.getElementById("saveNoteBtn").addEventListener("click", async () => {
+      const titleEl = document.getElementById("noteTitle");
+      const contentEl = document.getElementById("noteContent");
+      const title = titleEl.value.trim();
+      const content = contentEl.value.trim();
+      if (!title && !content) return;
+
       try {
-        if (reconhecimento) {
-          reconhecimento.onend = null;
-          reconhecimento.onerror = null;
-          reconhecimento.stop();
+        const res = await fetch(`${API_BASE}/notes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, content }),
+        });
+        if (res.ok) {
+          const created = await res.json();
+          notes.unshift(created);
+        } else {
+          notes.unshift({ title, content });
+        }
+      } catch (_) {
+        notes.unshift({ title, content });
+      }
+
+      titleEl.value = "";
+      contentEl.value = "";
+      renderNotes();
+    });
+
+    document.getElementById("refreshNotesBtn").addEventListener("click", loadNotes);
+
+    // --- TAREFAS ---
+    async function loadTasks() {
+      try {
+        const res = await fetch(`${API_BASE}/tasks`);
+        if (res.ok) {
+          tasks = await res.json();
+          renderTasks();
+        }
+      } catch (_) {
+        renderTasks();
+      }
+    }
+
+    function renderTasks() {
+      const box = document.getElementById("tasksList");
+      if (!tasks.length) {
+        box.innerHTML = `<p class="panel-sub" style="margin-top:10px;">Nenhuma tarefa na lista.</p>`;
+        return;
+      }
+      box.innerHTML = tasks
+        .map(
+          (t, idx) => `
+          <div class="task-row">
+            <label class="task-left">
+              <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${idx}, ${t.id ?? "null"}, this.checked)" />
+              <span class="${t.done ? "task-done" : ""}">${escapeHtml(t.title)}</span>
+            </label>
+            <button class="danger small" onclick="deleteTask(${idx}, ${t.id ?? "null"})">✕</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    async function addTaskDirect(title) {
+      const clean = String(title || "").trim();
+      if (!clean) return;
+
+      let taskObj = { id: Date.now(), title: clean, done: false };
+      try {
+        const res = await fetch(`${API_BASE}/tasks`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: clean, done: false }),
+        });
+        if (res.ok) {
+          taskObj = await res.json();
         }
       } catch (_) {}
-      atualizarStatusLigacao("");
+
+      tasks.unshift(taskObj);
+      renderTasks();
     }
 
-    function alternarLigacaoVoz() {
-      if (emLigacao) {
-        encerrarLigacao();
-      } else {
-        emLigacao = true;
-        atualizarStatusLigacao("📞 Ligação iniciada...");
-        iniciarEscutaContinua();
+    window.toggleTask = async function (idx, id, done) {
+      tasks[idx].done = done;
+      renderTasks();
+      if (id !== null) {
+        try {
+          await fetch(`${API_BASE}/tasks/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done }),
+          });
+        } catch (_) {}
       }
+    };
+
+    window.deleteTask = async function (idx, id) {
+      tasks.splice(idx, 1);
+      renderTasks();
+      if (id !== null) {
+        try {
+          await fetch(`${API_BASE}/tasks/${id}`, { method: "DELETE" });
+        } catch (_) {}
+      }
+    };
+
+    document.getElementById("addTaskBtn").addEventListener("click", async () => {
+      const input = document.getElementById("taskInput");
+      await addTaskDirect(input.value);
+      input.value = "";
+    });
+
+    // --- CHAT IA (APENAS CONVERSA; TAREFA SÓ SE CLICAR NO BOTÃO) ---
+    function renderChat() {
+      const box = document.getElementById("chatList");
+      if (!chatHistory.length) {
+        box.innerHTML = `<p class="panel-sub">Envia uma mensagem para começar o chat.</p>`;
+        return;
+      }
+
+      box.innerHTML = chatHistory
+        .map(
+          (m, i) => `
+          <div class="msg ${m.role}">
+            <div class="msg-head">
+              <span>${m.role === "user" ? "Tu" : "Assistente"}</span>
+              ${
+                m.role === "ai"
+                  ? `<div class="msg-actions">
+                      <button class="success small" onclick="speakIndex(${i})">Ouvir</button>
+                      <button class="secondary small" onclick="copyIndex(${i})">Copiar</button>
+                      <button class="secondary small" onclick="turnReplyIntoTask(${i})">+ Tarefa</button>
+                    </div>`
+                  : ""
+              }
+            </div>
+            <div class="item-body">${escapeHtml(m.text)}</div>
+          </div>`
+        )
+        .join("");
+
+      box.scrollTop = box.scrollHeight;
     }
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    window.speakIndex = (i) => speakText(chatHistory[i]?.text || "");
+    window.copyIndex = (i) => navigator.clipboard?.writeText(chatHistory[i]?.text || "");
+
+    window.turnReplyIntoTask = async (i) => {
+      const text = chatHistory[i]?.text || "";
+      if (!text) return;
+      const shortTask = text.split("\n")[0].slice(0, 120);
+      await addTaskDirect(shortTask);
+    };
+
+    document.getElementById("sendChatBtn").addEventListener("click", async () => {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      chatHistory.push({ role: "user", text });
+      input.value = "";
+      renderChat();
+
+      try {
+        const res = await fetch(`${API_BASE}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, mode: activeMode }),
+        });
+        const data = await res.json();
+        const reply = data.reply || "Sem resposta do servidor.";
+        lastAiReply = reply;
+        chatHistory.push({ role: "ai", text: reply });
+      } catch (_) {
+        const fallback = "Não foi possível contactar o backend agora.";
+        lastAiReply = fallback;
+        chatHistory.push({ role: "ai", text: fallback });
+      }
+      renderChat();
+    });
+
+    document.getElementById("clearChatBtn").addEventListener("click", () => {
+      chatHistory = [];
+      renderChat();
+    });
+
+    // --- VOZ E CLIMA ---
+    async function loadWeather() {
+      try {
+        const res = await fetch(`${API_BASE}/weather`);
+        if (res.ok) {
+          const w = await res.json();
+          const label = `${w.temp ?? "--"}°C · ${w.condition || "Atualizado"}`;
+          document.getElementById("weatherBadge").textContent = label;
+          document.getElementById("weatherDetailText").textContent = label;
+          return;
+        }
+      } catch (_) {}
+      document.getElementById("weatherDetailText").textContent = "Clima indisponível no momento.";
     }
 
-    atualizarRelogio();
-    setInterval(atualizarRelogio, 15000);
-    aplicarEstiloInterface();
-    atualizarContadoresMenu();
-    carregarClima();
-    renderizarTarefas();
-    renderizarChat();
-    renderizar();
+    document.getElementById("toggleVoiceModeBtn").addEventListener("click", () => {
+      activeMode = activeMode === "Espera" ? "Ativo" : "Espera";
+      document.getElementById("voiceStatusText").textContent = `Modo atual: ${activeMode}`;
+    });
 
-    if (!senhaSalva) {
-      abrirModalSenha(false);
-    }
+    document.getElementById("speakLastAiBtn").addEventListener("click", () => {
+      speakText(lastAiReply || "Ainda não há resposta da IA para ouvir.");
+    });
+
+    document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
+
+    // Inicialização
+    loadNotes();
+    loadTasks();
+    renderChat();
+    loadWeather();
   </script>
 </body>
 </html>
