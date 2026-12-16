@@ -1,5 +1,6 @@
-import os
+import asyncio
 import json
+import os
 import httpx
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,8 +18,13 @@ app.add_middleware(
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
 SENHA_PESSOAL = os.environ.get("MINHA_SENHA", "")
 
+MODELOS_PADRAO = [
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+]
+
 PERSONALIDADE_SISTEMA = """
-Você é um colaborador de IA perspicaz, empático, proativo e direto ao ponto, funcionando como o cérebro auxiliar do usuário dentro do aplicativo pessoal de notas dele.
+Você é o Bellion, um colaborador de IA perspicaz, empático, proativo e direto ao ponto, funcionando como o cérebro auxiliar do usuário dentro do aplicativo pessoal dele.
 
 Diretrizes de comportamento:
 1. Saudação: NUNCA chame o usuário de "senhor Alex". Quando cumprimentar ou iniciar conversa, use apenas "Olá, bom dia!", "Olá, boa tarde!" ou "Olá, boa noite!" de acordo com o horário atual informado no contexto.
@@ -50,9 +56,10 @@ class MensagemChat(BaseModel):
 
 class PedidoIA(BaseModel):
     texto: str
-    instrucao: str = "Analise esta anotação e me ajude com os pontos principais."
+    instrucao: str = "Responda ao usuário de forma clara e direta."
     contexto_notas: str = ""
     historico: list[MensagemChat] = []
+    modelo: str = "gemini-3.6-flash"
 
 
 @app.post("/ia")
@@ -61,8 +68,6 @@ async def processar_ia(pedido: PedidoIA, x_senha: str = Header(default="")):
         raise HTTPException(status_code=401, detail="Senha incorreta.")
     if not API_KEY:
         raise HTTPException(status_code=500, detail="Chave da IA não configurada no servidor.")
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
 
     bloco_contexto = ""
     if pedido.contexto_notas.strip():
@@ -95,11 +100,34 @@ async def processar_ia(pedido: PedidoIA, x_senha: str = Header(default="")):
         }
     }
 
-    async with httpx.AsyncClient(timeout=45.0) as client:
-        resp = await client.post(url, json=payload)
+    # Prioriza o modelo escolhido no seletor e mantém o outro como fallback
+    escolhido = (pedido.modelo or "").strip()
+    ordem_modelos = []
+    if escolhido in MODELOS_PADRAO:
+        ordem_modelos.append(escolhido)
+    for m in MODELOS_PADRAO:
+        if m not in ordem_modelos:
+            ordem_modelos.append(m)
 
-    if resp.status_code != 200:
-        raise HTTPException(status_code=502, detail=f"Erro na IA: {resp.text}")
+    resp = None
+    for modelo in ordem_modelos:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={API_KEY}"
+
+        for tentativa in range(2):
+            async with httpx.AsyncClient(timeout=45.0) as client:
+                resp = await client.post(url, json=payload)
+            if resp.status_code != 503:
+                break
+            await asyncio.sleep(1 + tentativa)
+
+        if resp is not None and resp.status_code == 200:
+            break
+
+        if resp is None or resp.status_code not in (503, 429):
+            break
+
+    if resp is None or resp.status_code != 200:
+        raise HTTPException(status_code=502, detail=f"Erro na IA: {resp.text if resp else 'sem resposta'}")
 
     data = resp.json()
     try:
