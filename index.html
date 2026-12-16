@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notas IA — Interfaces Separadas</title>
+  <title>Notas IA</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -35,24 +35,31 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 15, 23, 0.92);
+      background: rgba(11, 15, 23, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .brand {
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
     }
 
-    .status-pill {
-      font-size: 0.82rem;
-      color: var(--muted);
+    .pill {
+      font-size: 0.8rem;
+      color: var(--text);
       background: var(--card);
       border: 1px solid var(--border);
       padding: 6px 10px;
@@ -60,10 +67,14 @@
       white-space: nowrap;
     }
 
+    .pill.muted {
+      color: var(--muted);
+    }
+
     .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
     }
 
     .view {
@@ -87,17 +98,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .panel-title {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 700;
     }
 
     .panel-sub {
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       margin-bottom: 12px;
     }
 
@@ -135,7 +146,7 @@
       border-radius: 12px;
       padding: 11px 14px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
     }
 
@@ -155,9 +166,23 @@
       color: #fff;
     }
 
+    button.mic-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 12px;
+      font-size: 1rem;
+    }
+
+    button.mic-btn.listening {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
     button.small {
-      padding: 7px 10px;
-      font-size: 0.82rem;
+      padding: 6px 10px;
+      font-size: 0.8rem;
       border-radius: 9px;
     }
 
@@ -175,9 +200,10 @@
     }
 
     .item-body {
-      color: #cbd5e1;
-      font-size: 0.92rem;
+      color: #e2e8f0;
+      font-size: 0.93rem;
       white-space: pre-wrap;
+      line-height: 1.4;
     }
 
     .task-row {
@@ -226,13 +252,14 @@
     }
 
     .msg.user {
-      background: #1d2d4e;
+      background: #273263;
       align-self: flex-end;
       max-width: 85%;
     }
 
     .msg.ai {
-      background: var(--card-2);
+      background: #172744;
+      border-left: 3px solid var(--accent);
       align-self: stretch;
     }
 
@@ -243,7 +270,8 @@
       gap: 8px;
       margin-bottom: 6px;
       font-size: 0.82rem;
-      color: var(--muted);
+      color: #cbd5e1;
+      font-weight: 600;
     }
 
     .msg-actions {
@@ -271,7 +299,7 @@
       color: var(--muted);
       padding: 8px 4px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -287,27 +315,34 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Notas IA</div>
-    <div class="status-pill" id="weatherBadge">Clima: --°C</div>
+    <div class="topbar-left">
+      <div class="brand">Notas IA</div>
+      <div class="pill" id="weatherBadge">25°C · Parcialmente nublado</div>
+    </div>
+    <div class="topbar-right">
+      <button class="secondary small" id="jarvisTopBtn">🤖 Jarvis: Off</button>
+      <div class="pill muted" id="clockBadge">--:--</div>
+    </div>
   </header>
 
   <main class="container">
-    <!-- INTERFACE 1: APENAS NOTAS -->
-    <section id="view-notes" class="view active">
-      <div class="panel">
-        <div class="panel-title">Notas</div>
-        <p class="panel-sub">Interface exclusiva para escrever, guardar e consultar as tuas notas.</p>
-        <input id="noteTitle" type="text" placeholder="Título da nota" />
-        <textarea id="noteContent" placeholder="Escreve a tua nota..."></textarea>
-        <button id="saveNoteBtn">Guardar nota</button>
-      </div>
-
+    <!-- INTERFACE 1: APENAS CHAT IA (COM MICROFONE NO CHAT) -->
+    <section id="view-chat" class="view active">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">As tuas notas</div>
-          <button class="secondary small" id="refreshNotesBtn">Atualizar</button>
+          <div class="panel-title">Chat com IA</div>
+          <button class="secondary small" id="clearChatBtn">Limpar chat</button>
         </div>
-        <div id="notesList"></div>
+        <p class="panel-sub">Fale pelo microfone ou digite. Se quiser mandar algo para Tarefas, clique em "+ Tarefa" na resposta.</p>
+
+        <div id="chatList" class="chat-list"></div>
+
+        <div class="row">
+          <input id="chatInput" type="text" placeholder="Digite ou fale no microfone..." />
+          <button class="mic-btn" id="micBtn" title="Falar por voz">🎙️</button>
+          <button id="sendChatBtn">Enviar</button>
+        </div>
+        <p class="panel-sub" id="micStatus" style="margin-top:8px; margin-bottom:0; font-size:0.78rem;"></p>
       </div>
     </section>
 
@@ -315,7 +350,7 @@
     <section id="view-tasks" class="view">
       <div class="panel">
         <div class="panel-title">Tarefas</div>
-        <p class="panel-sub">Interface exclusiva para a tua lista de tarefas.</p>
+        <p class="panel-sub">Interface separada para suas tarefas do dia.</p>
         <div class="row">
           <input id="taskInput" type="text" placeholder="Nova tarefa..." />
           <button id="addTaskBtn">Adicionar</button>
@@ -324,44 +359,43 @@
       </div>
     </section>
 
-    <!-- INTERFACE 3: APENAS CHAT IA -->
-    <section id="view-chat" class="view">
+    <!-- INTERFACE 3: APENAS NOTAS -->
+    <section id="view-notes" class="view">
+      <div class="panel">
+        <div class="panel-title">Nova anotação</div>
+        <p class="panel-sub">Interface separada para escrever e guardar suas notas.</p>
+        <input id="noteTitle" type="text" placeholder="Título da nota" />
+        <textarea id="noteContent" placeholder="Escreva suas ideias, notas ou rascunhos..."></textarea>
+        <button id="saveNoteBtn">Salvar nota</button>
+      </div>
+
       <div class="panel">
         <div class="panel-header">
-          <div>
-            <div class="panel-title">Chat com IA</div>
-            <div class="panel-sub" style="margin-bottom:0;">Conversa limpa. Se quiseres guardar algo como tarefa, usa o botão na resposta.</div>
-          </div>
-          <button class="secondary small" id="clearChatBtn">Limpar chat</button>
+          <div class="panel-title">Notas salvas</div>
+          <button class="secondary small" id="refreshNotesBtn">Atualizar</button>
         </div>
-
-        <div id="chatList" class="chat-list"></div>
-
-        <div class="row">
-          <input id="chatInput" type="text" placeholder="Escreve a tua mensagem..." />
-          <button id="sendChatBtn">Enviar</button>
-        </div>
+        <div id="notesList"></div>
       </div>
     </section>
 
-    <!-- INTERFACE 4: VOZ E CLIMA -->
-    <section id="view-voice" class="view">
+    <!-- INTERFACE 4: JARVIS / STATUS -->
+    <section id="view-jarvis" class="view">
       <div class="panel">
-        <div class="panel-title">Voz e Clima</div>
-        <p class="panel-sub">Controlos separados do chat para não misturar comandos e estado na conversa.</p>
+        <div class="panel-title">Jarvis e Clima</div>
+        <p class="panel-sub">Controle de modo e leitura de voz separados da conversa.</p>
 
         <div class="item-card">
-          <div class="item-title">Estado da IA / Voz</div>
-          <p class="item-body" id="voiceStatusText">Modo atual: Espera</p>
+          <div class="item-title">Estado do Jarvis</div>
+          <p class="item-body" id="jarvisDetailText">Status atual: Off (modo de espera)</p>
           <div class="row" style="margin-top:10px;">
-            <button class="success" id="toggleVoiceModeBtn">Alternar Espera / Ativo</button>
-            <button class="secondary" id="speakLastAiBtn">Ouvir última resposta</button>
+            <button class="secondary" id="toggleJarvisBtn">Alternar Jarvis On / Off</button>
+            <button class="success" id="speakLastAiBtn">Ouvir última resposta</button>
           </div>
         </div>
 
         <div class="item-card">
-          <div class="item-title">Clima local</div>
-          <p class="item-body" id="weatherDetailText">A carregar clima...</p>
+          <div class="item-title">Clima e Hora</div>
+          <p class="item-body" id="weatherDetailText">25°C · Parcialmente nublado</p>
           <button class="secondary small" id="refreshWeatherBtn" style="margin-top:10px;">Atualizar clima</button>
         </div>
       </div>
@@ -369,10 +403,10 @@
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="view-notes">📝<span>Notas</span></button>
+    <button class="nav-btn active" data-target="view-chat">💬<span>Chat</span></button>
     <button class="nav-btn" data-target="view-tasks">✅<span>Tarefas</span></button>
-    <button class="nav-btn" data-target="view-chat">💬<span>Chat</span></button>
-    <button class="nav-btn" data-target="view-voice">🎙️<span>Voz/Clima</span></button>
+    <button class="nav-btn" data-target="view-notes">📝<span>Notas</span></button>
+    <button class="nav-btn" data-target="view-jarvis">🤖<span>Jarvis</span></button>
   </nav>
 
   <script>
@@ -380,11 +414,26 @@
 
     let notes = [];
     let tasks = [];
-    let chatHistory = [];
-    let activeMode = "Espera";
+    let chatHistory = [
+      {
+        role: "ai",
+        text: "Olá! Sistema pronto. O chat, as tarefas e as notas agora ficam em telas separadas."
+      }
+    ];
+    let jarvisOn = false;
     let lastAiReply = "";
 
-    // Navegação entre interfaces separadas
+    // Relógio no topo
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("clockBadge").textContent = `${hh}:${mm}`;
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    // Navegação por abas
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetId = btn.dataset.target;
@@ -407,9 +456,42 @@
       if (!("speechSynthesis" in window) || !text) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "pt-PT";
+      utter.lang = "pt-BR";
       window.speechSynthesis.speak(utter);
     }
+
+    // Jarvis On/Off
+    function syncJarvisUI() {
+      const label = jarvisOn ? "🤖 Jarvis: On" : "🤖 Jarvis: Off";
+      document.getElementById("jarvisTopBtn").textContent = label;
+      document.getElementById("jarvisDetailText").textContent = jarvisOn
+        ? "Status atual: On (modo ativo)"
+        : "Status atual: Off (modo de espera)";
+    }
+
+    function toggleJarvis() {
+      jarvisOn = !jarvisOn;
+      syncJarvisUI();
+    }
+
+    document.getElementById("jarvisTopBtn").addEventListener("click", toggleJarvis);
+    document.getElementById("toggleJarvisBtn").addEventListener("click", toggleJarvis);
+
+    // Clima
+    async function loadWeather() {
+      try {
+        const res = await fetch(`${API_BASE}/weather`);
+        if (res.ok) {
+          const w = await res.json();
+          const text = `${w.temp ?? 25}°C · ${w.condition || "Parcialmente nublado"}`;
+          document.getElementById("weatherBadge").textContent = text;
+          document.getElementById("weatherDetailText").textContent = text;
+        }
+      } catch (_) {
+        // Mantém o valor exibido no topo se o backend estiver dormindo
+      }
+    }
+    document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
 
     // --- NOTAS ---
     async function loadNotes() {
@@ -427,7 +509,7 @@
     function renderNotes() {
       const box = document.getElementById("notesList");
       if (!notes.length) {
-        box.innerHTML = `<p class="panel-sub">Sem notas guardadas ainda.</p>`;
+        box.innerHTML = `<p class="panel-sub">Nenhuma nota salva ainda.</p>`;
         return;
       }
       box.innerHTML = notes
@@ -507,7 +589,6 @@
     async function addTaskDirect(title) {
       const clean = String(title || "").trim();
       if (!clean) return;
-
       let taskObj = { id: Date.now(), title: clean, done: false };
       try {
         const res = await fetch(`${API_BASE}/tasks`, {
@@ -515,11 +596,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title: clean, done: false }),
         });
-        if (res.ok) {
-          taskObj = await res.json();
-        }
+        if (res.ok) taskObj = await res.json();
       } catch (_) {}
-
       tasks.unshift(taskObj);
       renderTasks();
     }
@@ -554,11 +632,11 @@
       input.value = "";
     });
 
-    // --- CHAT IA (APENAS CONVERSA; TAREFA SÓ SE CLICAR NO BOTÃO) ---
+    // --- CHAT IA + MICROFONE ---
     function renderChat() {
       const box = document.getElementById("chatList");
       if (!chatHistory.length) {
-        box.innerHTML = `<p class="panel-sub">Envia uma mensagem para começar o chat.</p>`;
+        box.innerHTML = `<p class="panel-sub">Envie uma mensagem para começar.</p>`;
         return;
       }
 
@@ -567,11 +645,11 @@
           (m, i) => `
           <div class="msg ${m.role}">
             <div class="msg-head">
-              <span>${m.role === "user" ? "Tu" : "Assistente"}</span>
+              <span>${m.role === "user" ? "Você" : "Assistente"}</span>
               ${
                 m.role === "ai"
                   ? `<div class="msg-actions">
-                      <button class="success small" onclick="speakIndex(${i})">Ouvir</button>
+                      <button class="success small" onclick="speakIndex(${i})">🔊 Ouvir</button>
                       <button class="secondary small" onclick="copyIndex(${i})">Copiar</button>
                       <button class="secondary small" onclick="turnReplyIntoTask(${i})">+ Tarefa</button>
                     </div>`
@@ -592,11 +670,10 @@
     window.turnReplyIntoTask = async (i) => {
       const text = chatHistory[i]?.text || "";
       if (!text) return;
-      const shortTask = text.split("\n")[0].slice(0, 120);
-      await addTaskDirect(shortTask);
+      await addTaskDirect(text.split("\n")[0].slice(0, 120));
     };
 
-    document.getElementById("sendChatBtn").addEventListener("click", async () => {
+    async function sendChatMessage() {
       const input = document.getElementById("chatInput");
       const text = input.value.trim();
       if (!text) return;
@@ -609,18 +686,23 @@
         const res = await fetch(`${API_BASE}/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, mode: activeMode }),
+          body: JSON.stringify({ message: text, mode: jarvisOn ? "On" : "Off" }),
         });
         const data = await res.json();
         const reply = data.reply || "Sem resposta do servidor.";
         lastAiReply = reply;
         chatHistory.push({ role: "ai", text: reply });
       } catch (_) {
-        const fallback = "Não foi possível contactar o backend agora.";
+        const fallback = "Não foi possível conectar ao backend agora.";
         lastAiReply = fallback;
         chatHistory.push({ role: "ai", text: fallback });
       }
       renderChat();
+    }
+
+    document.getElementById("sendChatBtn").addEventListener("click", sendChatMessage);
+    document.getElementById("chatInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendChatMessage();
     });
 
     document.getElementById("clearChatBtn").addEventListener("click", () => {
@@ -628,31 +710,49 @@
       renderChat();
     });
 
-    // --- VOZ E CLIMA ---
-    async function loadWeather() {
-      try {
-        const res = await fetch(`${API_BASE}/weather`);
-        if (res.ok) {
-          const w = await res.json();
-          const label = `${w.temp ?? "--"}°C · ${w.condition || "Atualizado"}`;
-          document.getElementById("weatherBadge").textContent = label;
-          document.getElementById("weatherDetailText").textContent = label;
-          return;
-        }
-      } catch (_) {}
-      document.getElementById("weatherDetailText").textContent = "Clima indisponível no momento.";
-    }
-
-    document.getElementById("toggleVoiceModeBtn").addEventListener("click", () => {
-      activeMode = activeMode === "Espera" ? "Ativo" : "Espera";
-      document.getElementById("voiceStatusText").textContent = `Modo atual: ${activeMode}`;
-    });
-
     document.getElementById("speakLastAiBtn").addEventListener("click", () => {
       speakText(lastAiReply || "Ainda não há resposta da IA para ouvir.");
     });
 
-    document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
+    // Reconhecimento de voz no microfone do chat
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("micBtn");
+    const micStatus = document.getElementById("micStatus");
+
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "pt-BR";
+      recognition.interimResults = false;
+
+      micBtn.addEventListener("click", () => {
+        try {
+          recognition.start();
+          micBtn.classList.add("listening");
+          micStatus.textContent = "Ouvindo... fale agora.";
+        } catch (_) {
+          recognition.stop();
+        }
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById("chatInput");
+        input.value = input.value ? `${input.value} ${transcript}` : transcript;
+        micStatus.textContent = `Reconhecido: "${transcript}"`;
+      };
+
+      recognition.onerror = () => {
+        micStatus.textContent = "Não foi possível capturar o áudio.";
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove("listening");
+      };
+    } else {
+      micBtn.addEventListener("click", () => {
+        micStatus.textContent = "Microfone de voz não suportado neste navegador.";
+      });
+    }
 
     // Inicialização
     loadNotes();
