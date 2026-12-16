@@ -43,13 +43,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .topbar-left, .topbar-right {
+    .topbar-left {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
     }
 
     .brand {
@@ -67,8 +74,16 @@
       white-space: nowrap;
     }
 
-    .pill.muted {
-      color: var(--muted);
+    .clock-pill {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .container {
@@ -99,6 +114,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .panel-title {
@@ -110,6 +126,34 @@
       color: var(--muted);
       font-size: 0.86rem;
       margin-bottom: 12px;
+    }
+
+    .call-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(59, 130, 246, 0.16));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .call-banner.active {
+      display: flex;
+    }
+
+    .call-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #a7f3d0;
+    }
+
+    .call-sub {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
     }
 
     input, textarea {
@@ -146,7 +190,7 @@
       border-radius: 12px;
       padding: 11px 14px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
 
@@ -157,6 +201,11 @@
     }
 
     button.success {
+      background: var(--accent-2);
+      color: #062118;
+    }
+
+    button.call-on {
       background: var(--accent-2);
       color: #062118;
     }
@@ -241,7 +290,7 @@
       flex-direction: column;
       gap: 10px;
       margin-bottom: 14px;
-      max-height: 55vh;
+      max-height: 52vh;
       overflow-y: auto;
     }
 
@@ -318,22 +367,34 @@
     <div class="topbar-left">
       <div class="brand">Notas IA</div>
       <div class="pill" id="weatherBadge">25°C · Parcialmente nublado</div>
+      <button class="secondary small" id="jarvisTopBtn">🤖 Jarvis: Off</button>
     </div>
     <div class="topbar-right">
-      <button class="secondary small" id="jarvisTopBtn">🤖 Jarvis: Off</button>
-      <div class="pill muted" id="clockBadge">--:--</div>
+      <div class="clock-pill" id="clockBadge">--:--</div>
     </div>
   </header>
 
   <main class="container">
-    <!-- INTERFACE 1: APENAS CHAT IA (COM MICROFONE NO CHAT) -->
+    <!-- INTERFACE 1: APENAS CHAT IA (COM MODO LIGAÇÃO + MICROFONE) -->
     <section id="view-chat" class="view active">
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Chat com IA</div>
-          <button class="secondary small" id="clearChatBtn">Limpar chat</button>
+          <div class="row">
+            <button class="secondary small" id="callModeBtn">📞 Ligação: Off</button>
+            <button class="secondary small" id="clearChatBtn">Limpar chat</button>
+          </div>
         </div>
-        <p class="panel-sub">Fale pelo microfone ou digite. Se quiser mandar algo para Tarefas, clique em "+ Tarefa" na resposta.</p>
+
+        <div class="call-banner" id="callBanner">
+          <div>
+            <div class="call-title" id="callStateTitle">📞 Em ligação contínua</div>
+            <div class="call-sub" id="callStateSub">Fale naturalmente; a IA responde por voz e volta a ouvir.</div>
+          </div>
+          <button class="danger small" id="endCallBtn">Encerrar</button>
+        </div>
+
+        <p class="panel-sub">Use o modo Ligação para conversar direto por voz ou digite/use o microfone.</p>
 
         <div id="chatList" class="chat-list"></div>
 
@@ -394,7 +455,7 @@
         </div>
 
         <div class="item-card">
-          <div class="item-title">Clima e Hora</div>
+          <div class="item-title">Clima</div>
           <p class="item-body" id="weatherDetailText">25°C · Parcialmente nublado</p>
           <button class="secondary small" id="refreshWeatherBtn" style="margin-top:10px;">Atualizar clima</button>
         </div>
@@ -417,13 +478,16 @@
     let chatHistory = [
       {
         role: "ai",
-        text: "Olá! Sistema pronto. O chat, as tarefas e as notas agora ficam em telas separadas."
+        text: "Olá! Sistema pronto. Você pode usar o modo Ligação no topo do chat para falar sem parar."
       }
     ];
     let jarvisOn = false;
     let lastAiReply = "";
+    let callModeActive = false;
+    let isSpeaking = false;
+    let isListening = false;
 
-    // Relógio no topo
+    // Relógio no canto superior direito
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, "0");
@@ -452,11 +516,26 @@
         .replaceAll('"', "&quot;");
     }
 
-    function speakText(text) {
-      if (!("speechSynthesis" in window) || !text) return;
+    // Voz de saída (TTS) com callback ao terminar para voltar a escutar na ligação
+    function speakText(text, onDone = null) {
+      if (!("speechSynthesis" in window) || !text) {
+        if (onDone) onDone();
+        return;
+      }
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "pt-BR";
+      isSpeaking = true;
+
+      utter.onend = () => {
+        isSpeaking = false;
+        if (onDone) onDone();
+      };
+      utter.onerror = () => {
+        isSpeaking = false;
+        if (onDone) onDone();
+      };
+
       window.speechSynthesis.speak(utter);
     }
 
@@ -487,9 +566,7 @@
           document.getElementById("weatherBadge").textContent = text;
           document.getElementById("weatherDetailText").textContent = text;
         }
-      } catch (_) {
-        // Mantém o valor exibido no topo se o backend estiver dormindo
-      }
+      } catch (_) {}
     }
     document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
 
@@ -632,7 +709,120 @@
       input.value = "";
     });
 
-    // --- CHAT IA + MICROFONE ---
+    // --- RECONHECIMENTO DE VOZ E MODO LIGAÇÃO ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("micBtn");
+    const micStatus = document.getElementById("micStatus");
+    const callModeBtn = document.getElementById("callModeBtn");
+    const callBanner = document.getElementById("callBanner");
+    const callStateTitle = document.getElementById("callStateTitle");
+    const callStateSub = document.getElementById("callStateSub");
+
+    let recognition = null;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "pt-BR";
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        if (callModeActive) {
+          callStateTitle.textContent = "🎙️ Ouvindo você...";
+          callStateSub.textContent = "Pode falar agora.";
+        } else {
+          micStatus.textContent = "Ouvindo... fale agora.";
+        }
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript.trim();
+        if (!transcript) return;
+        const input = document.getElementById("chatInput");
+        if (callModeActive) {
+          sendChatMessage(transcript, true);
+        } else {
+          input.value = input.value ? `${input.value} ${transcript}` : transcript;
+          micStatus.textContent = `Reconhecido: "${transcript}"`;
+        }
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        if (callModeActive) {
+          callStateSub.textContent = "Não captei áudio; tentando ouvir novamente...";
+          setTimeout(() => {
+            if (callModeActive && !isSpeaking && !isListening) startListeningSafe();
+          }, 800);
+        } else {
+          micStatus.textContent = "Não foi possível capturar o áudio.";
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+      };
+    }
+
+    function startListeningSafe() {
+      if (!recognition || isListening || isSpeaking) return;
+      try {
+        recognition.start();
+      } catch (_) {}
+    }
+
+    function stopListeningSafe() {
+      if (!recognition) return;
+      try {
+        recognition.stop();
+      } catch (_) {}
+      isListening = false;
+      micBtn.classList.remove("listening");
+    }
+
+    function setCallMode(enabled) {
+      if (!SpeechRecognition) {
+        micStatus.textContent = "Modo ligação de voz não suportado neste navegador.";
+        return;
+      }
+      callModeActive = enabled;
+      if (callModeActive) {
+        callModeBtn.textContent = "📞 Ligação: On";
+        callModeBtn.classList.add("call-on");
+        callBanner.classList.add("active");
+        callStateTitle.textContent = "📞 Em ligação";
+        callStateSub.textContent = "Iniciando microfone...";
+        startListeningSafe();
+      } else {
+        callModeBtn.textContent = "📞 Ligação: Off";
+        callModeBtn.classList.remove("call-on");
+        callBanner.classList.remove("active");
+        stopListeningSafe();
+        window.speechSynthesis?.cancel();
+        isSpeaking = false;
+        micStatus.textContent = "Ligação encerrada.";
+      }
+    }
+
+    callModeBtn.addEventListener("click", () => setCallMode(!callModeActive));
+    document.getElementById("endCallBtn").addEventListener("click", () => setCallMode(false));
+
+    micBtn.addEventListener("click", () => {
+      if (!SpeechRecognition) {
+        micStatus.textContent = "Microfone de voz não suportado neste navegador.";
+        return;
+      }
+      if (isListening) {
+        stopListeningSafe();
+        micStatus.textContent = "Microfone pausado.";
+      } else {
+        startListeningSafe();
+      }
+    });
+
+    // --- CHAT IA ---
     function renderChat() {
       const box = document.getElementById("chatList");
       if (!chatHistory.length) {
@@ -673,34 +863,53 @@
       await addTaskDirect(text.split("\n")[0].slice(0, 120));
     };
 
-    async function sendChatMessage() {
+    async function sendChatMessage(overrideText = null, fromCall = false) {
       const input = document.getElementById("chatInput");
-      const text = input.value.trim();
+      const text = (overrideText !== null ? overrideText : input.value).trim();
       if (!text) return;
 
       chatHistory.push({ role: "user", text });
-      input.value = "";
+      if (overrideText === null) input.value = "";
       renderChat();
 
+      if (callModeActive) {
+        callStateTitle.textContent = "⏳ Pensando...";
+        callStateSub.textContent = `Você disse: "${text}"`;
+      }
+
+      let reply = "Sem resposta do servidor.";
       try {
         const res = await fetch(`${API_BASE}/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, mode: jarvisOn ? "On" : "Off" }),
+          body: JSON.stringify({
+            message: text,
+            mode: jarvisOn ? "On" : "Off",
+            call_mode: callModeActive || fromCall,
+          }),
         });
         const data = await res.json();
-        const reply = data.reply || "Sem resposta do servidor.";
-        lastAiReply = reply;
-        chatHistory.push({ role: "ai", text: reply });
+        reply = data.reply || reply;
       } catch (_) {
-        const fallback = "Não foi possível conectar ao backend agora.";
-        lastAiReply = fallback;
-        chatHistory.push({ role: "ai", text: fallback });
+        reply = "Não foi possível conectar ao backend agora.";
       }
+
+      lastAiReply = reply;
+      chatHistory.push({ role: "ai", text: reply });
       renderChat();
+
+      if (callModeActive) {
+        callStateTitle.textContent = "🔊 Falando...";
+        callStateSub.textContent = "Aguarde a resposta terminar para falar.";
+        speakText(reply, () => {
+          if (callModeActive) {
+            startListeningSafe();
+          }
+        });
+      }
     }
 
-    document.getElementById("sendChatBtn").addEventListener("click", sendChatMessage);
+    document.getElementById("sendChatBtn").addEventListener("click", () => sendChatMessage());
     document.getElementById("chatInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") sendChatMessage();
     });
@@ -713,46 +922,6 @@
     document.getElementById("speakLastAiBtn").addEventListener("click", () => {
       speakText(lastAiReply || "Ainda não há resposta da IA para ouvir.");
     });
-
-    // Reconhecimento de voz no microfone do chat
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const micBtn = document.getElementById("micBtn");
-    const micStatus = document.getElementById("micStatus");
-
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.lang = "pt-BR";
-      recognition.interimResults = false;
-
-      micBtn.addEventListener("click", () => {
-        try {
-          recognition.start();
-          micBtn.classList.add("listening");
-          micStatus.textContent = "Ouvindo... fale agora.";
-        } catch (_) {
-          recognition.stop();
-        }
-      });
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        const input = document.getElementById("chatInput");
-        input.value = input.value ? `${input.value} ${transcript}` : transcript;
-        micStatus.textContent = `Reconhecido: "${transcript}"`;
-      };
-
-      recognition.onerror = () => {
-        micStatus.textContent = "Não foi possível capturar o áudio.";
-      };
-
-      recognition.onend = () => {
-        micBtn.classList.remove("listening");
-      };
-    } else {
-      micBtn.addEventListener("click", () => {
-        micStatus.textContent = "Microfone de voz não suportado neste navegador.";
-      });
-    }
 
     // Inicialização
     loadNotes();
