@@ -14,6 +14,7 @@
       --muted: #9ca3af;
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.16);
+      --user-soft: rgba(99, 102, 241, 0.22);
       --ok: #10b981;
       --danger: #ef4444;
     }
@@ -24,7 +25,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 640px;
       margin: 0 auto;
-      padding: 14px 14px 150px;
+      padding: 14px 14px 165px;
       background: radial-gradient(circle at 50% 25%, #131c31 0%, var(--bg) 65%);
       min-height: 100vh;
       color: var(--text);
@@ -78,6 +79,32 @@
       background: rgba(16, 185, 129, 0.12);
     }
 
+    .call-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #d1fae5;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+    .call-banner.ativa { display: flex; }
+    .btn-hangup {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .card {
       background: rgba(20, 24, 33, 0.92);
       border: 1px solid var(--border);
@@ -118,6 +145,68 @@
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    /* Área de Chat contínuo */
+    .chat-box {
+      background: rgba(17, 21, 30, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chat-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+    .chat-mensagens {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .msg-item {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+    .msg-user {
+      background: var(--user-soft);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #eef2ff;
+      align-self: flex-end;
+      max-width: 90%;
+    }
+    .msg-ia {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      color: #dbeafe;
+      align-self: stretch;
+    }
+    .msg-item p { margin: 0 0 8px; }
+    .msg-item p:last-child { margin-bottom: 0; }
+    .msg-item ul { margin: 6px 0 10px 18px; padding: 0; }
+    .msg-item li { margin-bottom: 4px; }
+    .resposta-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .resposta-acoes { display: flex; gap: 6px; align-items: center; }
+    .btn-copiar { padding: 4px 9px; font-size: 0.75rem; background: #1e3a8a; border: 1px solid #3b82f6; }
+    .btn-falar { padding: 4px 9px; font-size: 0.75rem; background: #047857; border: 1px solid #10b981; }
+    .btn-limpar-chat { padding: 4px 9px; font-size: 0.74rem; background: #262e3f; border: 1px solid #374151; }
+
     .acoes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
     .btn-acao { background: #059669; }
     .acoes-rodape { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
@@ -144,30 +233,6 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
-
-    .resposta-ia {
-      background: var(--accent-soft);
-      border-left: 3px solid var(--accent);
-      padding: 11px 12px;
-      border-radius: 10px;
-      margin-top: 10px;
-      font-size: 0.9rem;
-      color: #dbeafe;
-    }
-    .resposta-ia p { margin: 0 0 8px; }
-    .resposta-ia p:last-child { margin-bottom: 0; }
-    .resposta-ia ul { margin: 6px 0 10px 18px; padding: 0; }
-    .resposta-ia li { margin-bottom: 4px; }
-    .resposta-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .resposta-acoes { display: flex; gap: 6px; align-items: center; }
-    .btn-copiar { padding: 4px 9px; font-size: 0.75rem; background: #1e3a8a; border: 1px solid #3b82f6; }
-    .btn-falar { padding: 4px 9px; font-size: 0.75rem; background: #047857; border: 1px solid #10b981; }
 
     .pergunta-nota-box { display: flex; gap: 6px; margin-top: 8px; }
     .pergunta-nota-box input { margin-top: 0; flex: 1; }
@@ -241,7 +306,8 @@
       color: var(--text);
     }
     .capsule-circle.send-btn { background: var(--accent); color: #fff; }
-    .capsule-circle.ouvindo { background: #b91c1c; color: #fff; }
+    .capsule-circle.em-ligacao { background: var(--ok); color: #052e16; }
+    .capsule-circle.ouvindo { background: #dc2626; color: #fff; }
     .capsule-input {
       flex: 1;
       border: none !important;
@@ -273,12 +339,24 @@
     </div>
   </div>
 
+  <div id="call-banner" class="call-banner">
+    <span id="call-status-texto">📞 Ligação ativa — fale naturalmente...</span>
+    <button class="btn-hangup" onclick="encerrarLigacao()">Desligar</button>
+  </div>
+
   <div id="painel-config" class="card" style="display:none;">
     <span class="label-pequena">Senha pessoal (MINHA_SENHA no Render):</span>
     <input id="senha" type="password" placeholder="Digite sua senha..." oninput="salvarSenha()" />
   </div>
 
-  <div id="resposta-geral" class="resposta-ia" style="display:none;"></div>
+  <!-- Conversa contínua em chat -->
+  <div id="bloco-chat" class="chat-box" style="display:none;">
+    <div class="chat-header">
+      <span class="chat-title">Conversa em chat</span>
+      <button class="btn-limpar-chat" onclick="limparChat()">Limpar chat</button>
+    </div>
+    <div id="chat-mensagens" class="chat-mensagens"></div>
+  </div>
 
   <div id="painel-nova-nota" class="card" style="display:none;">
     <h3>Nova anotação</h3>
@@ -314,10 +392,10 @@
         <input
           id="pergunta-geral"
           class="capsule-input"
-          placeholder="Fale ou escreva para a IA..."
+          placeholder="Converse no chat ou toque no microfone..."
           onkeydown="if(event.key==='Enter') perguntarGeral()"
         />
-        <button id="btn-mic" class="capsule-circle" onclick="alternarVoz()" title="Falar por voz">🎤</button>
+        <button id="btn-mic" class="capsule-circle" onclick="alternarLigacaoVoz()" title="Iniciar/desligar ligação por voz">🎤</button>
         <button id="btn-geral" class="capsule-circle send-btn" onclick="perguntarGeral()" title="Enviar">➤</button>
       </div>
     </div>
@@ -327,12 +405,16 @@
     const API_URL = "https://projeto-tony-stark-1-6.onrender.com";
 
     let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
+    let historicoChat = JSON.parse(localStorage.getItem("historico_chat_ia") || "[]");
     let editandoIndex = null;
     let mostrarEncerradas = false;
     let modoAtual = "chat";
     let climaAtual = "Clima ainda não carregado na tela.";
+
     let reconhecimento = null;
-    let ouvindo = false;
+    let emLigacao = false;
+    let ouvindoAgora = false;
+    let enviandoPorVoz = false;
     let autoVoz = localStorage.getItem("auto_voz_ia") === "true";
 
     document.getElementById("senha").value = localStorage.getItem("minha_senha_ia") || "";
@@ -340,6 +422,48 @@
 
     function persistirNotas() {
       localStorage.setItem("minhas_notas", JSON.stringify(notas));
+    }
+
+    function persistirChat() {
+      localStorage.setItem("historico_chat_ia", JSON.stringify(historicoChat.slice(-24)));
+    }
+
+    function renderizarChat() {
+      const bloco = document.getElementById("bloco-chat");
+      const container = document.getElementById("chat-mensagens");
+
+      if (!historicoChat.length) {
+        bloco.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+
+      bloco.style.display = "block";
+      container.innerHTML = historicoChat.map((m) => {
+        if (m.role === "user") {
+          return `<div class="msg-item msg-user">${escaparHtml(m.text)}</div>`;
+        }
+        return `
+          <div class="msg-item msg-ia">
+            <div class="resposta-topo">
+              <strong>Assistente</strong>
+              <div class="resposta-acoes">
+                <button class="btn-falar" data-raw="${escaparHtml(m.text)}" onclick="falarTexto(this.dataset.raw, true)">🔊 Ouvir</button>
+                <button class="btn-copiar" data-raw="${escaparHtml(m.text)}" onclick="copiarTexto(this.dataset.raw, this)">Copiar</button>
+              </div>
+            </div>
+            <div>${formatarRespostaIA(m.text)}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function limparChat() {
+      historicoChat = [];
+      persistirChat();
+      renderizarChat();
     }
 
     function alternarConfig() {
@@ -375,7 +499,20 @@
       autoVoz = !autoVoz;
       localStorage.setItem("auto_voz_ia", String(autoVoz));
       atualizarBotaoAutoVoz();
-      if (!autoVoz) pararFala();
+      if (!autoVoz && !emLigacao) pararFala();
+    }
+
+    function atualizarStatusLigacao(msg = "") {
+      const banner = document.getElementById("call-banner");
+      const texto = document.getElementById("call-status-texto");
+      const btnMic = document.getElementById("btn-mic");
+
+      banner.classList.toggle("ativa", emLigacao);
+      btnMic.classList.toggle("em-ligacao", emLigacao);
+      btnMic.classList.toggle("ouvindo", ouvindoAgora);
+      btnMic.textContent = emLigacao ? "📞" : "🎤";
+
+      if (msg) texto.textContent = msg;
     }
 
     function limparTextoParaFala(texto = "") {
@@ -394,15 +531,21 @@
       document.getElementById("btn-parar-fala").style.display = "none";
     }
 
-    function falarTexto(texto = "", forcar = false) {
-      if (!("speechSynthesis" in window)) {
-        if (forcar) alert("Seu navegador não suporta leitura em voz alta.");
+    function falarTexto(texto = "", forcar = false, aoTerminar = null) {
+      const deveFalar = forcar || autoVoz || emLigacao;
+      if (!("speechSynthesis" in window) || !deveFalar) {
+        if (forcar && !("speechSynthesis" in window)) {
+          alert("Seu navegador não suporta leitura em voz alta.");
+        }
+        if (aoTerminar) aoTerminar();
         return;
       }
-      if (!forcar && !autoVoz) return;
 
       const limpo = limparTextoParaFala(texto);
-      if (!limpo) return;
+      if (!limpo) {
+        if (aoTerminar) aoTerminar();
+        return;
+      }
 
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(limpo);
@@ -410,15 +553,20 @@
       utterance.rate = 1.05;
 
       const btnParar = document.getElementById("btn-parar-fala");
+      let finalizado = false;
+      const concluir = () => {
+        if (finalizado) return;
+        finalizado = true;
+        btnParar.style.display = "none";
+        if (aoTerminar) aoTerminar();
+      };
+
       utterance.onstart = () => {
         btnParar.style.display = "inline-block";
+        if (emLigacao) atualizarStatusLigacao("🔊 IA falando...");
       };
-      utterance.onend = () => {
-        btnParar.style.display = "none";
-      };
-      utterance.onerror = () => {
-        btnParar.style.display = "none";
-      };
+      utterance.onend = concluir;
+      utterance.onerror = concluir;
 
       window.speechSynthesis.speak(utterance);
     }
@@ -591,7 +739,7 @@
           <div id="status-nota-${i}" class="label-pequena" style="display:none;">Pensando...</div>
 
           ${n.respostaIA ? `
-            <div class="resposta-ia">
+            <div class="msg-item msg-ia" style="margin-top:10px;">
               <div class="resposta-topo">
                 <strong>Assistente</strong>
                 <div class="resposta-acoes">
@@ -633,7 +781,7 @@
           ${n.encerradaEm ? `<span class="label-pequena">Guardada em: ${escaparHtml(n.encerradaEm)}</span>` : ""}
           <div class="nota-texto">${escaparHtml(n.conteudo)}</div>
           ${n.respostaIA ? `
-            <div class="resposta-ia">
+            <div class="msg-item msg-ia" style="margin-top:10px;">
               <div class="resposta-topo">
                 <strong>Registro da IA</strong>
                 <div class="resposta-acoes">
@@ -731,7 +879,7 @@
       renderizar();
     }
 
-    async function chamarBackend(texto, instrucao, contextoNotas) {
+    async function chamarBackend(texto, instrucao, contextoNotas, historico = []) {
       const senha = document.getElementById("senha").value.trim();
       if (!senha) throw new Error("Digite sua senha em 'Senha' no topo.");
 
@@ -744,7 +892,8 @@
         body: JSON.stringify({
           texto,
           instrucao,
-          contexto_notas: montarContextoCompleto(contextoNotas)
+          contexto_notas: montarContextoCompleto(contextoNotas),
+          historico
         })
       });
 
@@ -761,13 +910,13 @@
       try {
         const nota = notas[index];
         const contexto = montarContextoOutrasNotas(index);
-        const dados = await chamarBackend(`Título: ${nota.titulo}\n\n${nota.conteudo}`, instrucao, contexto);
+        const dados = await chamarBackend(`Título: ${nota.titulo}\n\n${nota.conteudo}`, instrucao, contexto, []);
 
         if (dados.acao === "encerrar_nota") {
           encerrarNotaPorIndex(index, dados.resposta);
-          const caixaGeral = document.getElementById("resposta-geral");
-          caixaGeral.style.display = "block";
-          caixaGeral.innerHTML = `<div>${formatarRespostaIA(dados.resposta)}</div>`;
+          historicoChat.push({ role: "assistant", text: dados.resposta });
+          persistirChat();
+          renderizarChat();
           falarTexto(dados.resposta);
           return;
         }
@@ -789,90 +938,177 @@
       acaoNota(index, pergunta);
     }
 
-    async function perguntarGeral() {
+    async function perguntarGeral(textoDireto = null) {
       const campo = document.getElementById("pergunta-geral");
       const btn = document.getElementById("btn-geral");
-      const caixaResp = document.getElementById("resposta-geral");
-      const pergunta = campo.value.trim();
+      const pergunta = (textoDireto !== null ? textoDireto : campo.value).trim();
       if (!pergunta) return;
 
+      if (textoDireto === null) campo.value = "";
       btn.disabled = true;
-      caixaResp.style.display = "block";
-      caixaResp.innerHTML = "Cruzando clima, hora e notas...";
+      enviandoPorVoz = true;
+      if (emLigacao) atualizarStatusLigacao("⏳ IA pensando...");
+
+      const historicoAnterior = [...historicoChat];
+      historicoChat.push({ role: "user", text: pergunta });
+      historicoChat.push({ role: "assistant", text: "Pensando..." });
+      persistirChat();
+      renderizarChat();
 
       try {
         const notasAtivas = notas.filter((n) => !n.encerrada);
         const todasNotas = notasAtivas.map((n) => `### ${n.titulo}\n${n.conteudo}`).join("\n\n");
-        const dados = await chamarBackend(todasNotas || "Nenhuma nota ativa no momento.", pergunta, "");
+        const dados = await chamarBackend(todasNotas || "Nenhuma nota ativa no momento.", pergunta, "", historicoAnterior);
 
         if (dados.acao === "encerrar_nota" && dados.titulo_alvo) {
           encerrarNotaPorTitulo(dados.titulo_alvo, dados.resposta);
         }
 
-        caixaResp.innerHTML = `
-          <div class="resposta-topo">
-            <strong>Assistente</strong>
-            <div class="resposta-acoes">
-              <button class="btn-falar" data-raw="${escaparHtml(dados.resposta)}" onclick="falarTexto(this.dataset.raw, true)">🔊 Ouvir</button>
-              <button class="btn-copiar" data-raw="${escaparHtml(dados.resposta)}" onclick="copiarTexto(this.dataset.raw, this)">Copiar</button>
-            </div>
-          </div>
-          <div>${formatarRespostaIA(dados.resposta)}</div>
-        `;
-        falarTexto(dados.resposta);
+        historicoChat[historicoChat.length - 1] = { role: "assistant", text: dados.resposta };
+        persistirChat();
+        renderizarChat();
+
+        falarTexto(dados.resposta, false, () => {
+          enviandoPorVoz = false;
+          if (emLigacao) iniciarEscutaContinua();
+        });
       } catch (err) {
-        caixaResp.style.display = "none";
-        alert("Erro: " + err.message);
+        enviandoPorVoz = false;
+        historicoChat.pop();
+        persistirChat();
+        renderizarChat();
+
+        if (emLigacao) {
+          atualizarStatusLigacao("⚠️ Erro na resposta — tentando ouvir de novo...");
+          iniciarEscutaContinua();
+        } else {
+          alert("Erro: " + err.message);
+        }
       } finally {
         btn.disabled = false;
       }
     }
 
-    function alternarVoz() {
+    function iniciarEscutaContinua() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const btnMic = document.getElementById("btn-mic");
-      const input = document.getElementById("pergunta-geral");
-
       if (!SpeechRec) {
         alert("O reconhecimento de voz não é suportado neste navegador.");
+        emLigacao = false;
+        atualizarStatusLigacao("");
         return;
       }
-
-      if (ouvindo && reconhecimento) {
-        reconhecimento.stop();
-        return;
-      }
+      if (!emLigacao || enviandoPorVoz) return;
 
       pararFala();
+
+      try {
+        if (reconhecimento) {
+          reconhecimento.onend = null;
+          reconhecimento.onerror = null;
+          reconhecimento.abort();
+        }
+      } catch (_) {}
+
       reconhecimento = new SpeechRec();
       reconhecimento.lang = "pt-BR";
-      reconhecimento.interimResults = false;
+      reconhecimento.interimResults = true;
+      reconhecimento.continuous = false;
+
+      let transcricaoFinal = "";
 
       reconhecimento.onstart = () => {
-        ouvindo = true;
-        btnMic.classList.add("ouvindo");
+        ouvindoAgora = true;
+        atualizarStatusLigacao("🎙️ Ouvindo você... fale agora");
       };
 
       reconhecimento.onresult = (event) => {
-        const transcricao = event.results[0][0].transcript;
-        input.value = input.value ? `${input.value} ${transcricao}` : transcricao;
-        input.focus();
+        let parcial = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const trecho = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            transcricaoFinal += trecho + " ";
+          } else {
+            parcial += trecho;
+          }
+        }
+        const exibido = (transcricaoFinal + parcial).trim();
+        if (exibido) {
+          document.getElementById("pergunta-geral").value = exibido;
+        }
       };
 
       reconhecimento.onend = () => {
-        ouvindo = false;
-        btnMic.classList.remove("ouvindo");
+        ouvindoAgora = false;
+        const falaPronta = transcricaoFinal.trim() || document.getElementById("pergunta-geral").value.trim();
+
+        if (!emLigacao) {
+          atualizarStatusLigacao("");
+          return;
+        }
+
+        if (falaPronta) {
+          document.getElementById("pergunta-geral").value = "";
+          perguntarGeral(falaPronta);
+        } else if (!enviandoPorVoz) {
+          setTimeout(() => {
+            if (emLigacao && !enviandoPorVoz) iniciarEscutaContinua();
+          }, 250);
+        }
       };
 
-      reconhecimento.onerror = () => {
-        ouvindo = false;
-        btnMic.classList.remove("ouvindo");
+      reconhecimento.onerror = (event) => {
+        ouvindoAgora = false;
+        if (!emLigacao) {
+          atualizarStatusLigacao("");
+          return;
+        }
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          emLigacao = false;
+          atualizarStatusLigacao("");
+          alert("Permissão de microfone negada no navegador.");
+          return;
+        }
+        setTimeout(() => {
+          if (emLigacao && !enviandoPorVoz) iniciarEscutaContinua();
+        }, 400);
       };
 
-      reconhecimento.start();
+      try {
+        reconhecimento.start();
+      } catch (_) {
+        setTimeout(() => {
+          if (emLigacao && !enviandoPorVoz) iniciarEscutaContinua();
+        }, 400);
+      }
+    }
+
+    function encerrarLigacao() {
+      emLigacao = false;
+      ouvindoAgora = false;
+      enviandoPorVoz = false;
+      pararFala();
+      try {
+        if (reconhecimento) {
+          reconhecimento.onend = null;
+          reconhecimento.onerror = null;
+          reconhecimento.stop();
+        }
+      } catch (_) {}
+      atualizarStatusLigacao("");
+    }
+
+    function alternarLigacaoVoz() {
+      if (emLigacao) {
+        encerrarLigacao();
+      } else {
+        emLigacao = true;
+        atualizarStatusLigacao("📞 Ligação iniciada...");
+        iniciarEscutaContinua();
+      }
     }
 
     carregarClima();
+    renderizarChat();
     renderizar();
   </script>
 </body>
