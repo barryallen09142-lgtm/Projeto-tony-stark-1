@@ -44,12 +44,12 @@
     <input id="senha" type="password" placeholder="Digite sua senha..." oninput="salvarSenha()" />
   </div>
 
-  <!-- Assistente Geral com memória de todas as notas -->
+  <!-- Assistente Geral com memória de todas as notas e clima da tela -->
   <div class="card">
     <h3>Cérebro Geral (Todas as Notas)</h3>
-    <span class="label-pequena">Pergunte algo cruzando tudo que você já anotou:</span>
+    <span class="label-pequena">Pergunte algo cruzando tudo que você já anotou e o clima atual:</span>
     <div class="pergunta-box">
-      <input id="pergunta-geral" placeholder="Ex: O que tenho pendente? Resuma minha semana..." />
+      <input id="pergunta-geral" placeholder="Ex: Qual o clima na tela agora? O que tenho pendente?" />
       <button id="btn-geral" class="btn-geral" onclick="perguntarGeral()">Perguntar</button>
     </div>
     <div id="resposta-geral" class="resposta-ia" style="display:none;"></div>
@@ -70,6 +70,7 @@
     const API_URL = "https://projeto-tony-stark-1-6.onrender.com";
 
     let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
+    let climaAtual = "Clima ainda não carregado na tela.";
     document.getElementById("senha").value = localStorage.getItem("minha_senha_ia") || "";
 
     function descreverClima(codigo) {
@@ -83,7 +84,7 @@
       return "Clima variável";
     }
 
-    async function buscarClimaPorCoords(lat, lon) {
+    async function buscarClimaPorCoords(lat, lon, fallbackLocal = "") {
       const el = document.getElementById("clima-texto");
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
@@ -91,9 +92,12 @@
         const data = await resp.json();
         const temp = Math.round(data.current.temperature_2m);
         const desc = descreverClima(data.current.weather_code);
+        const localInfo = fallbackLocal ? ` (${fallbackLocal})` : ` (lat ${lat.toFixed(2)}, lon ${lon.toFixed(2)})`;
         el.textContent = `${temp}°C · ${desc}`;
+        climaAtual = `${temp}°C · ${desc}${localInfo}`;
       } catch (e) {
         el.textContent = "Clima indisponível";
+        climaAtual = "Clima indisponível na tela.";
       }
     }
 
@@ -101,12 +105,12 @@
       const el = document.getElementById("clima-texto");
       el.textContent = "Buscando clima...";
       if (!navigator.geolocation) {
-        buscarClimaPorCoords(-3.119, -60.0217);
+        buscarClimaPorCoords(-3.119, -60.0217, "Manaus - padrão sem GPS");
         return;
       }
       navigator.geolocation.getCurrentPosition(
         (pos) => buscarClimaPorCoords(pos.coords.latitude, pos.coords.longitude),
-        () => buscarClimaPorCoords(-3.119, -60.0217),
+        () => buscarClimaPorCoords(-3.119, -60.0217, "Manaus - fallback sem permissão de GPS"),
         { timeout: 8000 }
       );
     }
@@ -121,6 +125,13 @@
         .slice(0, 15)
         .map((n) => `- [${n.titulo}]: ${n.conteudo.slice(0, 220)}`)
         .join("\n");
+    }
+
+    function montarContextoCompleto(contextoNotas = "") {
+      return [
+        `Clima atual exibido na interface do app: ${climaAtual}`,
+        contextoNotas ? `Outras notas:\n${contextoNotas}` : ""
+      ].filter(Boolean).join("\n\n");
     }
 
     function renderizar() {
@@ -179,7 +190,7 @@
         body: JSON.stringify({
           texto: texto,
           instrucao: instrucao,
-          contexto_notas: contextoNotas
+          contexto_notas: montarContextoCompleto(contextoNotas)
         })
       });
 
@@ -219,6 +230,31 @@
       const caixaResp = document.getElementById("resposta-geral");
       const pergunta = campo.value.trim();
       if (!pergunta) return;
+
+      btn.disabled = true;
+      btn.textContent = "...";
+      caixaResp.style.display = "block";
+      caixaResp.textContent = "Consultando o clima da tela e todas as suas notas...";
+
+      try {
+        const todasNotas = notas.map(n => `### ${n.titulo}\n${n.conteudo}`).join("\n\n");
+        const resposta = await chamarBackend(todasNotas || "Nenhuma nota salva ainda.", pergunta, "");
+        caixaResp.textContent = resposta;
+      } catch (err) {
+        caixaResp.style.display = "none";
+        alert("Erro: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Perguntar";
+      }
+    }
+
+    carregarClima();
+    renderizar();
+  </script>
+</body>
+</html>
+rgunta) return;
 
       btn.disabled = true;
       btn.textContent = "...";
