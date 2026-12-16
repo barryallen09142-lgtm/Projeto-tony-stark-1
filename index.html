@@ -155,7 +155,7 @@
       margin-top: 2px;
     }
 
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
@@ -393,7 +393,7 @@
           <button class="danger small" id="endCallBtn">Encerrar</button>
         </div>
 
-        <p class="panel-sub">Fale no microfone, use o modo Ligação ou digite sua mensagem.</p>
+        <p class="panel-sub" id="chatEngineHint">Motor ativo: Nuvem (Render /ia)</p>
 
         <div id="chatList" class="chat-list"></div>
 
@@ -440,8 +440,23 @@
     <!-- INTERFACE 4: JARVIS / CONFIGURAÇÃO -->
     <section id="view-jarvis" class="view">
       <div class="panel">
-        <div class="panel-title">Jarvis e Acesso</div>
-        <p class="panel-sub">Configure sua senha do backend e controle o modo de voz.</p>
+        <div class="panel-title">Jarvis, Motor e Acesso</div>
+        <p class="panel-sub">Escolha entre IA local no Android ou nuvem no Render, configure sua senha e controle a voz.</p>
+
+        <div class="item-card">
+          <div class="item-title">Motor da IA (Privacidade e Origem)</div>
+          <p class="panel-sub" style="margin-top:6px;">
+            <strong>Local (Android):</strong> roda no aparelho sem enviar histórico/contexto para a nuvem.<br />
+            <strong>Nuvem (Render / Gemini):</strong> envia para o seu backend no Render com senha.
+          </p>
+          <select id="aiEngineSelect">
+            <option value="render">☁️ Nuvem — Gemini no Render (/ia)</option>
+            <option value="local">📱 Local — Servidor no Android</option>
+          </select>
+          <input id="localUrlInput" type="text" placeholder="http://127.0.0.1:8080" />
+          <button class="secondary small" id="saveEngineBtn">Salvar motor e URL local</button>
+          <p class="panel-sub" id="engineStatus" style="margin-top:8px; margin-bottom:0; font-size:0.78rem;"></p>
+        </div>
 
         <div class="item-card">
           <div class="item-title">Senha pessoal (x-senha)</div>
@@ -473,12 +488,15 @@
     // Troque pela URL do seu backend no Render (sem barra no final)
     const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
 
+    const ENGINE_KEY = "notas_ia_engine";
+    const LOCAL_URL_KEY = "notas_ia_local_url";
+
     let notes = JSON.parse(localStorage.getItem("notas_ia_notes") || "[]");
     let tasks = JSON.parse(localStorage.getItem("notas_ia_tasks") || "[]");
     let chatHistory = [
       {
         role: "ai",
-        text: "Olá! Tudo separado por abas. Se der erro 401, salve sua senha na aba Jarvis."
+        text: "Olá! Tudo separado por abas. Na aba Jarvis você alterna entre Nuvem (Render) e Local (Android)."
       }
     ];
     let jarvisOn = false;
@@ -490,6 +508,14 @@
 
     function getSenha() {
       return localStorage.getItem("notas_ia_senha") || "";
+    }
+
+    function getAiEngine() {
+      return localStorage.getItem(ENGINE_KEY) || "render";
+    }
+
+    function getLocalUrl() {
+      return (localStorage.getItem(LOCAL_URL_KEY) || "http://127.0.0.1:8080").replace(/\/+$/, "");
     }
 
     function saveLocalState() {
@@ -556,6 +582,37 @@
         if (onDone) onDone();
       }
     }
+
+    // Seletor de motor (Local vs. Nuvem)
+    const aiEngineSelect = document.getElementById("aiEngineSelect");
+    const localUrlInput = document.getElementById("localUrlInput");
+    const engineStatus = document.getElementById("engineStatus");
+    const chatEngineHint = document.getElementById("chatEngineHint");
+
+    aiEngineSelect.value = getAiEngine();
+    localUrlInput.value = getLocalUrl();
+
+    function refreshEngineUI() {
+      const eng = getAiEngine();
+      const url = getLocalUrl();
+      if (eng === "local") {
+        engineStatus.textContent = `Ativo: Local (${url}) — sem envio de contexto para nuvem.`;
+        chatEngineHint.textContent = `Motor ativo: 📱 Local (${url})`;
+      } else {
+        engineStatus.textContent = `Ativo: Nuvem (${API_BASE}/ia) — usa backend no Render.`;
+        chatEngineHint.textContent = "Motor ativo: ☁️ Nuvem (Render /ia)";
+      }
+    }
+    refreshEngineUI();
+
+    document.getElementById("saveEngineBtn").addEventListener("click", () => {
+      const chosen = aiEngineSelect.value === "local" ? "local" : "render";
+      const cleanUrl = (localUrlInput.value || "http://127.0.0.1:8080").trim().replace(/\/+$/, "");
+      localStorage.setItem(ENGINE_KEY, chosen);
+      localStorage.setItem(LOCAL_URL_KEY, cleanUrl || "http://127.0.0.1:8080");
+      localUrlInput.value = getLocalUrl();
+      refreshEngineUI();
+    });
 
     // Senha
     const senhaInput = document.getElementById("senhaInput");
@@ -783,7 +840,7 @@
       }
     });
 
-    // --- CHAT IA (/ia) ---
+    // --- CHAT IA (NUVEM RENDER vs. LOCAL ANDROID) ---
     function renderChat() {
       const box = document.getElementById("chatList");
       if (!chatHistory.length) {
@@ -832,6 +889,76 @@
       return `Horário: ${hora}\nClima: ${clima}\nJarvis: ${jarvisOn ? "On" : "Off"}\nTarefas:\n${resumoTarefas}\nNotas recentes:\n${resumoNotas}`;
     }
 
+    async function askRenderGemini(text, fromCall) {
+      const historicoFormatado = chatHistory.slice(-12).map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        text: m.text,
+      }));
+
+      const res = await fetch(`${API_BASE}/ia`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-senha": getSenha(),
+        },
+        body: JSON.stringify({
+          texto: text,
+          instrucao: fromCall || callModeActive
+            ? "Responda de forma clara e direta para conversa por voz."
+            : "Responda à mensagem do usuário no chat.",
+          contexto_notas: buildContexto(),
+          historico: historicoFormatado,
+        }),
+      });
+
+      const rawText = await res.text();
+      let parsed = null;
+      try { parsed = rawText ? JSON.parse(rawText) : null; } catch (_) { parsed = rawText; }
+
+      if (!res.ok) {
+        const detail = (parsed && typeof parsed === "object" && (parsed.detail || parsed.error)) || rawText || `HTTP ${res.status}`;
+        return `Erro ${res.status}: ${detail}`;
+      }
+
+      if (parsed && typeof parsed === "object") {
+        if (parsed.acao === "criar_tarefa" && parsed.tarefa_titulo) {
+          addTaskDirect(parsed.tarefa_titulo);
+        }
+        return (parsed.resposta || "").trim() || "A IA retornou vazio.";
+      }
+      return String(parsed || "").trim() || "Sem resposta.";
+    }
+
+    async function askLocalAI(text) {
+      const baseUrl = getLocalUrl();
+
+      // 1) Tenta endpoint estilo OpenAI (/v1/chat/completions)
+      try {
+        const res = await fetch(`${baseUrl}/v1/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [{ role: "user", content: text }],
+            stream: false,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const msg = data?.choices?.[0]?.message?.content;
+          if (msg) return String(msg).trim();
+        }
+      } catch (_) {}
+
+      // 2) Fallback para /chat simples
+      const resFallback = await fetch(`${baseUrl}/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+      });
+      const dataFallback = await resFallback.json();
+      return String(dataFallback?.reply || dataFallback?.resposta || "Sem resposta do servidor local.").trim();
+    }
+
     async function sendChatMessage(overrideText = null, fromCall = false) {
       const input = document.getElementById("chatInput");
       const text = (overrideText !== null ? overrideText : input.value).trim();
@@ -846,53 +973,12 @@
         callStateSub.textContent = `Você disse: "${text}"`;
       }
 
+      const engine = getAiEngine();
       let reply = "";
       try {
-        const historicoFormatado = chatHistory.slice(-12).map((m) => ({
-          role: m.role === "user" ? "user" : "assistant",
-          text: m.text,
-        }));
-
-        const res = await fetch(`${API_BASE}/ia`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-senha": getSenha(),
-          },
-          body: JSON.stringify({
-            texto: text,
-            instrucao: fromCall || callModeActive
-              ? "Responda de forma clara e direta para conversa por voz."
-              : "Responda à mensagem do usuário no chat.",
-            contexto_notas: buildContexto(),
-            historico: historicoFormatado,
-          }),
-        });
-
-        const rawText = await res.text();
-        let parsed = null;
-        try {
-          parsed = rawText ? JSON.parse(rawText) : null;
-        } catch (_) {
-          parsed = rawText;
-        }
-
-        if (!res.ok) {
-          const detail =
-            (parsed && typeof parsed === "object" && (parsed.detail || parsed.error)) ||
-            rawText ||
-            `HTTP ${res.status}`;
-          reply = `Erro ${res.status}: ${detail}`;
-        } else if (parsed && typeof parsed === "object") {
-          reply = (parsed.resposta || "").trim() || "A IA retornou vazio.";
-          if (parsed.acao === "criar_tarefa" && parsed.tarefa_titulo) {
-            addTaskDirect(parsed.tarefa_titulo);
-          }
-        } else {
-          reply = String(parsed || "").trim() || "Sem resposta.";
-        }
+        reply = engine === "local" ? await askLocalAI(text) : await askRenderGemini(text, fromCall);
       } catch (err) {
-        reply = `Falha de conexão com ${API_BASE}: ${err?.message || "verifique o URL e o Render"}.`;
+        reply = `Falha ao conectar (${engine === "local" ? getLocalUrl() : API_BASE}): ${err?.message || "verifique o endereço e se o serviço está ativo"}.`;
       }
 
       lastAiReply = reply;
