@@ -7,6 +7,9 @@
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 640px; margin: 20px auto; padding: 0 16px 40px; background: #0f1115; color: #f3f4f6; line-height: 1.5; }
     h2, h3 { margin-bottom: 8px; color: #fff; }
+    .topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .clima-box { background: #181b20; border: 1px solid #2a2f3a; border-radius: 10px; padding: 8px 12px; font-size: 0.85rem; color: #bfdbfe; display: flex; align-items: center; gap: 8px; }
+    .btn-mini { width: auto; margin-top: 0; padding: 5px 9px; font-size: 0.78rem; background: #262c38; border: 1px solid #3b4354; }
     .card { background: #181b20; padding: 14px; border-radius: 12px; margin-top: 14px; border: 1px solid #2a2f3a; }
     input, textarea, button { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid #323846; box-sizing: border-box; font-size: 0.95rem; }
     input, textarea { background: #121418; color: #fff; }
@@ -28,7 +31,13 @@
   </style>
 </head>
 <body>
-  <h2>Minhas Notas IA</h2>
+  <div class="topo">
+    <h2>Minhas Notas IA</h2>
+    <div class="clima-box">
+      <span id="clima-texto">Carregando clima...</span>
+      <button class="btn-mini" onclick="carregarClima()">Atualizar</button>
+    </div>
+  </div>
 
   <div class="card">
     <span class="label-pequena">Senha pessoal (MINHA_SENHA no Render):</span>
@@ -63,6 +72,45 @@
     let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
     document.getElementById("senha").value = localStorage.getItem("minha_senha_ia") || "";
 
+    function descreverClima(codigo) {
+      if (codigo === 0) return "Céu limpo";
+      if ([1, 2, 3].includes(codigo)) return "Parcialmente nublado";
+      if ([45, 48].includes(codigo)) return "Névoa";
+      if ([51, 53, 55, 56, 57].includes(codigo)) return "Garoa";
+      if ([61, 63, 65, 66, 67, 80, 81, 82].includes(codigo)) return "Chuva";
+      if ([71, 73, 75, 77, 85, 86].includes(codigo)) return "Neve";
+      if ([95, 96, 99].includes(codigo)) return "Trovoada";
+      return "Clima variável";
+    }
+
+    async function buscarClimaPorCoords(lat, lon) {
+      const el = document.getElementById("clima-texto");
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        const temp = Math.round(data.current.temperature_2m);
+        const desc = descreverClima(data.current.weather_code);
+        el.textContent = `${temp}°C · ${desc}`;
+      } catch (e) {
+        el.textContent = "Clima indisponível";
+      }
+    }
+
+    function carregarClima() {
+      const el = document.getElementById("clima-texto");
+      el.textContent = "Buscando clima...";
+      if (!navigator.geolocation) {
+        buscarClimaPorCoords(-3.119, -60.0217);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => buscarClimaPorCoords(pos.coords.latitude, pos.coords.longitude),
+        () => buscarClimaPorCoords(-3.119, -60.0217),
+        { timeout: 8000 }
+      );
+    }
+
     function salvarSenha() {
       localStorage.setItem("minha_senha_ia", document.getElementById("senha").value);
     }
@@ -71,7 +119,7 @@
       return notas
         .filter((_, idx) => idx !== ignorarIndex)
         .slice(0, 15)
-        .map((n, idx) => `- [${n.titulo}]: ${n.conteudo.slice(0, 220)}`)
+        .map((n) => `- [${n.titulo}]: ${n.conteudo.slice(0, 220)}`)
         .join("\n");
     }
 
@@ -190,6 +238,7 @@
       }
     }
 
+    carregarClima();
     renderizar();
   </script>
 </body>
