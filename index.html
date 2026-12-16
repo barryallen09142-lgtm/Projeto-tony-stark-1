@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notas IA</title>
+  <title>Bellion · Notas IA</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -34,8 +34,8 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11, 15, 23, 0.95);
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.96);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
       display: flex;
@@ -85,6 +85,89 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Gaveta lateral */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      z-index: 45;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -300px;
+      width: 285px;
+      max-width: 82vw;
+      height: 100vh;
+      background: #0e1420;
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      padding: 16px 14px;
+      overflow-y: auto;
+      transition: left 0.2s ease;
+    }
+
+    .drawer.open {
+      left: 0;
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .drawer-section {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 14px 0 6px;
+      padding: 0 6px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .drawer-item:hover,
+    .drawer-item.active {
+      background: var(--card-2);
+      border-color: var(--border);
+    }
+
+    .drawer-sub {
+      padding: 4px 10px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      border-left: 2px solid var(--border);
+      margin: 4px 0 4px 12px;
+    }
+
     .container {
       max-width: 720px;
       margin: 0 auto;
@@ -123,8 +206,29 @@
 
     .panel-sub {
       color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 12px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+
+    .model-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .model-bar label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .model-bar select {
+      width: auto;
+      min-width: 195px;
+      margin-bottom: 0;
+      padding: 8px 10px;
+      font-size: 0.84rem;
     }
 
     .call-banner {
@@ -289,7 +393,7 @@
       flex-direction: column;
       gap: 10px;
       margin-bottom: 14px;
-      max-height: 52vh;
+      max-height: 50vh;
       overflow-y: auto;
     }
 
@@ -336,7 +440,7 @@
       background: rgba(11, 15, 23, 0.96);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       padding: 8px;
       gap: 6px;
       z-index: 30;
@@ -364,99 +468,125 @@
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <div class="brand">Notas IA</div>
+      <button class="secondary small" id="openDrawerBtn" aria-label="Abrir menu">☰</button>
+      <div class="brand">Bellion</div>
       <div class="pill" id="weatherBadge">25°C · Parcialmente nublado</div>
-      <button class="secondary small" id="jarvisTopBtn">🤖 Jarvis: Off</button>
     </div>
     <div class="topbar-right">
       <div class="clock-pill" id="clockBadge">--:--</div>
     </div>
   </header>
 
+  <!-- GAVETA LATERAL -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="sideDrawer">
+    <div class="drawer-top">
+      <div class="drawer-title">Bellion · Menu</div>
+      <button class="secondary small" id="closeDrawerBtn">✕</button>
+    </div>
+
+    <button class="drawer-item active" data-drawer-target="view-chat">💬 Chat com Bellion</button>
+    <button class="drawer-item" data-drawer-target="view-notes">🗂️ Biblioteca / Notas</button>
+    <button class="drawer-item" data-drawer-target="view-tasks">🕒 Programado / Tarefas</button>
+
+    <div class="drawer-section">Atalhos do Sistema</div>
+    <button class="drawer-item" data-drawer-action="library">🖼️ Imagens & Biblioteca</button>
+    <button class="drawer-item" data-drawer-action="scheduled">📅 Programado</button>
+    <button class="drawer-item" data-drawer-action="personalize">⚙️ Personalizar & Senha</button>
+    <button class="drawer-item" data-drawer-action="videos">🎬 Vídeos</button>
+
+    <div class="drawer-section">App de Anotações</div>
+    <div id="drawerNotesPreview">
+      <div class="drawer-sub">Nenhuma anotação ainda.</div>
+    </div>
+  </aside>
+
   <main class="container">
-    <!-- INTERFACE 1: APENAS CHAT IA -->
+    <!-- ÁREA PRINCIPAL: CHAT BELLION -->
     <section id="view-chat" class="view active">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">Chat com IA</div>
+          <div class="panel-title">Chat · Bellion</div>
           <div class="row">
             <button class="secondary small" id="callModeBtn">📞 Ligação: Off</button>
-            <button class="secondary small" id="clearChatBtn">Limpar chat</button>
+            <button class="secondary small" id="clearChatBtn">Limpar</button>
           </div>
+        </div>
+
+        <div class="model-bar">
+          <label for="modelSelect">Modelo ativo (com reserva automática):</label>
+          <select id="modelSelect">
+            <option value="gemini-3.6-flash">⚡ Gemini 3.6 Flash (Principal)</option>
+            <option value="gemini-3.5-flash-lite">🪶 Gemini 3.5 Flash-Lite (Rápido)</option>
+          </select>
         </div>
 
         <div class="call-banner" id="callBanner">
           <div>
-            <div class="call-title" id="callStateTitle">📞 Em ligação</div>
-            <div class="call-sub" id="callStateSub">Fale naturalmente; a IA responde e volta a ouvir.</div>
+            <div class="call-title" id="callStateTitle">📞 Chamada instantânea ativa</div>
+            <div class="call-sub" id="callStateSub">Fale; Bellion responde com voz masculina e volta a ouvir.</div>
           </div>
           <button class="danger small" id="endCallBtn">Encerrar</button>
         </div>
 
-        <p class="panel-sub" id="chatEngineHint">Motor ativo: Nuvem (Render /ia)</p>
+        <p class="panel-sub">
+          Fale ou digite: <em>"abre a biblioteca"</em>, <em>"o que tem programado"</em> ou <em>"volta para o chat"</em>.
+        </p>
 
         <div id="chatList" class="chat-list"></div>
 
         <div class="row">
-          <input id="chatInput" type="text" placeholder="Digite ou fale no microfone..." />
-          <button class="mic-btn" id="micBtn" title="Falar por voz">🎙️</button>
+          <input id="chatInput" type="text" placeholder="Fale com o Bellion ou digite..." />
+          <button class="mic-btn" id="micBtn" title="Comando de voz">🎙️</button>
           <button id="sendChatBtn">Enviar</button>
         </div>
         <p class="panel-sub" id="micStatus" style="margin-top:8px; margin-bottom:0; font-size:0.78rem;"></p>
       </div>
     </section>
 
-    <!-- INTERFACE 2: APENAS TAREFAS -->
+    <!-- ÁREA PROGRAMADO / TAREFAS -->
     <section id="view-tasks" class="view">
       <div class="panel">
-        <div class="panel-title">Tarefas</div>
-        <p class="panel-sub">Interface separada para suas tarefas.</p>
+        <div class="panel-header">
+          <div class="panel-title">Programado & Tarefas</div>
+          <button class="secondary small" data-back-chat="1">← Voltar ao Chat</button>
+        </div>
+        <p class="panel-sub">Tudo que você programar ou adicionar aparece aqui e pode ser puxado por voz no Chat.</p>
         <div class="row">
-          <input id="taskInput" type="text" placeholder="Nova tarefa..." />
-          <button id="addTaskBtn">Adicionar</button>
+          <input id="taskInput" type="text" placeholder="Ex.: 14:00 - Revisar projeto..." />
+          <button id="addTaskBtn">Programar</button>
         </div>
         <div id="tasksList"></div>
       </div>
     </section>
 
-    <!-- INTERFACE 3: APENAS NOTAS -->
+    <!-- ÁREA BIBLIOTECA / APP DE ANOTAÇÕES -->
     <section id="view-notes" class="view">
       <div class="panel">
-        <div class="panel-title">Nova anotação</div>
-        <p class="panel-sub">Interface separada para escrever e guardar notas.</p>
-        <input id="noteTitle" type="text" placeholder="Título da nota" />
-        <textarea id="noteContent" placeholder="Escreva suas ideias, notas ou rascunhos..."></textarea>
-        <button id="saveNoteBtn">Salvar nota</button>
+        <div class="panel-header">
+          <div class="panel-title">Biblioteca & App de Anotações</div>
+          <button class="secondary small" data-back-chat="1">← Voltar ao Chat</button>
+        </div>
+        <p class="panel-sub">Suas notas, imagens/vídeos referenciados e anotações ficam guardados aqui.</p>
+        <input id="noteTitle" type="text" placeholder="Título na biblioteca / anotação" />
+        <textarea id="noteContent" placeholder="Escreva aqui..."></textarea>
+        <button id="saveNoteBtn">Salvar na Biblioteca</button>
       </div>
 
       <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Notas salvas</div>
-        </div>
+        <div class="panel-title">Itens salvos</div>
         <div id="notesList"></div>
       </div>
     </section>
 
-    <!-- INTERFACE 4: JARVIS / CONFIGURAÇÃO -->
-    <section id="view-jarvis" class="view">
+    <!-- ÁREA PERSONALIZAR (SENHA + VOZ MASCULINA) -->
+    <section id="view-settings" class="view">
       <div class="panel">
-        <div class="panel-title">Jarvis, Motor e Acesso</div>
-        <p class="panel-sub">Escolha entre IA local no Android ou nuvem no Render, configure sua senha e controle a voz.</p>
-
-        <div class="item-card">
-          <div class="item-title">Motor da IA (Privacidade e Origem)</div>
-          <p class="panel-sub" style="margin-top:6px;">
-            <strong>Local (Android):</strong> roda no aparelho sem enviar histórico/contexto para a nuvem.<br />
-            <strong>Nuvem (Render / Gemini):</strong> envia para o seu backend no Render com senha.
-          </p>
-          <select id="aiEngineSelect">
-            <option value="render">☁️ Nuvem — Gemini no Render (/ia)</option>
-            <option value="local">📱 Local — Servidor no Android</option>
-          </select>
-          <input id="localUrlInput" type="text" placeholder="http://127.0.0.1:8080" />
-          <button class="secondary small" id="saveEngineBtn">Salvar motor e URL local</button>
-          <p class="panel-sub" id="engineStatus" style="margin-top:8px; margin-bottom:0; font-size:0.78rem;"></p>
+        <div class="panel-header">
+          <div class="panel-title">Personalizar · Bellion</div>
+          <button class="secondary small" data-back-chat="1">← Voltar ao Chat</button>
         </div>
+        <p class="panel-sub">Configure sua senha de acesso ao backend no Render e a voz masculina.</p>
 
         <div class="item-card">
           <div class="item-title">Senha pessoal (x-senha)</div>
@@ -466,12 +596,9 @@
         </div>
 
         <div class="item-card">
-          <div class="item-title">Estado do Jarvis</div>
-          <p class="item-body" id="jarvisDetailText">Status atual: Off (modo de espera)</p>
-          <div class="row" style="margin-top:10px;">
-            <button class="secondary" id="toggleJarvisBtn">Alternar Jarvis On / Off</button>
-            <button class="success" id="speakLastAiBtn">Ouvir última resposta</button>
-          </div>
+          <div class="item-title">Voz masculina do Bellion</div>
+          <p class="item-body" id="voiceInfoText">Selecionando voz masculina disponível no aparelho...</p>
+          <button class="success small" id="testMaleVoiceBtn" style="margin-top:8px;">Testar voz masculina</button>
         </div>
       </div>
     </section>
@@ -479,49 +606,43 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-target="view-chat">💬<span>Chat</span></button>
-    <button class="nav-btn" data-target="view-tasks">✅<span>Tarefas</span></button>
-    <button class="nav-btn" data-target="view-notes">📝<span>Notas</span></button>
-    <button class="nav-btn" data-target="view-jarvis">🤖<span>Jarvis</span></button>
+    <button class="nav-btn" data-target="view-notes">🗂️<span>Biblioteca</span></button>
+    <button class="nav-btn" data-target="view-tasks">🕒<span>Programado</span></button>
   </nav>
 
   <script>
-    // Troque pela URL do seu backend no Render (sem barra no final)
+    // Coloque aqui a URL do seu backend no Render (sem barra no final)
     const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
 
-    const ENGINE_KEY = "notas_ia_engine";
-    const LOCAL_URL_KEY = "notas_ia_local_url";
-
-    let notes = JSON.parse(localStorage.getItem("notas_ia_notes") || "[]");
-    let tasks = JSON.parse(localStorage.getItem("notas_ia_tasks") || "[]");
+    const MODEL_KEY = "bellion_model";
+    let notes = JSON.parse(localStorage.getItem("bellion_notes") || "[]");
+    let tasks = JSON.parse(localStorage.getItem("bellion_tasks") || "[]");
     let chatHistory = [
       {
         role: "ai",
-        text: "Olá! Tudo separado por abas. Na aba Jarvis você alterna entre Nuvem (Render) e Local (Android)."
+        text: "Olá! Sou o Bellion. Posso abrir a Biblioteca ou o Programado por voz e puxar seus itens na hora."
       }
     ];
-    let jarvisOn = false;
     let lastAiReply = "";
     let callModeActive = false;
     let isSpeaking = false;
     let isListening = false;
     let recognition = null;
+    let maleVoice = null;
 
     function getSenha() {
       return localStorage.getItem("notas_ia_senha") || "";
     }
 
-    function getAiEngine() {
-      return localStorage.getItem(ENGINE_KEY) || "render";
-    }
-
-    function getLocalUrl() {
-      return (localStorage.getItem(LOCAL_URL_KEY) || "http://127.0.0.1:8080").replace(/\/+$/, "");
+    function getSelectedModel() {
+      return localStorage.getItem(MODEL_KEY) || "gemini-3.6-flash";
     }
 
     function saveLocalState() {
       try {
-        localStorage.setItem("notas_ia_notes", JSON.stringify(notes));
-        localStorage.setItem("notas_ia_tasks", JSON.stringify(tasks));
+        localStorage.setItem("bellion_notes", JSON.stringify(notes));
+        localStorage.setItem("bellion_tasks", JSON.stringify(tasks));
+        refreshDrawerNotes();
       } catch (_) {}
     }
 
@@ -538,17 +659,80 @@
     updateClock();
     setInterval(updateClock, 10000);
 
-    // Troca de abas
+    // Navegação por abas / gaveta
+    function openView(targetId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.target === targetId);
+      });
+      document.querySelectorAll(".drawer-item").forEach((d) => {
+        d.classList.toggle("active", d.dataset.drawerTarget === targetId);
+      });
+    }
+
     document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const targetId = btn.dataset.target;
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-        btn.classList.add("active");
-        const viewEl = document.getElementById(targetId);
-        if (viewEl) viewEl.classList.add("active");
+      btn.addEventListener("click", () => openView(btn.dataset.target));
+    });
+
+    document.querySelectorAll("[data-back-chat]").forEach((btn) => {
+      btn.addEventListener("click", () => openView("view-chat"));
+    });
+
+    // Gaveta lateral
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function setDrawerOpen(open) {
+      sideDrawer.classList.toggle("open", open);
+      drawerBackdrop.classList.toggle("open", open);
+    }
+
+    document.getElementById("openDrawerBtn").addEventListener("click", () => setDrawerOpen(true));
+    document.getElementById("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
+    drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
+
+    document.querySelectorAll(".drawer-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        const target = item.dataset.drawerTarget;
+        const action = item.dataset.drawerAction;
+        if (target) {
+          openView(target);
+          setDrawerOpen(false);
+          return;
+        }
+        if (action === "library") {
+          openView("view-notes");
+          setDrawerOpen(false);
+          runLocalVoiceQuery("puxa na biblioteca");
+        } else if (action === "scheduled") {
+          openView("view-tasks");
+          setDrawerOpen(false);
+          runLocalVoiceQuery("o que tem programado");
+        } else if (action === "personalize") {
+          openView("view-settings");
+          setDrawerOpen(false);
+        } else if (action === "videos") {
+          openView("view-notes");
+          setDrawerOpen(false);
+        }
       });
     });
+
+    function refreshDrawerNotes() {
+      const box = document.getElementById("drawerNotesPreview");
+      if (!box) return;
+      if (!notes.length) {
+        box.innerHTML = `<div class="drawer-sub">Nenhuma anotação ainda.</div>`;
+        return;
+      }
+      box.innerHTML = notes
+        .slice(0, 5)
+        .map((n) => `<div class="drawer-sub">${escapeHtml(n.title || "Sem título")}</div>`)
+        .join("");
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -556,6 +740,37 @@
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
+    }
+
+    // Seleção de voz masculina para o Bellion
+    function pickMaleVoice() {
+      try {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const ptVoices = voices.filter((v) => (v.lang || "").toLowerCase().startsWith("pt"));
+        const pool = ptVoices.length ? ptVoices : voices;
+
+        const maleHints = ["male", "masculino", "daniel", "felipe", "ricardo", "lucas", "jorge", "paulo", "bruno", "carlos"];
+        const found = pool.find((v) =>
+          maleHints.some((hint) => (v.name || "").toLowerCase().includes(hint))
+        );
+        maleVoice = found || pool[0] || null;
+
+        const infoEl = document.getElementById("voiceInfoText");
+        if (infoEl) {
+          infoEl.textContent = maleVoice
+            ? `Voz masculina selecionada: ${maleVoice.name} (${maleVoice.lang})`
+            : "Usando voz padrão pt-BR do aparelho (ajuste grave/tom masculino).";
+        }
+        return maleVoice;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      pickMaleVoice();
+      window.speechSynthesis.onvoiceschanged = pickMaleVoice;
     }
 
     function speakText(text, onDone = null) {
@@ -567,6 +782,11 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "pt-BR";
+        const voice = maleVoice || pickMaleVoice();
+        if (voice) utter.voice = voice;
+        utter.pitch = 0.85;
+        utter.rate = 1.02;
+
         isSpeaking = true;
         utter.onend = () => {
           isSpeaking = false;
@@ -583,35 +803,15 @@
       }
     }
 
-    // Seletor de motor (Local vs. Nuvem)
-    const aiEngineSelect = document.getElementById("aiEngineSelect");
-    const localUrlInput = document.getElementById("localUrlInput");
-    const engineStatus = document.getElementById("engineStatus");
-    const chatEngineHint = document.getElementById("chatEngineHint");
+    document.getElementById("testMaleVoiceBtn").addEventListener("click", () => {
+      speakText("Aqui é o Bellion. Voz masculina configurada e pronta.");
+    });
 
-    aiEngineSelect.value = getAiEngine();
-    localUrlInput.value = getLocalUrl();
-
-    function refreshEngineUI() {
-      const eng = getAiEngine();
-      const url = getLocalUrl();
-      if (eng === "local") {
-        engineStatus.textContent = `Ativo: Local (${url}) — sem envio de contexto para nuvem.`;
-        chatEngineHint.textContent = `Motor ativo: 📱 Local (${url})`;
-      } else {
-        engineStatus.textContent = `Ativo: Nuvem (${API_BASE}/ia) — usa backend no Render.`;
-        chatEngineHint.textContent = "Motor ativo: ☁️ Nuvem (Render /ia)";
-      }
-    }
-    refreshEngineUI();
-
-    document.getElementById("saveEngineBtn").addEventListener("click", () => {
-      const chosen = aiEngineSelect.value === "local" ? "local" : "render";
-      const cleanUrl = (localUrlInput.value || "http://127.0.0.1:8080").trim().replace(/\/+$/, "");
-      localStorage.setItem(ENGINE_KEY, chosen);
-      localStorage.setItem(LOCAL_URL_KEY, cleanUrl || "http://127.0.0.1:8080");
-      localUrlInput.value = getLocalUrl();
-      refreshEngineUI();
+    // Seletor dos 2 modelos (3.6 Flash e 3.5 Flash-Lite)
+    const modelSelect = document.getElementById("modelSelect");
+    modelSelect.value = getSelectedModel();
+    modelSelect.addEventListener("change", () => {
+      localStorage.setItem(MODEL_KEY, modelSelect.value);
     });
 
     // Senha
@@ -626,28 +826,12 @@
       senhaStatus.textContent = val ? "Senha salva!" : "Senha limpa.";
     });
 
-    // Jarvis
-    function syncJarvisUI() {
-      const label = jarvisOn ? "🤖 Jarvis: On" : "🤖 Jarvis: Off";
-      document.getElementById("jarvisTopBtn").textContent = label;
-      document.getElementById("jarvisDetailText").textContent = jarvisOn
-        ? "Status atual: On (modo ativo)"
-        : "Status atual: Off (modo de espera)";
-    }
-
-    function toggleJarvis() {
-      jarvisOn = !jarvisOn;
-      syncJarvisUI();
-    }
-
-    document.getElementById("jarvisTopBtn").addEventListener("click", toggleJarvis);
-    document.getElementById("toggleJarvisBtn").addEventListener("click", toggleJarvis);
-
-    // --- NOTAS ---
+    // --- NOTAS / BIBLIOTECA ---
     function renderNotes() {
       const box = document.getElementById("notesList");
       if (!notes.length) {
-        box.innerHTML = `<p class="panel-sub">Nenhuma nota salva ainda.</p>`;
+        box.innerHTML = `<p class="panel-sub" style="margin-top:8px;">Nenhum item salvo na biblioteca ainda.</p>`;
+        refreshDrawerNotes();
         return;
       }
       box.innerHTML = notes
@@ -659,6 +843,7 @@
           </div>`
         )
         .join("");
+      refreshDrawerNotes();
     }
 
     document.getElementById("saveNoteBtn").addEventListener("click", () => {
@@ -668,18 +853,18 @@
       const content = contentEl.value.trim();
       if (!title && !content) return;
 
-      notes.unshift({ title, content });
+      notes.unshift({ title: title || "Anotação", content });
       saveLocalState();
       titleEl.value = "";
       contentEl.value = "";
       renderNotes();
     });
 
-    // --- TAREFAS ---
+    // --- PROGRAMADO / TAREFAS ---
     function renderTasks() {
       const box = document.getElementById("tasksList");
       if (!tasks.length) {
-        box.innerHTML = `<p class="panel-sub" style="margin-top:10px;">Nenhuma tarefa na lista.</p>`;
+        box.innerHTML = `<p class="panel-sub" style="margin-top:10px;">Nada programado no momento.</p>`;
         return;
       }
       box.innerHTML = tasks
@@ -722,7 +907,90 @@
       input.value = "";
     });
 
-    // --- VOZ E MODO LIGAÇÃO ---
+    // Comandos de voz/texto para navegar dentro do app e puxar Biblioteca ou Programado
+    function handleVoiceAppCommands(text) {
+      const q = String(text || "").toLowerCase().trim();
+      if (!q) return null;
+
+      const wantsOpen =
+        q.includes("abre") ||
+        q.includes("abrir") ||
+        q.includes("vai para") ||
+        q.includes("ir para") ||
+        q.includes("mostra") ||
+        q.includes("ver");
+
+      const mentionsChat = q.includes("chat") || q.includes("conversa");
+      const mentionsSettings =
+        q.includes("personalizar") ||
+        q.includes("senha") ||
+        q.includes("voz") ||
+        q.includes("configura");
+      const mentionsScheduled =
+        q.includes("programado") ||
+        q.includes("agenda") ||
+        q.includes("tarefas") ||
+        q.includes("o que eu tenho");
+      const mentionsLibrary =
+        q.includes("biblioteca") ||
+        q.includes("anota") ||
+        q.includes("nota") ||
+        q.includes("puxa");
+
+      const isCreateAction =
+        q.includes("criar") ||
+        q.includes("coloca") ||
+        q.includes("adiciona") ||
+        q.includes("salva") ||
+        q.includes("anota isso");
+
+      if (wantsOpen && mentionsChat && !mentionsLibrary && !mentionsScheduled && !mentionsSettings) {
+        openView("view-chat");
+        return "Abri o Chat com o Bellion.";
+      }
+
+      if (wantsOpen && mentionsSettings) {
+        openView("view-settings");
+        return "Abri a área Personalizar.";
+      }
+
+      if (mentionsScheduled && !isCreateAction) {
+        if (wantsOpen) openView("view-tasks");
+        const pending = tasks.filter((t) => !t.done);
+        if (!pending.length) {
+          return "Não há nada pendente no seu Programado agora.";
+        }
+        const lista = pending.map((t, i) => `${i + 1}. ${t.title}`).join("\n");
+        return `Aqui está o que está programado:\n${lista}`;
+      }
+
+      if (mentionsLibrary && !isCreateAction) {
+        if (wantsOpen) openView("view-notes");
+        if (!notes.length) {
+          return "Sua Biblioteca / App de Anotações está vazia no momento.";
+        }
+        const itens = notes
+          .slice(0, 6)
+          .map((n, i) => `${i + 1}. ${n.title || "Sem título"}: ${n.content || ""}`)
+          .join("\n");
+        return `Puxei da sua Biblioteca:\n${itens}`;
+      }
+
+      return null;
+    }
+
+    function runLocalVoiceQuery(queryText) {
+      const respostaLocal = handleVoiceAppCommands(queryText);
+      if (respostaLocal) {
+        chatHistory.push({ role: "user", text: queryText });
+        chatHistory.push({ role: "ai", text: respostaLocal });
+        lastAiReply = respostaLocal;
+        renderChat();
+        speakText(respostaLocal);
+      }
+    }
+
+    // --- VOZ E CHAMADA INSTANTÂNEA ---
     const micBtn = document.getElementById("micBtn");
     const micStatus = document.getElementById("micStatus");
     const callModeBtn = document.getElementById("callModeBtn");
@@ -743,9 +1011,9 @@
           micBtn.classList.add("listening");
           if (callModeActive) {
             callStateTitle.textContent = "🎙️ Ouvindo você...";
-            callStateSub.textContent = "Pode falar agora.";
+            callStateSub.textContent = "Peça algo da biblioteca, programado ou fale livremente.";
           } else {
-            micStatus.textContent = "Ouvindo... fale agora.";
+            micStatus.textContent = "Ouvindo comando de voz...";
           }
         };
 
@@ -757,7 +1025,7 @@
             sendChatMessage(transcript, true);
           } else {
             input.value = input.value ? `${input.value} ${transcript}` : transcript;
-            micStatus.textContent = `Reconhecido: "${transcript}"`;
+            micStatus.textContent = `Você disse: "${transcript}"`;
           }
         };
 
@@ -770,7 +1038,7 @@
               if (callModeActive && !isSpeaking && !isListening) startListeningSafe();
             }, 900);
           } else {
-            micStatus.textContent = "Não foi possível capturar o áudio.";
+            micStatus.textContent = "Não captei o áudio.";
           }
         };
 
@@ -810,7 +1078,7 @@
         callModeBtn.textContent = "📞 Ligação: On";
         callModeBtn.classList.add("call-on");
         callBanner.classList.add("active");
-        callStateTitle.textContent = "📞 Em ligação";
+        callStateTitle.textContent = "📞 Chamada instantânea ativa";
         callStateSub.textContent = "Iniciando microfone...";
         startListeningSafe();
       } else {
@@ -820,7 +1088,7 @@
         stopListeningSafe();
         try { window.speechSynthesis?.cancel(); } catch (_) {}
         isSpeaking = false;
-        micStatus.textContent = "Ligação encerrada.";
+        micStatus.textContent = "Chamada encerrada.";
       }
     }
 
@@ -840,11 +1108,11 @@
       }
     });
 
-    // --- CHAT IA (NUVEM RENDER vs. LOCAL ANDROID) ---
+    // --- CHAT BELLION ---
     function renderChat() {
       const box = document.getElementById("chatList");
       if (!chatHistory.length) {
-        box.innerHTML = `<p class="panel-sub">Envie uma mensagem para começar.</p>`;
+        box.innerHTML = `<p class="panel-sub">Fale ou digite para conversar com o Bellion.</p>`;
         return;
       }
 
@@ -853,13 +1121,13 @@
           (m, i) => `
           <div class="msg ${m.role}">
             <div class="msg-head">
-              <span>${m.role === "user" ? "Você" : "Assistente"}</span>
+              <span>${m.role === "user" ? "Você" : "Bellion"}</span>
               ${
                 m.role === "ai"
                   ? `<div class="msg-actions">
                       <button class="success small" onclick="speakIndex(${i})">🔊 Ouvir</button>
                       <button class="secondary small" onclick="copyIndex(${i})">Copiar</button>
-                      <button class="secondary small" onclick="turnReplyIntoTask(${i})">+ Tarefa</button>
+                      <button class="secondary small" onclick="turnReplyIntoTask(${i})">+ Programado</button>
                     </div>`
                   : ""
               }
@@ -884,79 +1152,9 @@
     function buildContexto() {
       const hora = document.getElementById("clockBadge")?.textContent || "";
       const clima = document.getElementById("weatherBadge")?.textContent || "";
-      const resumoNotas = notes.slice(0, 5).map((n) => `- ${n.title}: ${n.content}`).join("\n");
-      const resumoTarefas = tasks.slice(0, 8).map((t) => `- [${t.done ? "x" : " "}] ${t.title}`).join("\n");
-      return `Horário: ${hora}\nClima: ${clima}\nJarvis: ${jarvisOn ? "On" : "Off"}\nTarefas:\n${resumoTarefas}\nNotas recentes:\n${resumoNotas}`;
-    }
-
-    async function askRenderGemini(text, fromCall) {
-      const historicoFormatado = chatHistory.slice(-12).map((m) => ({
-        role: m.role === "user" ? "user" : "assistant",
-        text: m.text,
-      }));
-
-      const res = await fetch(`${API_BASE}/ia`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-senha": getSenha(),
-        },
-        body: JSON.stringify({
-          texto: text,
-          instrucao: fromCall || callModeActive
-            ? "Responda de forma clara e direta para conversa por voz."
-            : "Responda à mensagem do usuário no chat.",
-          contexto_notas: buildContexto(),
-          historico: historicoFormatado,
-        }),
-      });
-
-      const rawText = await res.text();
-      let parsed = null;
-      try { parsed = rawText ? JSON.parse(rawText) : null; } catch (_) { parsed = rawText; }
-
-      if (!res.ok) {
-        const detail = (parsed && typeof parsed === "object" && (parsed.detail || parsed.error)) || rawText || `HTTP ${res.status}`;
-        return `Erro ${res.status}: ${detail}`;
-      }
-
-      if (parsed && typeof parsed === "object") {
-        if (parsed.acao === "criar_tarefa" && parsed.tarefa_titulo) {
-          addTaskDirect(parsed.tarefa_titulo);
-        }
-        return (parsed.resposta || "").trim() || "A IA retornou vazio.";
-      }
-      return String(parsed || "").trim() || "Sem resposta.";
-    }
-
-    async function askLocalAI(text) {
-      const baseUrl = getLocalUrl();
-
-      // 1) Tenta endpoint estilo OpenAI (/v1/chat/completions)
-      try {
-        const res = await fetch(`${baseUrl}/v1/chat/completions`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: [{ role: "user", content: text }],
-            stream: false,
-          }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const msg = data?.choices?.[0]?.message?.content;
-          if (msg) return String(msg).trim();
-        }
-      } catch (_) {}
-
-      // 2) Fallback para /chat simples
-      const resFallback = await fetch(`${baseUrl}/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
-      });
-      const dataFallback = await resFallback.json();
-      return String(dataFallback?.reply || dataFallback?.resposta || "Sem resposta do servidor local.").trim();
+      const resumoNotas = notes.slice(0, 6).map((n) => `- ${n.title}: ${n.content}`).join("\n");
+      const resumoTarefas = tasks.slice(0, 10).map((t) => `- [${t.done ? "x" : " "}] ${t.title}`).join("\n");
+      return `Assistente: Bellion\nHorário: ${hora}\nClima: ${clima}\nProgramado:\n${resumoTarefas}\nBiblioteca/Anotações:\n${resumoNotas}`;
     }
 
     async function sendChatMessage(overrideText = null, fromCall = false) {
@@ -968,17 +1166,59 @@
       if (overrideText === null) input.value = "";
       renderChat();
 
-      if (callModeActive) {
-        callStateTitle.textContent = "⏳ Pensando...";
-        callStateSub.textContent = `Você disse: "${text}"`;
-      }
-
-      const engine = getAiEngine();
+      const instantAppReply = handleVoiceAppCommands(text);
       let reply = "";
-      try {
-        reply = engine === "local" ? await askLocalAI(text) : await askRenderGemini(text, fromCall);
-      } catch (err) {
-        reply = `Falha ao conectar (${engine === "local" ? getLocalUrl() : API_BASE}): ${err?.message || "verifique o endereço e se o serviço está ativo"}.`;
+
+      if (instantAppReply) {
+        reply = instantAppReply;
+      } else {
+        if (callModeActive) {
+          callStateTitle.textContent = "⏳ Bellion pensando...";
+          callStateSub.textContent = `Você disse: "${text}"`;
+        }
+
+        try {
+          const historicoFormatado = chatHistory.slice(-12).map((m) => ({
+            role: m.role === "user" ? "user" : "assistant",
+            text: m.text,
+          }));
+
+          const modeloEscolhido = getSelectedModel();
+          const res = await fetch(`${API_BASE}/ia`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-senha": getSenha(),
+            },
+            body: JSON.stringify({
+              texto: text,
+              instrucao: fromCall || callModeActive
+                ? "Responda de forma clara e direta para conversa por voz."
+                : "Responda ao usuário no chat.",
+              contexto_notas: buildContexto(),
+              historico: historicoFormatado,
+              modelo: modeloEscolhido,
+            }),
+          });
+
+          const rawText = await res.text();
+          let parsed = null;
+          try { parsed = rawText ? JSON.parse(rawText) : null; } catch (_) { parsed = rawText; }
+
+          if (!res.ok) {
+            const detail = (parsed && typeof parsed === "object" && (parsed.detail || parsed.error)) || rawText || `HTTP ${res.status}`;
+            reply = `Erro ${res.status}: ${detail}`;
+          } else if (parsed && typeof parsed === "object") {
+            if (parsed.acao === "criar_tarefa" && parsed.tarefa_titulo) {
+              addTaskDirect(parsed.tarefa_titulo);
+            }
+            reply = (parsed.resposta || "").trim() || "Sem resposta.";
+          } else {
+            reply = String(parsed || "").trim() || "Sem resposta.";
+          }
+        } catch (err) {
+          reply = `Falha de conexão com ${API_BASE}: ${err?.message || "verifique o URL e o Render"}.`;
+        }
       }
 
       lastAiReply = reply;
@@ -986,8 +1226,8 @@
       renderChat();
 
       if (callModeActive) {
-        callStateTitle.textContent = "🔊 Falando...";
-        callStateSub.textContent = "Aguarde a resposta terminar para falar.";
+        callStateTitle.textContent = "🔊 Bellion falando...";
+        callStateSub.textContent = "Aguarde terminar para falar novamente.";
         speakText(reply, () => {
           if (callModeActive) {
             startListeningSafe();
@@ -1004,10 +1244,6 @@
     document.getElementById("clearChatBtn").addEventListener("click", () => {
       chatHistory = [];
       renderChat();
-    });
-
-    document.getElementById("speakLastAiBtn").addEventListener("click", () => {
-      speakText(lastAiReply || "Ainda não há resposta da IA para ouvir.");
     });
 
     renderChat();
