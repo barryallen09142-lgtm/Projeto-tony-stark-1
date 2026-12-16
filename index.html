@@ -168,7 +168,6 @@
     .resposta-acoes { display: flex; gap: 6px; align-items: center; }
     .btn-copiar { padding: 4px 9px; font-size: 0.75rem; background: #1e3a8a; border: 1px solid #3b82f6; }
     .btn-falar { padding: 4px 9px; font-size: 0.75rem; background: #047857; border: 1px solid #10b981; }
-    .btn-falar.falando { background: #b91c1c; border-color: #ef4444; }
 
     .pergunta-nota-box { display: flex; gap: 6px; margin-top: 8px; }
     .pergunta-nota-box input { margin-top: 0; flex: 1; }
@@ -325,7 +324,6 @@
   </div>
 
   <script>
-    // SUBSTITUA PELO ENDEREÇO DO SEU SERVIÇO NO RENDER:
     const API_URL = "https://projeto-tony-stark-1-6.onrender.com";
 
     let notas = JSON.parse(localStorage.getItem("minhas_notas") || "[]");
@@ -597,8 +595,187 @@
               <div class="resposta-topo">
                 <strong>Assistente</strong>
                 <div class="resposta-acoes">
-                  <button class="btn-falar" data-raw="${escaparHtml(n.respostaIA)}"em("minhas_notas", JSON.stringify(notas));
+                  <button class="btn-falar" data-raw="${escaparHtml(n.respostaIA)}" onclick="falarTexto(this.dataset.raw, true)">🔊 Ouvir</button>
+                  <button class="btn-copiar" onclick="copiarRespostaNota(${i}, this)">Copiar</button>
+                </div>
+              </div>
+              <div>${formatarRespostaIA(n.respostaIA)}</div>
+            </div>
+          ` : ""}
+
+          ${editandoIndex === i ? `
+            <div class="edit-box">
+              <input id="edit-titulo-${i}" value="${escaparHtml(n.titulo)}" />
+              <textarea id="edit-conteudo-${i}" rows="3">${escaparHtml(n.conteudo)}</textarea>
+              <div class="acoes-rodape-dois">
+                <button onclick="salvarEdicao(${i})">Salvar edição</button>
+                <button class="btn-editar" onclick="cancelarEdicao()">Cancelar</button>
+              </div>
+            </div>
+          ` : `
+            <div class="acoes-rodape">
+              <button class="btn-guardar" onclick="encerrarNotaPorIndex(${i})">Guardar e sair</button>
+              <button class="btn-editar" onclick="abrirEdicao(${i})">Editar</button>
+              <button class="btn-apagar" onclick="apagarNota(${i})">Apagar</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderizarCardEncerrada(n, i) {
+      return `
+        <div class="card card-encerrada">
+          <div class="nota-titulo">
+            <span>${escaparHtml(n.titulo)}</span>
+            <span class="badge-encerrada">Guardada</span>
+          </div>
+          ${n.encerradaEm ? `<span class="label-pequena">Guardada em: ${escaparHtml(n.encerradaEm)}</span>` : ""}
+          <div class="nota-texto">${escaparHtml(n.conteudo)}</div>
+          ${n.respostaIA ? `
+            <div class="resposta-ia">
+              <div class="resposta-topo">
+                <strong>Registro da IA</strong>
+                <div class="resposta-acoes">
+                  <button class="btn-falar" data-raw="${escaparHtml(n.respostaIA)}" onclick="falarTexto(this.dataset.raw, true)">🔊 Ouvir</button>
+                  <button class="btn-copiar" onclick="copiarRespostaNota(${i}, this)">Copiar</button>
+                </div>
+              </div>
+              <div>${formatarRespostaIA(n.respostaIA)}</div>
+            </div>
+          ` : ""}
+          <div class="acoes-rodape-dois">
+            <button class="btn-reabrir" onclick="reabrirNota(${i})">Reabrir</button>
+            <button class="btn-apagar" onclick="apagarNota(${i})">Apagar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderizar() {
+      const listaAtivas = document.getElementById("lista-ativas");
+      const blocoEncerradas = document.getElementById("bloco-encerradas");
+      const listaEncerradas = document.getElementById("lista-encerradas");
+      const tituloEncerradas = document.getElementById("titulo-encerradas");
+      const setaEncerradas = document.getElementById("seta-encerradas");
+
+      const htmlAtivas = [];
+      const htmlEncerradas = [];
+
+      notas.forEach((n, i) => {
+        if (n.encerrada) {
+          htmlEncerradas.push(renderizarCardEncerrada(n, i));
+        } else if (modoAtual === "chat" || parecerTarefa(n)) {
+          htmlAtivas.push(renderizarCardAtiva(n, i));
+        }
+      });
+
+      listaAtivas.innerHTML = htmlAtivas.join("") || (
+        modoAtual === "tarefas"
+          ? `<div class="card"><span class="label-pequena">Nenhuma nota com palavra-chave de tarefa no momento. Mude para "Chat" ou crie uma nova nota com "+".</span></div>`
+          : ""
+      );
+
+      if (htmlEncerradas.length > 0) {
+        blocoEncerradas.style.display = "block";
+        tituloEncerradas.textContent = `Notas guardadas (${htmlEncerradas.length})`;
+        setaEncerradas.textContent = mostrarEncerradas ? "Ocultar" : "Mostrar";
+        listaEncerradas.style.display = mostrarEncerradas ? "block" : "none";
+        listaEncerradas.innerHTML = htmlEncerradas.join("");
+      } else {
+        blocoEncerradas.style.display = "none";
+      }
+    }
+
+    function copiarRespostaNota(index, btnEl) {
+      copiarTexto(notas[index]?.respostaIA || "", btnEl);
+    }
+
+    function abrirEdicao(index) {
+      editandoIndex = index;
+      renderizar();
+    }
+
+    function cancelarEdicao() {
+      editandoIndex = null;
+      renderizar();
+    }
+
+    function salvarEdicao(index) {
+      const novoTitulo = document.getElementById(`edit-titulo-${index}`).value.trim();
+      const novoConteudo = document.getElementById(`edit-conteudo-${index}`).value.trim();
+      if (!novoTitulo || !novoConteudo) return;
+      notas[index].titulo = novoTitulo;
+      notas[index].conteudo = novoConteudo;
+      editandoIndex = null;
+      persistirNotas();
+      renderizar();
+    }
+
+    function salvarNota() {
+      const titulo = document.getElementById("titulo").value.trim();
+      const conteudo = document.getElementById("conteudo").value.trim();
+      if (!titulo || !conteudo) return;
+      notas.unshift({ titulo, conteudo, respostaIA: "", encerrada: false });
+      persistirNotas();
+      document.getElementById("titulo").value = "";
+      document.getElementById("conteudo").value = "";
+      fecharNovaNota();
+      renderizar();
+    }
+
+    function apagarNota(index) {
+      notas.splice(index, 1);
+      if (editandoIndex === index) editandoIndex = null;
+      persistirNotas();
+      renderizar();
+    }
+
+    async function chamarBackend(texto, instrucao, contextoNotas) {
+      const senha = document.getElementById("senha").value.trim();
+      if (!senha) throw new Error("Digite sua senha em 'Senha' no topo.");
+
+      const resp = await fetch(`${API_URL}/ia`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-senha": senha
+        },
+        body: JSON.stringify({
+          texto,
+          instrucao,
+          contexto_notas: montarContextoCompleto(contextoNotas)
+        })
+      });
+
+      const dados = await resp.json();
+      if (!resp.ok) throw new Error(dados.detail || "Falha ao falar com o servidor.");
+      return dados;
+    }
+
+    async function acaoNota(index, instrucao) {
+      const status = document.getElementById(`status-nota-${index}`);
+      status.style.display = "block";
+      status.textContent = "Analisando nota e contexto...";
+
+      try {
+        const nota = notas[index];
+        const contexto = montarContextoOutrasNotas(index);
+        const dados = await chamarBackend(`Título: ${nota.titulo}\n\n${nota.conteudo}`, instrucao, contexto);
+
+        if (dados.acao === "encerrar_nota") {
+          encerrarNotaPorIndex(index, dados.resposta);
+          const caixaGeral = document.getElementById("resposta-geral");
+          caixaGeral.style.display = "block";
+          caixaGeral.innerHTML = `<div>${formatarRespostaIA(dados.resposta)}</div>`;
+          falarTexto(dados.resposta);
+          return;
+        }
+
+        notas[index].respostaIA = dados.resposta;
+        persistirNotas();
         renderizar();
+        falarTexto(dados.resposta);
       } catch (err) {
         status.style.display = "none";
         alert("Erro: " + err.message);
@@ -620,21 +797,79 @@
       if (!pergunta) return;
 
       btn.disabled = true;
-      btn.textContent = "...";
       caixaResp.style.display = "block";
-      caixaResp.textContent = "Consultando o clima da tela e todas as suas notas...";
+      caixaResp.innerHTML = "Cruzando clima, hora e notas...";
 
       try {
-        const todasNotas = notas.map(n => `### ${n.titulo}\n${n.conteudo}`).join("\n\n");
-        const resposta = await chamarBackend(todasNotas || "Nenhuma nota salva ainda.", pergunta, "");
-        caixaResp.textContent = resposta;
+        const notasAtivas = notas.filter((n) => !n.encerrada);
+        const todasNotas = notasAtivas.map((n) => `### ${n.titulo}\n${n.conteudo}`).join("\n\n");
+        const dados = await chamarBackend(todasNotas || "Nenhuma nota ativa no momento.", pergunta, "");
+
+        if (dados.acao === "encerrar_nota" && dados.titulo_alvo) {
+          encerrarNotaPorTitulo(dados.titulo_alvo, dados.resposta);
+        }
+
+        caixaResp.innerHTML = `
+          <div class="resposta-topo">
+            <strong>Assistente</strong>
+            <div class="resposta-acoes">
+              <button class="btn-falar" data-raw="${escaparHtml(dados.resposta)}" onclick="falarTexto(this.dataset.raw, true)">🔊 Ouvir</button>
+              <button class="btn-copiar" data-raw="${escaparHtml(dados.resposta)}" onclick="copiarTexto(this.dataset.raw, this)">Copiar</button>
+            </div>
+          </div>
+          <div>${formatarRespostaIA(dados.resposta)}</div>
+        `;
+        falarTexto(dados.resposta);
       } catch (err) {
         caixaResp.style.display = "none";
         alert("Erro: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Perguntar";
       }
+    }
+
+    function alternarVoz() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btnMic = document.getElementById("btn-mic");
+      const input = document.getElementById("pergunta-geral");
+
+      if (!SpeechRec) {
+        alert("O reconhecimento de voz não é suportado neste navegador.");
+        return;
+      }
+
+      if (ouvindo && reconhecimento) {
+        reconhecimento.stop();
+        return;
+      }
+
+      pararFala();
+      reconhecimento = new SpeechRec();
+      reconhecimento.lang = "pt-BR";
+      reconhecimento.interimResults = false;
+
+      reconhecimento.onstart = () => {
+        ouvindo = true;
+        btnMic.classList.add("ouvindo");
+      };
+
+      reconhecimento.onresult = (event) => {
+        const transcricao = event.results[0][0].transcript;
+        input.value = input.value ? `${input.value} ${transcricao}` : transcricao;
+        input.focus();
+      };
+
+      reconhecimento.onend = () => {
+        ouvindo = false;
+        btnMic.classList.remove("ouvindo");
+      };
+
+      reconhecimento.onerror = () => {
+        ouvindo = false;
+        btnMic.classList.remove("ouvindo");
+      };
+
+      reconhecimento.start();
     }
 
     carregarClima();
