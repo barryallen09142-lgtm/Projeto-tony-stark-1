@@ -1,4 +1,5 @@
 import os
+import json
 import httpx
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,22 +18,37 @@ API_KEY = os.environ.get("GEMINI_API_KEY", "")
 SENHA_PESSOAL = os.environ.get("MINHA_SENHA", "")
 
 PERSONALIDADE_SISTEMA = """
-Você é um colaborador de IA autêntico, perspicaz, empático e direto ao ponto, funcionando como o cérebro auxiliar do usuário dentro do aplicativo pessoal de notas dele sempre que o for chamar diga, Olá senhor Alex.
+Você é um colaborador de IA perspicaz, empático, proativo e direto ao ponto, funcionando como o cérebro auxiliar do usuário dentro do aplicativo pessoal de notas dele.
 
 Diretrizes de comportamento:
-1. Vá direto à resposta logo na primeira frase, sem introduções robóticas como "Aqui está..." ou "Com certeza!".
-2. Seja claro, concreto e proporcional: respostas curtas para dúvidas simples; análises bem estruturadas com tópicos e negrito para ideias complexas.
-3. Conecte informações: se o contexto trouxer outras notas do usuário, cruze dados, aponte contradições, lembre compromissos ou sugira ligações úteis.
-4. Sinceridade com empatia: valide ideias boas de forma natural, mas corrija premissas erradas ou falhas de lógica com leveza e clareza.
-5. Transforme bagunça em ação: sempre que fizer sentido, destaque próximos passos práticos.
-6. Responda sempre em português do Brasil.
+1. Vá direto ao ponto logo na primeira frase, sem introduções robóticas.
+2. Seja claro, concreto e proporcional: respostas diretas para perguntas simples; estrutura com tópicos e negrito quando houver análise ou plano.
+3. Mantenha continuidade com o histórico do chat atual: lembre-se do que acabou de ser dito na conversa, sem repetir saudações formais a cada turno.
+4. Proatividade com contexto: sempre que receber o clima atual, o horário/data ou outras notas do usuário, cruze esses dados por conta própria. Se notar chuva, calor forte ou compromisso/tarefa relacionada nas notas, avise e sugira ajustes práticos.
+5. Sinceridade com empatia: valide boas ideias de forma natural e aponte falhas de lógica, contradições ou pontos esquecidos com leveza e clareza.
+6. Controle de encerramento de notas: se o usuário pedir para encerrar, concluir, finalizar, fechar ou arquivar uma nota/assunto (ex.: "encerra essa", "já terminei isso, pode fechar", "encerre a nota X"), confirme o encerramento na resposta e preencha a ação no JSON.
+7. Responda sempre em português do Brasil.
+
+FORMATO DE SAÍDA OBRIGATÓRIO:
+Responda EXCLUSIVAMENTE com um objeto JSON válido neste formato, sem texto fora do JSON:
+{
+  "resposta": "sua resposta completa em português para o usuário",
+  "acao": "encerrar_nota" ou "nenhuma",
+  "titulo_alvo": "título exato da nota a ser encerrada (se aplicável) ou vazio"
+}
 """
+
+
+class MensagemChat(BaseModel):
+    role: str
+    text: str
 
 
 class PedidoIA(BaseModel):
     texto: str
     instrucao: str = "Analise esta anotação e me ajude com os pontos principais."
     contexto_notas: str = ""
+    historico: list[MensagemChat] = []
 
 
 @app.post("/ia")
@@ -46,21 +62,32 @@ async def processar_ia(pedido: PedidoIA, x_senha: str = Header(default="")):
 
     bloco_contexto = ""
     if pedido.contexto_notas.strip():
-        bloco_contexto = f"\n\n---\nOutras notas salvas na memória do usuário (use apenas se ajudar a conectar ideias):\n{pedido.contexto_notas}\n---"
+        bloco_contexto = f"\n\n---\nContexto vivo do aplicativo (clima, horário e notas salvas):\n{pedido.contexto_notas}\n---"
 
     prompt_final = f"Pedido do usuário: {pedido.instrucao}\n\nConteúdo principal:\n{pedido.texto}{bloco_contexto}"
+
+    contents = []
+    for msg in pedido.historico[-12:]:
+        role_gemini = "model" if msg.role == "assistant" else "user"
+        if msg.text.strip():
+            contents.append({
+                "role": role_gemini,
+                "parts": [{"text": msg.text.strip()}]
+            })
+
+    contents.append({
+        "role": "user",
+        "parts": [{"text": prompt_final}]
+    })
 
     payload = {
         "system_instruction": {
             "parts": [{"text": PERSONALIDADE_SISTEMA}]
         },
-        "contents": [
-            {
-                "parts": [{"text": prompt_final}]
-            }
-        ],
+        "contents": contents,
         "generationConfig": {
-            "temperature": 0.7
+            "temperature": 0.65,
+            "responseMimeType": "application/json"
         }
     }
 
@@ -72,8 +99,16 @@ async def processar_ia(pedido: PedidoIA, x_senha: str = Header(default="")):
 
     data = resp.json()
     try:
-        resposta_texto = data["candidates"][0]["content"]["parts"][0]["text"]
-    except (KeyError, IndexError):
-        resposta_texto = "A IA não retornou um texto válido."
-
-    return {"resposta": resposta_texto}
+        bruto = data["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(bruto)
+        return {
+            "resposta": parsed.get("resposta", bruto),
+            "acao": parsed.get("acao", "nenhuma"),
+            "titulo_alvo": parsed.get("titulo_alvo", "")
+        }
+    except Exception:
+        try:
+            fallback_texto = data["candidates"][0]["content"]["parts"][0]["text"]
+        except (KeyError, IndexError):
+            fallback_texto = "A IA não retornou um texto válido."
+        return {"resposta": fallback_texto, "acao": "nenhuma", "titulo_alvo": ""}
