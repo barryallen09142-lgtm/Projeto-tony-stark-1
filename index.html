@@ -35,8 +35,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 15, 23, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(11, 15, 23, 0.95);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
       display: flex;
@@ -61,11 +60,11 @@
 
     .brand {
       font-weight: 700;
-      font-size: 1.02rem;
+      font-size: 1rem;
     }
 
     .pill {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text);
       background: var(--card);
       border: 1px solid var(--border);
@@ -118,13 +117,13 @@
     }
 
     .panel-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
     }
 
     .panel-sub {
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       margin-bottom: 12px;
     }
 
@@ -133,7 +132,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(59, 130, 246, 0.16));
+      background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: 14px;
       padding: 12px 14px;
@@ -146,7 +145,7 @@
 
     .call-title {
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #a7f3d0;
     }
 
@@ -163,7 +162,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       margin-bottom: 10px;
     }
 
@@ -250,7 +249,7 @@
 
     .item-body {
       color: #e2e8f0;
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       white-space: pre-wrap;
       line-height: 1.4;
     }
@@ -375,7 +374,7 @@
   </header>
 
   <main class="container">
-    <!-- INTERFACE 1: APENAS CHAT IA (COM MODO LIGAÇÃO + MICROFONE) -->
+    <!-- INTERFACE 1: APENAS CHAT IA -->
     <section id="view-chat" class="view active">
       <div class="panel">
         <div class="panel-header">
@@ -388,13 +387,13 @@
 
         <div class="call-banner" id="callBanner">
           <div>
-            <div class="call-title" id="callStateTitle">📞 Em ligação contínua</div>
-            <div class="call-sub" id="callStateSub">Fale naturalmente; a IA responde por voz e volta a ouvir.</div>
+            <div class="call-title" id="callStateTitle">📞 Em ligação</div>
+            <div class="call-sub" id="callStateSub">Fale naturalmente; a IA responde e volta a ouvir.</div>
           </div>
           <button class="danger small" id="endCallBtn">Encerrar</button>
         </div>
 
-        <p class="panel-sub">Use o modo Ligação para conversar direto por voz ou digite/use o microfone.</p>
+        <p class="panel-sub">Fale no microfone, use o modo Ligação ou digite sua mensagem.</p>
 
         <div id="chatList" class="chat-list"></div>
 
@@ -411,7 +410,7 @@
     <section id="view-tasks" class="view">
       <div class="panel">
         <div class="panel-title">Tarefas</div>
-        <p class="panel-sub">Interface separada para suas tarefas do dia.</p>
+        <p class="panel-sub">Interface separada para suas tarefas.</p>
         <div class="row">
           <input id="taskInput" type="text" placeholder="Nova tarefa..." />
           <button id="addTaskBtn">Adicionar</button>
@@ -424,7 +423,7 @@
     <section id="view-notes" class="view">
       <div class="panel">
         <div class="panel-title">Nova anotação</div>
-        <p class="panel-sub">Interface separada para escrever e guardar suas notas.</p>
+        <p class="panel-sub">Interface separada para escrever e guardar notas.</p>
         <input id="noteTitle" type="text" placeholder="Título da nota" />
         <textarea id="noteContent" placeholder="Escreva suas ideias, notas ou rascunhos..."></textarea>
         <button id="saveNoteBtn">Salvar nota</button>
@@ -443,7 +442,7 @@
     <section id="view-jarvis" class="view">
       <div class="panel">
         <div class="panel-title">Jarvis e Clima</div>
-        <p class="panel-sub">Controle de modo e leitura de voz separados da conversa.</p>
+        <p class="panel-sub">Controle de modo e voz separados da conversa.</p>
 
         <div class="item-card">
           <div class="item-title">Estado do Jarvis</div>
@@ -471,15 +470,15 @@
   </nav>
 
   <script>
-    // Coloque aqui a URL do seu backend no Render (sem barra no final)
-    const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
+    // Troque pela URL do seu backend no Render (sem barra no final)
+    const API_BASE = "https://SEU-BACKEND-NO-RENDER.onrender.com";
 
-    let notes = [];RENDER
+    let notes = [];
     let tasks = [];
     let chatHistory = [
       {
         role: "ai",
-        text: "Olá! Sistema pronto. Você pode usar o modo Ligação no topo do chat para falar sem parar."
+        text: "Olá! Sistema pronto. Escolha uma aba embaixo para usar Chat, Tarefas, Notas ou Jarvis."
       }
     ];
     let jarvisOn = false;
@@ -487,27 +486,36 @@
     let callModeActive = false;
     let isSpeaking = false;
     let isListening = false;
+    let recognition = null;
 
-    // Relógio no canto superior direito
+    // 1. Relógio no canto superior direito (sempre roda primeiro)
     function updateClock() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      document.getElementById("clockBadge").textContent = `${hh}:${mm}`;
+      try {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const el = document.getElementById("clockBadge");
+        if (el) el.textContent = `${hh}:${mm}`;
+      } catch (_) {}
     }
     updateClock();
-    setInterval(updateClock, 15000);
+    setInterval(updateClock, 10000);
 
-    // Navegação por abas
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const targetId = btn.dataset.target;
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(targetId).classList.add("active");
+    // 2. Troca de abas (sempre ativa e segura)
+    function setupTabs() {
+      const navBtns = document.querySelectorAll(".nav-btn");
+      navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          navBtns.forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+          btn.classList.add("active");
+          const viewEl = document.getElementById(targetId);
+          if (viewEl) viewEl.classList.add("active");
+        });
       });
-    });
+    }
+    setupTabs();
 
     function escapeHtml(str) {
       return String(str || "")
@@ -518,25 +526,28 @@
     }
 
     function speakText(text, onDone = null) {
-      if (!("speechSynthesis" in window) || !text) {
+      try {
+        if (!("speechSynthesis" in window) || !text) {
+          if (onDone) onDone();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "pt-BR";
+        isSpeaking = true;
+        utter.onend = () => {
+          isSpeaking = false;
+          if (onDone) onDone();
+        };
+        utter.onerror = () => {
+          isSpeaking = false;
+          if (onDone) onDone();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        isSpeaking = false;
         if (onDone) onDone();
-        return;
       }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "pt-BR";
-      isSpeaking = true;
-
-      utter.onend = () => {
-        isSpeaking = false;
-        if (onDone) onDone();
-      };
-      utter.onerror = () => {
-        isSpeaking = false;
-        if (onDone) onDone();
-      };
-
-      window.speechSynthesis.speak(utter);
     }
 
     function syncJarvisUI() {
@@ -557,6 +568,7 @@
 
     async function loadWeather() {
       try {
+        if (!API_BASE || API_BASE.includes("SEU-BACKEND-NO-RENDER")) return;
         const res = await fetch(`${API_BASE}/weather`);
         if (res.ok) {
           const w = await res.json();
@@ -564,24 +576,23 @@
           document.getElementById("weatherBadge").textContent = text;
           document.getElementById("weatherDetailText").textContent = text;
         }
-      } catch (err) {
-        console.warn("Clima:", err);
-      }
+      } catch (_) {}
     }
     document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
 
     // --- NOTAS ---
     async function loadNotes() {
       try {
+        if (!API_BASE || API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
+          renderNotes();
+          return;
+        }
         const res = await fetch(`${API_BASE}/notes`);
         if (res.ok) {
           notes = await res.json();
-          renderNotes();
         }
-      } catch (err) {
-        console.warn("Notas:", err);
-        renderNotes();
-      }
+      } catch (_) {}
+      renderNotes();
     }
 
     function renderNotes() {
@@ -608,22 +619,19 @@
       const content = contentEl.value.trim();
       if (!title && !content) return;
 
+      let item = { title, content };
       try {
-        const res = await fetch(`${API_BASE}/notes`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, content }),
-        });
-        if (res.ok) {
-          const created = await res.json();
-          notes.unshift(created);
-        } else {
-          notes.unshift({ title, content });
+        if (API_BASE && !API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
+          const res = await fetch(`${API_BASE}/notes`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, content }),
+          });
+          if (res.ok) item = await res.json();
         }
-      } catch (_) {
-        notes.unshift({ title, content });
-      }
+      } catch (_) {}
 
+      notes.unshift(item);
       titleEl.value = "";
       contentEl.value = "";
       renderNotes();
@@ -634,15 +642,16 @@
     // --- TAREFAS ---
     async function loadTasks() {
       try {
+        if (!API_BASE || API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
+          renderTasks();
+          return;
+        }
         const res = await fetch(`${API_BASE}/tasks`);
         if (res.ok) {
           tasks = await res.json();
-          renderTasks();
         }
-      } catch (err) {
-        console.warn("Tarefas:", err);
-        renderTasks();
-      }
+      } catch (_) {}
+      renderTasks();
     }
 
     function renderTasks() {
@@ -670,12 +679,14 @@
       if (!clean) return;
       let taskObj = { id: Date.now(), title: clean, done: false };
       try {
-        const res = await fetch(`${API_BASE}/tasks`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: clean, done: false }),
-        });
-        if (res.ok) taskObj = await res.json();
+        if (API_BASE && !API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
+          const res = await fetch(`${API_BASE}/tasks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: clean, done: false }),
+          });
+          if (res.ok) taskObj = await res.json();
+        }
       } catch (_) {}
       tasks.unshift(taskObj);
       renderTasks();
@@ -684,7 +695,7 @@
     window.toggleTask = async function (idx, id, done) {
       tasks[idx].done = done;
       renderTasks();
-      if (id !== null) {
+      if (id !== null && API_BASE && !API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
         try {
           await fetch(`${API_BASE}/tasks/${id}`, {
             method: "PATCH",
@@ -698,7 +709,7 @@
     window.deleteTask = async function (idx, id) {
       tasks.splice(idx, 1);
       renderTasks();
-      if (id !== null) {
+      if (id !== null && API_BASE && !API_BASE.includes("SEU-BACKEND-NO-RENDER")) {
         try {
           await fetch(`${API_BASE}/tasks/${id}`, { method: "DELETE" });
         } catch (_) {}
@@ -711,8 +722,7 @@
       input.value = "";
     });
 
-    // --- RECONHECIMENTO DE VOZ E MODO LIGAÇÃO ---
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // --- VOZ E MODO LIGAÇÃO (INICIALIZAÇÃO PROTEGIDA) ---
     const micBtn = document.getElementById("micBtn");
     const micStatus = document.getElementById("micStatus");
     const callModeBtn = document.getElementById("callModeBtn");
@@ -720,53 +730,59 @@
     const callStateTitle = document.getElementById("callStateTitle");
     const callStateSub = document.getElementById("callStateSub");
 
-    let recognition = null;
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = "pt-BR";
-      recognition.interimResults = false;
+    function initSpeech() {
+      try {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return;
+        recognition = new SR();
+        recognition.lang = "pt-BR";
+        recognition.interimResults = false;
 
-      recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add("listening");
-        if (callModeActive) {
-          callStateTitle.textContent = "🎙️ Ouvindo você...";
-          callStateSub.textContent = "Pode falar agora.";
-        } else {
-          micStatus.textContent = "Ouvindo... fale agora.";
-        }
-      };
+        recognition.onstart = () => {
+          isListening = true;
+          micBtn.classList.add("listening");
+          if (callModeActive) {
+            callStateTitle.textContent = "🎙️ Ouvindo você...";
+            callStateSub.textContent = "Pode falar agora.";
+          } else {
+            micStatus.textContent = "Ouvindo... fale agora.";
+          }
+        };
 
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript.trim();
-        if (!transcript) return;
-        const input = document.getElementById("chatInput");
-        if (callModeActive) {
-          sendChatMessage(transcript, true);
-        } else {
-          input.value = input.value ? `${input.value} ${transcript}` : transcript;
-          micStatus.textContent = `Reconhecido: "${transcript}"`;
-        }
-      };
+        recognition.onresult = (event) => {
+          const transcript = (event.results?.[0]?.[0]?.transcript || "").trim();
+          if (!transcript) return;
+          const input = document.getElementById("chatInput");
+          if (callModeActive) {
+            sendChatMessage(transcript, true);
+          } else {
+            input.value = input.value ? `${input.value} ${transcript}` : transcript;
+            micStatus.textContent = `Reconhecido: "${transcript}"`;
+          }
+        };
 
-      recognition.onerror = () => {
-        isListening = false;
-        micBtn.classList.remove("listening");
-        if (callModeActive) {
-          callStateSub.textContent = "Não captei áudio; tentando ouvir novamente...";
-          setTimeout(() => {
-            if (callModeActive && !isSpeaking && !isListening) startListeningSafe();
-          }, 800);
-        } else {
-          micStatus.textContent = "Não foi possível capturar o áudio.";
-        }
-      };
+        recognition.onerror = () => {
+          isListening = false;
+          micBtn.classList.remove("listening");
+          if (callModeActive) {
+            callStateSub.textContent = "Tentando ouvir novamente...";
+            setTimeout(() => {
+              if (callModeActive && !isSpeaking && !isListening) startListeningSafe();
+            }, 900);
+          } else {
+            micStatus.textContent = "Não foi possível capturar o áudio.";
+          }
+        };
 
-      recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove("listening");
-      };
+        recognition.onend = () => {
+          isListening = false;
+          micBtn.classList.remove("listening");
+        };
+      } catch (_) {
+        recognition = null;
+      }
     }
+    initSpeech();
 
     function startListeningSafe() {
       if (!recognition || isListening || isSpeaking) return;
@@ -785,8 +801,8 @@
     }
 
     function setCallMode(enabled) {
-      if (!SpeechRecognition) {
-        micStatus.textContent = "Modo ligação de voz não suportado neste navegador.";
+      if (!recognition) {
+        micStatus.textContent = "Voz indisponível neste navegador.";
         return;
       }
       callModeActive = enabled;
@@ -802,7 +818,7 @@
         callModeBtn.classList.remove("call-on");
         callBanner.classList.remove("active");
         stopListeningSafe();
-        window.speechSynthesis?.cancel();
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
         isSpeaking = false;
         micStatus.textContent = "Ligação encerrada.";
       }
@@ -812,8 +828,8 @@
     document.getElementById("endCallBtn").addEventListener("click", () => setCallMode(false));
 
     micBtn.addEventListener("click", () => {
-      if (!SpeechRecognition) {
-        micStatus.textContent = "Microfone de voz não suportado neste navegador.";
+      if (!recognition) {
+        micStatus.textContent = "Microfone não suportado neste navegador.";
         return;
       }
       if (isListening) {
@@ -955,17 +971,12 @@
     });
 
     document.getElementById("speakLastAiBtn").addEventListener("click", () => {
-      if (!lastAiReply) {
-        speakText("Ainda não há resposta da IA para ouvir.");
-        return;
-      }
-      speakText(lastAiReply);
+      speakText(lastAiReply || "Ainda não há resposta da IA para ouvir.");
     });
 
-    // Inicialização
+    renderChat();
     loadNotes();
     loadTasks();
-    renderChat();
     loadWeather();
   </script>
 </body>
