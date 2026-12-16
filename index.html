@@ -471,7 +471,8 @@
   </nav>
 
   <script>
-    const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
+    // Coloque aqui a URL do seu backend no Render (sem barra no final)
+    const API_BASE = "https://SEU-BACKEND-NO-RENDER.onrender.com";
 
     let notes = [];
     let tasks = [];
@@ -516,7 +517,6 @@
         .replaceAll('"', "&quot;");
     }
 
-    // Voz de saída (TTS) com callback ao terminar para voltar a escutar na ligação
     function speakText(text, onDone = null) {
       if (!("speechSynthesis" in window) || !text) {
         if (onDone) onDone();
@@ -539,7 +539,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // Jarvis On/Off
     function syncJarvisUI() {
       const label = jarvisOn ? "🤖 Jarvis: On" : "🤖 Jarvis: Off";
       document.getElementById("jarvisTopBtn").textContent = label;
@@ -556,7 +555,6 @@
     document.getElementById("jarvisTopBtn").addEventListener("click", toggleJarvis);
     document.getElementById("toggleJarvisBtn").addEventListener("click", toggleJarvis);
 
-    // Clima
     async function loadWeather() {
       try {
         const res = await fetch(`${API_BASE}/weather`);
@@ -566,7 +564,9 @@
           document.getElementById("weatherBadge").textContent = text;
           document.getElementById("weatherDetailText").textContent = text;
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn("Clima:", err);
+      }
     }
     document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
 
@@ -578,7 +578,8 @@
           notes = await res.json();
           renderNotes();
         }
-      } catch (_) {
+      } catch (err) {
+        console.warn("Notas:", err);
         renderNotes();
       }
     }
@@ -638,7 +639,8 @@
           tasks = await res.json();
           renderTasks();
         }
-      } catch (_) {
+      } catch (err) {
+        console.warn("Tarefas:", err);
         renderTasks();
       }
     }
@@ -823,6 +825,23 @@
     });
 
     // --- CHAT IA ---
+    function extractReplyText(data) {
+      if (!data) return "";
+      if (typeof data === "string") return data.trim();
+      const candidate =
+        data.reply ??
+        data.response ??
+        data.answer ??
+        data.text ??
+        data.mensagem ??
+        data.output ??
+        "";
+      if (typeof candidate === "string" && candidate.trim()) {
+        return candidate.trim();
+      }
+      return `JSON recebido (${JSON.stringify(data)})`;
+    }
+
     function renderChat() {
       const box = document.getElementById("chatList");
       if (!chatHistory.length) {
@@ -877,7 +896,7 @@
         callStateSub.textContent = `Você disse: "${text}"`;
       }
 
-      let reply = "Sem resposta do servidor.";
+      let reply = "";
       try {
         const res = await fetch(`${API_BASE}/chat`, {
           method: "POST",
@@ -888,10 +907,26 @@
             call_mode: callModeActive || fromCall,
           }),
         });
-        const data = await res.json();
-        reply = data.reply || reply;
-      } catch (_) {
-        reply = "Não foi possível conectar ao backend agora.";
+
+        const rawText = await res.text();
+        let parsed = null;
+        try {
+          parsed = rawText ? JSON.parse(rawText) : null;
+        } catch (_) {
+          parsed = rawText;
+        }
+
+        if (!res.ok) {
+          const detail =
+            (parsed && typeof parsed === "object" && (parsed.detail || parsed.error || parsed.message)) ||
+            rawText ||
+            `HTTP ${res.status}`;
+          reply = `Erro ${res.status} do backend: ${detail}`;
+        } else {
+          reply = extractReplyText(parsed) || `Resposta vazia (HTTP ${res.status}).`;
+        }
+      } catch (err) {
+        reply = `Falha de rede ao acessar ${API_BASE}: ${err?.message || "verifique o URL e o Render"}.`;
       }
 
       lastAiReply = reply;
@@ -920,7 +955,11 @@
     });
 
     document.getElementById("speakLastAiBtn").addEventListener("click", () => {
-      speakText(lastAiReply || "Ainda não há resposta da IA para ouvir.");
+      if (!lastAiReply) {
+        speakText("Ainda não há resposta da IA para ouvir.");
+        return;
+      }
+      speakText(lastAiReply);
     });
 
     // Inicialização
