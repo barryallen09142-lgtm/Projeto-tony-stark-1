@@ -254,28 +254,3 @@
   </script>
 </body>
 </html>
-rgunta) return;
-
-      btn.disabled = true;
-      btn.textContent = "...";
-      caixaResp.style.display = "block";
-      caixaResp.textContent = "Consultando todas as suas notas...";
-
-      try {
-        const todasNotas = notas.map(n => `### ${n.titulo}\n${n.conteudo}`).join("\n\n");
-        const resposta = await chamarBackend(todasNotas || "Nenhuma nota salva ainda.", pergunta, "");
-        caixaResp.textContent = resposta;
-      } catch (err) {
-        caixaResp.style.display = "none";
-        alert("Erro: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Perguntar";
-      }
-    }
-
-    carregarClima();
-    renderizar();
-  </script>
-</body>
-</html>
