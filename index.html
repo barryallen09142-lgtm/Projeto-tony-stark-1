@@ -536,7 +536,7 @@
         </div>
 
         <p class="panel-sub">
-          Fale <em>"Olá Bella"</em> para iniciar a ligação, <em>"abrir menu"</em>, <em>"abrir programado"</em>, <em>"exclua [tarefa] programada"</em> ou <em>"desligo agora"</em> para encerrar.
+          Fale <em>"Bella"</em> para iniciar a ligação, <em>"abrir menu"</em>, <em>"abrir programado"</em>, <em>"exclua [tarefa] programada"</em> ou <em>"desligo agora"</em> para encerrar.
         </p>
 
         <div id="chatList" class="chat-list"></div>
@@ -607,7 +607,7 @@
     let chatHistory = [
       {
         role: "ai",
-        text: "Olá! Sou a Bella. Diga \"Olá Bella\" para iniciar a ligação ou \"desligo agora\" para encerrar."
+        text: "Pronta. Diga \"Bella\" para iniciar a ligação ou \"desligo agora\" para encerrar."
       }
     ];
     let lastAiReply = "";
@@ -900,7 +900,7 @@
       input.value = "";
     });
 
-    // Comandos de voz/texto: "Olá Bella" para iniciar ligação, "desligo agora" para encerrar
+    // Comandos de voz/texto: apenas "Bella" para iniciar ligação, "desligo agora" para encerrar
     function handleVoiceAppCommands(text) {
       const original = String(text || "").trim();
       const q = original.toLowerCase().replace(/[.,!?]+$/g, "").trim();
@@ -918,19 +918,12 @@
         };
       }
 
-      // 2) Iniciar ligação por voz ("Olá Bella")
-      if (
-        !callModeActive &&
-        (q === "ola bella" ||
-          q === "olá bella" ||
-          q.startsWith("ola bella") ||
-          q.startsWith("olá bella") ||
-          q === "oi bella" ||
-          q === "bella")
-      ) {
+      // 2) Iniciar ligação por voz falando apenas "Bella" (aceita transcrição "bela")
+      const triggersCall = /\b(bella|bela)\b/i.test(q);
+      if (!callModeActive && triggersCall) {
         setCallMode(true);
         return {
-          text: "Oi! Ligação iniciada. Como posso ajudar?",
+          text: "Ligação iniciada. Pode falar.",
           startedCall: true
         };
       }
@@ -991,9 +984,9 @@
         return { text: "Abri a área Personalizar." };
       }
 
-      if (wantsOpen && (q.includes("chat") || q.includes("conversa") || q.includes("bella"))) {
+      if (wantsOpen && (q.includes("chat") || q.includes("conversa") || /\b(bella|bela)\b/i.test(q))) {
         openView("view-chat");
-        return { text: "Abri o Chat com a Bella." };
+        return { text: "Abri o Chat." };
       }
 
       return null;
@@ -1018,6 +1011,9 @@
         recognition.lang = "pt-BR";
         recognition.interimResults = false;
         recognition.maxAlternatives = 1;
+        try {
+          recognition.continuous = true;
+        } catch (_) {}
 
         recognition.onstart = () => {
           isListening = true;
@@ -1026,26 +1022,42 @@
             callStateTitle.textContent = "🎙️ Ligação online · Microfone conectado";
             callStateSub.textContent = "Diga 'desligo agora' para encerrar.";
           } else {
-            micStatus.textContent = "Aguardando 'Olá Bella' ou comando de voz...";
+            micStatus.textContent = "Ouvindo... diga 'Bella' para ligar.";
           }
         };
 
         recognition.onresult = (event) => {
-          const transcript = (event.results?.[0]?.[0]?.transcript || "").trim();
+          const lastIdx = event.results ? event.results.length - 1 : 0;
+          const transcript = (event.results?.[lastIdx]?.[0]?.transcript || "").trim();
           if (!transcript) return;
           const lower = transcript.toLowerCase();
 
-          if (!callModeActive && !lower.includes("bella") && !lower.includes("programado") && !lower.includes("menu") && !lower.includes("exclua") && !lower.includes("abre") && !lower.includes("abrir")) {
+          if (callModeActive) {
+            sendChatMessage(transcript, true);
             return;
           }
 
-          if (callModeActive || lower.includes("bella")) {
+          if (/\b(bella|bela)\b/i.test(lower)) {
             sendChatMessage(transcript, true);
-          } else {
-            const input = document.getElementById("chatInput");
-            input.value = input.value ? `${input.value} ${transcript}` : transcript;
-            micStatus.textContent = `Você disse: "${transcript}"`;
+            return;
           }
+
+          if (
+            lower.includes("programado") ||
+            lower.includes("menu") ||
+            lower.includes("gaveta") ||
+            lower.includes("exclua") ||
+            lower.includes("excluir") ||
+            lower.includes("abre") ||
+            lower.includes("abrir")
+          ) {
+            sendChatMessage(transcript, false);
+            return;
+          }
+
+          const input = document.getElementById("chatInput");
+          input.value = input.value ? `${input.value} ${transcript}` : transcript;
+          micStatus.textContent = `Você disse: "${transcript}"`;
         };
 
         recognition.onerror = (event) => {
@@ -1061,8 +1073,8 @@
           }
 
           if (shouldListenAutomatically()) {
-            scheduleMicReconnect(800);
-          } else {
+            scheduleMicReconnect(700);
+          } else if (errCode !== "no-speech" && errCode !== "aborted") {
             micStatus.textContent = `Áudio interrompido (${errCode}).`;
           }
         };
@@ -1071,7 +1083,7 @@
           isListening = false;
           micBtn.classList.remove("listening");
           if (shouldListenAutomatically() && !isSpeaking) {
-            scheduleMicReconnect(300);
+            scheduleMicReconnect(250);
           }
         };
       } catch (err) {
@@ -1110,7 +1122,7 @@
         callModeBtn.classList.add("call-on");
         callBanner.classList.add("active");
         callStateTitle.textContent = "📞 Chamada instantânea online";
-        callStateSub.textContent = "Conectando microfone...";
+        callStateSub.textContent = "Microfone ativo. Diga 'desligo agora' para encerrar.";
         if (keepMicConnected && !isSpeaking && !isListening) {
           scheduleMicReconnect(150);
         }
@@ -1119,9 +1131,9 @@
         callModeBtn.textContent = "📞 Ligação: Off";
         callModeBtn.classList.remove("call-on");
         callBanner.classList.remove("active");
-        micStatus.textContent = "Ligação encerrada. Diga 'Olá Bella' para iniciar novamente.";
+        micStatus.textContent = "Ligação encerrada. Diga 'Bella' para iniciar novamente.";
         if (standbyWakeActive && !isSpeaking && !isListening) {
-          scheduleMicReconnect(450);
+          scheduleMicReconnect(400);
         } else {
           stopListeningSafe(true);
         }
