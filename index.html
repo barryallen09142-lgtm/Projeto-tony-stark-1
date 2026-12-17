@@ -85,7 +85,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Gaveta lateral */
+    /* Gaveta lateral superior esquerda */
     .drawer-backdrop {
       display: none;
       position: fixed;
@@ -160,14 +160,6 @@
       border-color: var(--border);
     }
 
-    .drawer-sub {
-      padding: 4px 10px;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      border-left: 2px solid var(--border);
-      margin: 4px 0 4px 12px;
-    }
-
     .container {
       max-width: 720px;
       margin: 0 auto;
@@ -233,9 +225,8 @@
 
     .call-banner {
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: 14px;
@@ -245,6 +236,13 @@
 
     .call-banner.active {
       display: flex;
+    }
+
+    .call-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .call-title {
@@ -259,6 +257,20 @@
       margin-top: 2px;
     }
 
+    .keep-mic-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    .keep-mic-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
     input, textarea, select {
       width: 100%;
       background: var(--bg);
@@ -268,11 +280,6 @@
       padding: 12px;
       font-size: 0.95rem;
       margin-bottom: 10px;
-    }
-
-    textarea {
-      min-height: 110px;
-      resize: vertical;
     }
 
     .row {
@@ -477,7 +484,7 @@
     </div>
   </header>
 
-  <!-- GAVETA LATERAL -->
+  <!-- GAVETA LATERAL SUPERIOR ESQUERDA -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="sideDrawer">
     <div class="drawer-top">
@@ -486,19 +493,12 @@
     </div>
 
     <button class="drawer-item active" data-drawer-target="view-chat">💬 Chat com Bellion</button>
-    <button class="drawer-item" data-drawer-target="view-notes">🗂️ Biblioteca / Notas</button>
     <button class="drawer-item" data-drawer-target="view-tasks">🕒 Programado / Tarefas</button>
+    <button class="drawer-item" data-drawer-target="view-settings">⚙️ Personalizar & Senha</button>
 
-    <div class="drawer-section">Atalhos do Sistema</div>
-    <button class="drawer-item" data-drawer-action="library">🖼️ Imagens & Biblioteca</button>
-    <button class="drawer-item" data-drawer-action="scheduled">📅 Programado</button>
-    <button class="drawer-item" data-drawer-action="personalize">⚙️ Personalizar & Senha</button>
-    <button class="drawer-item" data-drawer-action="videos">🎬 Vídeos</button>
-
-    <div class="drawer-section">App de Anotações</div>
-    <div id="drawerNotesPreview">
-      <div class="drawer-sub">Nenhuma anotação ainda.</div>
-    </div>
+    <div class="drawer-section">Atalhos Rápidos</div>
+    <button class="drawer-item" data-drawer-action="scheduled">📅 Ver Programado</button>
+    <button class="drawer-item" data-drawer-action="chat">🎙️ Voltar ao Chat</button>
   </aside>
 
   <main class="container">
@@ -522,22 +522,28 @@
         </div>
 
         <div class="call-banner" id="callBanner">
-          <div>
-            <div class="call-title" id="callStateTitle">📞 Chamada instantânea ativa</div>
-            <div class="call-sub" id="callStateSub">Fale; Bellion responde com voz masculina e volta a ouvir.</div>
+          <div class="call-banner-top">
+            <div>
+              <div class="call-title" id="callStateTitle">📞 Chamada instantânea ativa</div>
+              <div class="call-sub" id="callStateSub">Microfone conectado enquanto a ligação estiver online.</div>
+            </div>
+            <button class="danger small" id="endCallBtn">Encerrar</button>
           </div>
-          <button class="danger small" id="endCallBtn">Encerrar</button>
+          <label class="keep-mic-row">
+            <input type="checkbox" id="keepMicConnectedCheck" checked />
+            <span>Manter microfone conectado enquanto a ligação estiver online</span>
+          </label>
         </div>
 
         <p class="panel-sub">
-          Fale ou digite: <em>"abre a biblioteca"</em>, <em>"o que tem programado"</em> ou <em>"volta para o chat"</em>.
+          Comandos por voz ou texto: <em>"abrir menu"</em>, <em>"abrir programado"</em>, <em>"exclua [tarefa] programada"</em> ou <em>"encerrar conversa e terminamos aqui"</em>.
         </p>
 
         <div id="chatList" class="chat-list"></div>
 
         <div class="row">
           <input id="chatInput" type="text" placeholder="Fale com o Bellion ou digite..." />
-          <button class="mic-btn" id="micBtn" title="Comando de voz">🎙️</button>
+          <button class="mic-btn" id="micBtn" title="Microfone / Comando de voz">🎙️</button>
           <button id="sendChatBtn">Enviar</button>
         </div>
         <p class="panel-sub" id="micStatus" style="margin-top:8px; margin-bottom:0; font-size:0.78rem;"></p>
@@ -551,31 +557,12 @@
           <div class="panel-title">Programado & Tarefas</div>
           <button class="secondary small" data-back-chat="1">← Voltar ao Chat</button>
         </div>
-        <p class="panel-sub">Tudo que você programar ou adicionar aparece aqui e pode ser puxado por voz no Chat.</p>
+        <p class="panel-sub">A ligação e o comando de voz continuam ativos aqui. Diga <em>"exclua [nome] programada"</em> para remover.</p>
         <div class="row">
           <input id="taskInput" type="text" placeholder="Ex.: 14:00 - Revisar projeto..." />
           <button id="addTaskBtn">Programar</button>
         </div>
         <div id="tasksList"></div>
-      </div>
-    </section>
-
-    <!-- ÁREA BIBLIOTECA / APP DE ANOTAÇÕES -->
-    <section id="view-notes" class="view">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Biblioteca & App de Anotações</div>
-          <button class="secondary small" data-back-chat="1">← Voltar ao Chat</button>
-        </div>
-        <p class="panel-sub">Suas notas, imagens/vídeos referenciados e anotações ficam guardados aqui.</p>
-        <input id="noteTitle" type="text" placeholder="Título na biblioteca / anotação" />
-        <textarea id="noteContent" placeholder="Escreva aqui..."></textarea>
-        <button id="saveNoteBtn">Salvar na Biblioteca</button>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title">Itens salvos</div>
-        <div id="notesList"></div>
       </div>
     </section>
 
@@ -606,29 +593,31 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-target="view-chat">💬<span>Chat</span></button>
-    <button class="nav-btn" data-target="view-notes">🗂️<span>Biblioteca</span></button>
     <button class="nav-btn" data-target="view-tasks">🕒<span>Programado</span></button>
+    <button class="nav-btn" data-target="view-settings">⚙️<span>Ajustes</span></button>
   </nav>
 
   <script>
-    // Coloque aqui a URL do seu backend no Render (sem barra no final)
     const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
 
     const MODEL_KEY = "bellion_model";
-    let notes = JSON.parse(localStorage.getItem("bellion_notes") || "[]");
+    const KEEP_MIC_KEY = "bellion_keep_mic_connected";
+
     let tasks = JSON.parse(localStorage.getItem("bellion_tasks") || "[]");
     let chatHistory = [
       {
         role: "ai",
-        text: "Olá! Sou o Bellion. Posso abrir a Biblioteca ou o Programado por voz e puxar seus itens na hora."
+        text: "Olá! Sou o Bellion. Posso abrir o menu ou o Programado por voz, excluir tarefas programadas e manter o microfone conectado durante a ligação."
       }
     ];
     let lastAiReply = "";
     let callModeActive = false;
+    let keepMicConnected = localStorage.getItem(KEEP_MIC_KEY) !== "false";
     let isSpeaking = false;
     let isListening = false;
     let recognition = null;
     let maleVoice = null;
+    let reconnectTimer = null;
 
     function getSenha() {
       return localStorage.getItem("notas_ia_senha") || "";
@@ -640,13 +629,10 @@
 
     function saveLocalState() {
       try {
-        localStorage.setItem("bellion_notes", JSON.stringify(notes));
         localStorage.setItem("bellion_tasks", JSON.stringify(tasks));
-        refreshDrawerNotes();
       } catch (_) {}
     }
 
-    // Relógio no canto superior direito
     function updateClock() {
       try {
         const now = new Date();
@@ -659,7 +645,7 @@
     updateClock();
     setInterval(updateClock, 10000);
 
-    // Navegação por abas / gaveta
+    // Troca de tela sem interromper ligação nem reconhecimento de voz
     function openView(targetId) {
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       const targetEl = document.getElementById(targetId);
@@ -671,6 +657,10 @@
       document.querySelectorAll(".drawer-item").forEach((d) => {
         d.classList.toggle("active", d.dataset.drawerTarget === targetId);
       });
+
+      if (callModeActive && keepMicConnected && !isSpeaking && !isListening) {
+        scheduleMicReconnect(200);
+      }
     }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -681,7 +671,7 @@
       btn.addEventListener("click", () => openView("view-chat"));
     });
 
-    // Gaveta lateral
+    // Gaveta lateral superior esquerda
     const sideDrawer = document.getElementById("sideDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
 
@@ -703,36 +693,15 @@
           setDrawerOpen(false);
           return;
         }
-        if (action === "library") {
-          openView("view-notes");
-          setDrawerOpen(false);
-          runLocalVoiceQuery("puxa na biblioteca");
-        } else if (action === "scheduled") {
+        if (action === "scheduled") {
           openView("view-tasks");
           setDrawerOpen(false);
-          runLocalVoiceQuery("o que tem programado");
-        } else if (action === "personalize") {
-          openView("view-settings");
-          setDrawerOpen(false);
-        } else if (action === "videos") {
-          openView("view-notes");
+        } else if (action === "chat") {
+          openView("view-chat");
           setDrawerOpen(false);
         }
       });
     });
-
-    function refreshDrawerNotes() {
-      const box = document.getElementById("drawerNotesPreview");
-      if (!box) return;
-      if (!notes.length) {
-        box.innerHTML = `<div class="drawer-sub">Nenhuma anotação ainda.</div>`;
-        return;
-      }
-      box.innerHTML = notes
-        .slice(0, 5)
-        .map((n) => `<div class="drawer-sub">${escapeHtml(n.title || "Sem título")}</div>`)
-        .join("");
-    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -742,7 +711,6 @@
         .replaceAll('"', "&quot;");
     }
 
-    // Seleção de voz masculina para o Bellion
     function pickMaleVoice() {
       try {
         if (!("speechSynthesis" in window)) return null;
@@ -773,13 +741,32 @@
       window.speechSynthesis.onvoiceschanged = pickMaleVoice;
     }
 
+    function clearReconnectTimer() {
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+    }
+
+    function scheduleMicReconnect(delayMs = 350) {
+      clearReconnectTimer();
+      reconnectTimer = setTimeout(() => {
+        if (callModeActive && keepMicConnected && !isSpeaking && !isListening) {
+          startListeningSafe();
+        }
+      }, delayMs);
+    }
+
     function speakText(text, onDone = null) {
       try {
         if (!("speechSynthesis" in window) || !text) {
           if (onDone) onDone();
           return;
         }
+        clearReconnectTimer();
+        stopListeningSafe(false);
         window.speechSynthesis.cancel();
+
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "pt-BR";
         const voice = maleVoice || pickMaleVoice();
@@ -788,14 +775,17 @@
         utter.rate = 1.02;
 
         isSpeaking = true;
-        utter.onend = () => {
+        const finishSpeak = () => {
           isSpeaking = false;
-          if (onDone) onDone();
+          if (onDone) {
+            onDone();
+          } else if (callModeActive && keepMicConnected) {
+            scheduleMicReconnect(350);
+          }
         };
-        utter.onerror = () => {
-          isSpeaking = false;
-          if (onDone) onDone();
-        };
+
+        utter.onend = finishSpeak;
+        utter.onerror = finishSpeak;
         window.speechSynthesis.speak(utter);
       } catch (_) {
         isSpeaking = false;
@@ -807,14 +797,25 @@
       speakText("Aqui é o Bellion. Voz masculina configurada e pronta.");
     });
 
-    // Seletor dos 2 modelos (3.6 Flash e 3.5 Flash-Lite)
     const modelSelect = document.getElementById("modelSelect");
     modelSelect.value = getSelectedModel();
     modelSelect.addEventListener("change", () => {
       localStorage.setItem(MODEL_KEY, modelSelect.value);
     });
 
-    // Senha
+    const keepMicCheck = document.getElementById("keepMicConnectedCheck");
+    keepMicCheck.checked = keepMicConnected;
+    keepMicCheck.addEventListener("change", () => {
+      keepMicConnected = keepMicCheck.checked;
+      localStorage.setItem(KEEP_MIC_KEY, String(keepMicConnected));
+      if (callModeActive && keepMicConnected && !isSpeaking && !isListening) {
+        scheduleMicReconnect(200);
+      } else if (!keepMicConnected) {
+        clearReconnectTimer();
+        stopListeningSafe(false);
+      }
+    });
+
     const senhaInput = document.getElementById("senhaInput");
     const senhaStatus = document.getElementById("senhaStatus");
     senhaInput.value = getSenha();
@@ -824,40 +825,6 @@
       const val = senhaInput.value.trim();
       localStorage.setItem("notas_ia_senha", val);
       senhaStatus.textContent = val ? "Senha salva!" : "Senha limpa.";
-    });
-
-    // --- NOTAS / BIBLIOTECA ---
-    function renderNotes() {
-      const box = document.getElementById("notesList");
-      if (!notes.length) {
-        box.innerHTML = `<p class="panel-sub" style="margin-top:8px;">Nenhum item salvo na biblioteca ainda.</p>`;
-        refreshDrawerNotes();
-        return;
-      }
-      box.innerHTML = notes
-        .map(
-          (n) => `
-          <div class="item-card">
-            <div class="item-title">${escapeHtml(n.title || "Sem título")}</div>
-            <div class="item-body">${escapeHtml(n.content || "")}</div>
-          </div>`
-        )
-        .join("");
-      refreshDrawerNotes();
-    }
-
-    document.getElementById("saveNoteBtn").addEventListener("click", () => {
-      const titleEl = document.getElementById("noteTitle");
-      const contentEl = document.getElementById("noteContent");
-      const title = titleEl.value.trim();
-      const content = contentEl.value.trim();
-      if (!title && !content) return;
-
-      notes.unshift({ title: title || "Anotação", content });
-      saveLocalState();
-      titleEl.value = "";
-      contentEl.value = "";
-      renderNotes();
     });
 
     // --- PROGRAMADO / TAREFAS ---
@@ -889,6 +856,29 @@
       renderTasks();
     }
 
+    function removeScheduledTaskByVoiceName(rawName) {
+      const target = String(rawName || "")
+        .toLowerCase()
+        .replace(/\b(a tarefa|tarefa|programada|programado|do programado|no programado)\b/g, "")
+        .replace(/[.,!?]+$/g, "")
+        .trim();
+
+      if (!target) {
+        return "Qual tarefa programada você quer excluir? Diga: exclua o nome da tarefa programada.";
+      }
+
+      const idx = tasks.findIndex((t) => (t.title || "").toLowerCase().includes(target));
+      if (idx === -1) {
+        return `Não encontrei nenhuma tarefa programada com "${target}".`;
+      }
+
+      const removedTitle = tasks[idx].title;
+      tasks.splice(idx, 1);
+      saveLocalState();
+      renderTasks();
+      return `Excluí "${removedTitle}" do Programado.`;
+    }
+
     window.toggleTask = function (idx, done) {
       tasks[idx].done = done;
       saveLocalState();
@@ -907,11 +897,58 @@
       input.value = "";
     });
 
-    // Comandos de voz/texto para navegar dentro do app e puxar Biblioteca ou Programado
+    // Comandos de voz/texto (encerrar ligação, gaveta, navegação, excluir tarefa programada)
     function handleVoiceAppCommands(text) {
-      const q = String(text || "").toLowerCase().trim();
+      const original = String(text || "").trim();
+      const q = original.toLowerCase();
       if (!q) return null;
 
+      // 1) Encerrar ligação por voz
+      if (
+        q.includes("encerrar conversa e terminamos aqui") ||
+        q.includes("encerrar conversa") ||
+        q.includes("terminamos aqui")
+      ) {
+        setTimeout(() => setCallMode(false), 150);
+        return {
+          text: "Encerrando a ligação. Até a próxima.",
+          endCall: true
+        };
+      }
+
+      // 2) Excluir tarefa programada: "exclua (nome da tarefa) programada"
+      const deleteMatch = original.match(
+        /(?:exclua|excluir|apague|apagar|remova|remover)\s+(.+?)(?:\s+programad[ao])?[.!?]*$/i
+      );
+      if (deleteMatch && (q.includes("exclua") || q.includes("excluir") || q.includes("apague") || q.includes("remova"))) {
+        const msg = removeScheduledTaskByVoiceName(deleteMatch[1]);
+        return { text: msg };
+      }
+
+      // 3) Abrir / fechar gaveta superior esquerda
+      if (
+        q.includes("abrir gaveta") ||
+        q.includes("abre a gaveta") ||
+        q.includes("abre gaveta") ||
+        q.includes("abrir menu") ||
+        q.includes("abre o menu") ||
+        q.includes("abre menu")
+      ) {
+        setDrawerOpen(true);
+        return { text: "Abri a gaveta do menu." };
+      }
+
+      if (
+        q.includes("fechar gaveta") ||
+        q.includes("fecha a gaveta") ||
+        q.includes("fechar menu") ||
+        q.includes("fecha o menu")
+      ) {
+        setDrawerOpen(false);
+        return { text: "Fechei a gaveta do menu." };
+      }
+
+      // 4) Navegação entre telas mantendo ligação e voz ativas
       const wantsOpen =
         q.includes("abre") ||
         q.includes("abrir") ||
@@ -920,77 +957,30 @@
         q.includes("mostra") ||
         q.includes("ver");
 
-      const mentionsChat = q.includes("chat") || q.includes("conversa");
-      const mentionsSettings =
-        q.includes("personalizar") ||
-        q.includes("senha") ||
-        q.includes("voz") ||
-        q.includes("configura");
-      const mentionsScheduled =
-        q.includes("programado") ||
-        q.includes("agenda") ||
-        q.includes("tarefas") ||
-        q.includes("o que eu tenho");
-      const mentionsLibrary =
-        q.includes("biblioteca") ||
-        q.includes("anota") ||
-        q.includes("nota") ||
-        q.includes("puxa");
-
-      const isCreateAction =
-        q.includes("criar") ||
-        q.includes("coloca") ||
-        q.includes("adiciona") ||
-        q.includes("salva") ||
-        q.includes("anota isso");
-
-      if (wantsOpen && mentionsChat && !mentionsLibrary && !mentionsScheduled && !mentionsSettings) {
-        openView("view-chat");
-        return "Abri o Chat com o Bellion.";
-      }
-
-      if (wantsOpen && mentionsSettings) {
-        openView("view-settings");
-        return "Abri a área Personalizar.";
-      }
-
-      if (mentionsScheduled && !isCreateAction) {
-        if (wantsOpen) openView("view-tasks");
+      if (wantsOpen && (q.includes("programado") || q.includes("agenda") || q.includes("tarefas"))) {
+        openView("view-tasks");
         const pending = tasks.filter((t) => !t.done);
         if (!pending.length) {
-          return "Não há nada pendente no seu Programado agora.";
+          return { text: "Abri o Programado. Não há nada pendente agora." };
         }
         const lista = pending.map((t, i) => `${i + 1}. ${t.title}`).join("\n");
-        return `Aqui está o que está programado:\n${lista}`;
+        return { text: `Abri o Programado:\n${lista}` };
       }
 
-      if (mentionsLibrary && !isCreateAction) {
-        if (wantsOpen) openView("view-notes");
-        if (!notes.length) {
-          return "Sua Biblioteca / App de Anotações está vazia no momento.";
-        }
-        const itens = notes
-          .slice(0, 6)
-          .map((n, i) => `${i + 1}. ${n.title || "Sem título"}: ${n.content || ""}`)
-          .join("\n");
-        return `Puxei da sua Biblioteca:\n${itens}`;
+      if (wantsOpen && (q.includes("personalizar") || q.includes("configura") || q.includes("ajustes") || q.includes("senha") || q.includes("voz"))) {
+        openView("view-settings");
+        return { text: "Abri a área Personalizar." };
+      }
+
+      if (wantsOpen && (q.includes("chat") || q.includes("conversa") || q.includes("bellion"))) {
+        openView("view-chat");
+        return { text: "Abri o Chat com o Bellion." };
       }
 
       return null;
     }
 
-    function runLocalVoiceQuery(queryText) {
-      const respostaLocal = handleVoiceAppCommands(queryText);
-      if (respostaLocal) {
-        chatHistory.push({ role: "user", text: queryText });
-        chatHistory.push({ role: "ai", text: respostaLocal });
-        lastAiReply = respostaLocal;
-        renderChat();
-        speakText(respostaLocal);
-      }
-    }
-
-    // --- VOZ E CHAMADA INSTANTÂNEA ---
+    // --- VOZ E CHAMADA INSTANTÂNEA CONTÍNUA ---
     const micBtn = document.getElementById("micBtn");
     const micStatus = document.getElementById("micStatus");
     const callModeBtn = document.getElementById("callModeBtn");
@@ -1001,17 +991,21 @@
     function initSpeech() {
       try {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) return;
+        if (!SR) {
+          if (micStatus) micStatus.textContent = "Reconhecimento de voz indisponível neste navegador.";
+          return;
+        }
         recognition = new SR();
         recognition.lang = "pt-BR";
         recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
 
         recognition.onstart = () => {
           isListening = true;
           micBtn.classList.add("listening");
           if (callModeActive) {
-            callStateTitle.textContent = "🎙️ Ouvindo você...";
-            callStateSub.textContent = "Peça algo da biblioteca, programado ou fale livremente.";
+            callStateTitle.textContent = "🎙️ Ligação online · Microfone conectado";
+            callStateSub.textContent = "Diga 'encerrar conversa e terminamos aqui' para desligar.";
           } else {
             micStatus.textContent = "Ouvindo comando de voz...";
           }
@@ -1029,25 +1023,36 @@
           }
         };
 
-        recognition.onerror = () => {
+        recognition.onerror = (event) => {
+          const errCode = event?.error || "desconhecido";
           isListening = false;
           micBtn.classList.remove("listening");
-          if (callModeActive) {
-            callStateSub.textContent = "Tentando ouvir novamente...";
-            setTimeout(() => {
-              if (callModeActive && !isSpeaking && !isListening) startListeningSafe();
-            }, 900);
+
+          if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+            micStatus.textContent = "Permissão de microfone negada no navegador.";
+            if (callModeActive) setCallMode(false);
+            return;
+          }
+
+          if (callModeActive && keepMicConnected) {
+            callStateSub.textContent = `Reconectando microfone (${errCode})...`;
+            scheduleMicReconnect(800);
           } else {
-            micStatus.textContent = "Não captei o áudio.";
+            micStatus.textContent = `Áudio interrompido (${errCode}).`;
           }
         };
 
         recognition.onend = () => {
           isListening = false;
           micBtn.classList.remove("listening");
+          // Mantém o microfone conectado enquanto a ligação estiver online
+          if (callModeActive && keepMicConnected && !isSpeaking) {
+            scheduleMicReconnect(300);
+          }
         };
-      } catch (_) {
+      } catch (err) {
         recognition = null;
+        if (micStatus) micStatus.textContent = `Erro ao iniciar voz: ${err?.message || "indisponível"}`;
       }
     }
     initSpeech();
@@ -1055,11 +1060,13 @@
     function startListeningSafe() {
       if (!recognition || isListening || isSpeaking) return;
       try {
+        window.speechSynthesis?.cancel();
         recognition.start();
       } catch (_) {}
     }
 
-    function stopListeningSafe() {
+    function stopListeningSafe(cancelReconnect = true) {
+      if (cancelReconnect) clearReconnectTimer();
       if (!recognition) return;
       try {
         recognition.stop();
@@ -1069,7 +1076,7 @@
     }
 
     function setCallMode(enabled) {
-      if (!recognition) {
+      if (!recognition && enabled) {
         micStatus.textContent = "Voz indisponível neste navegador.";
         return;
       }
@@ -1078,17 +1085,18 @@
         callModeBtn.textContent = "📞 Ligação: On";
         callModeBtn.classList.add("call-on");
         callBanner.classList.add("active");
-        callStateTitle.textContent = "📞 Chamada instantânea ativa";
-        callStateSub.textContent = "Iniciando microfone...";
-        startListeningSafe();
+        callStateTitle.textContent = "📞 Chamada instantânea online";
+        callStateSub.textContent = "Conectando microfone...";
+        if (keepMicConnected) startListeningSafe();
       } else {
+        clearReconnectTimer();
         callModeBtn.textContent = "📞 Ligação: Off";
         callModeBtn.classList.remove("call-on");
         callBanner.classList.remove("active");
-        stopListeningSafe();
+        stopListeningSafe(true);
         try { window.speechSynthesis?.cancel(); } catch (_) {}
         isSpeaking = false;
-        micStatus.textContent = "Chamada encerrada.";
+        micStatus.textContent = "Ligação encerrada.";
       }
     }
 
@@ -1101,8 +1109,10 @@
         return;
       }
       if (isListening) {
-        stopListeningSafe();
-        micStatus.textContent = "Microfone pausado.";
+        stopListeningSafe(false);
+        micStatus.textContent = callModeActive
+          ? "Microfone pausado (ligação continua online)."
+          : "Microfone pausado.";
       } else {
         startListeningSafe();
       }
@@ -1152,9 +1162,8 @@
     function buildContexto() {
       const hora = document.getElementById("clockBadge")?.textContent || "";
       const clima = document.getElementById("weatherBadge")?.textContent || "";
-      const resumoNotas = notes.slice(0, 6).map((n) => `- ${n.title}: ${n.content}`).join("\n");
-      const resumoTarefas = tasks.slice(0, 10).map((t) => `- [${t.done ? "x" : " "}] ${t.title}`).join("\n");
-      return `Assistente: Bellion\nHorário: ${hora}\nClima: ${clima}\nProgramado:\n${resumoTarefas}\nBiblioteca/Anotações:\n${resumoNotas}`;
+      const resumoTarefas = tasks.slice(0, 12).map((t) => `- [${t.done ? "x" : " "}] ${t.title}`).join("\n");
+      return `Assistente: Bellion\nHorário: ${hora}\nClima: ${clima}\nProgramado:\n${resumoTarefas}`;
     }
 
     async function sendChatMessage(overrideText = null, fromCall = false) {
@@ -1166,11 +1175,13 @@
       if (overrideText === null) input.value = "";
       renderChat();
 
-      const instantAppReply = handleVoiceAppCommands(text);
+      const localCmd = handleVoiceAppCommands(text);
       let reply = "";
+      let shouldEndCall = false;
 
-      if (instantAppReply) {
-        reply = instantAppReply;
+      if (localCmd) {
+        reply = localCmd.text;
+        shouldEndCall = Boolean(localCmd.endCall);
       } else {
         if (callModeActive) {
           callStateTitle.textContent = "⏳ Bellion pensando...";
@@ -1227,10 +1238,14 @@
 
       if (callModeActive) {
         callStateTitle.textContent = "🔊 Bellion falando...";
-        callStateSub.textContent = "Aguarde terminar para falar novamente.";
+        callStateSub.textContent = shouldEndCall
+          ? "Encerrando ligação após resposta..."
+          : "Microfone voltará a conectar ao terminar a fala.";
         speakText(reply, () => {
-          if (callModeActive) {
-            startListeningSafe();
+          if (shouldEndCall) {
+            setCallMode(false);
+          } else if (callModeActive && keepMicConnected) {
+            scheduleMicReconnect(350);
           }
         });
       }
@@ -1247,7 +1262,6 @@
     });
 
     renderChat();
-    renderNotes();
     renderTasks();
   </script>
 </body>
