@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bellion · Notas IA</title>
+  <title>Bella · Notas IA</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -476,7 +476,7 @@
   <header class="topbar">
     <div class="topbar-left">
       <button class="secondary small" id="openDrawerBtn" aria-label="Abrir menu">☰</button>
-      <div class="brand">Bellion</div>
+      <div class="brand">Bella</div>
       <div class="pill" id="weatherBadge">25°C · Parcialmente nublado</div>
     </div>
     <div class="topbar-right">
@@ -488,11 +488,11 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="sideDrawer">
     <div class="drawer-top">
-      <div class="drawer-title">Bellion · Menu</div>
+      <div class="drawer-title">Bella · Menu</div>
       <button class="secondary small" id="closeDrawerBtn">✕</button>
     </div>
 
-    <button class="drawer-item active" data-drawer-target="view-chat">💬 Chat com Bellion</button>
+    <button class="drawer-item active" data-drawer-target="view-chat">💬 Chat com Bella</button>
     <button class="drawer-item" data-drawer-target="view-tasks">🕒 Programado / Tarefas</button>
     <button class="drawer-item" data-drawer-target="view-settings">⚙️ Personalizar & Senha</button>
 
@@ -502,11 +502,11 @@
   </aside>
 
   <main class="container">
-    <!-- ÁREA PRINCIPAL: CHAT BELLION -->
+    <!-- ÁREA PRINCIPAL: CHAT BELLA -->
     <section id="view-chat" class="view active">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">Chat · Bellion</div>
+          <div class="panel-title">Chat · Bella</div>
           <div class="row">
             <button class="secondary small" id="callModeBtn">📞 Ligação: Off</button>
             <button class="secondary small" id="clearChatBtn">Limpar</button>
@@ -536,13 +536,13 @@
         </div>
 
         <p class="panel-sub">
-          Comandos por voz ou texto: <em>"abrir menu"</em>, <em>"abrir programado"</em>, <em>"exclua [tarefa] programada"</em> ou <em>"encerrar conversa e terminamos aqui"</em>.
+          Fale <em>"Olá Bella"</em> para iniciar a ligação, <em>"abrir menu"</em>, <em>"abrir programado"</em>, <em>"exclua [tarefa] programada"</em> ou <em>"desligo agora"</em> para encerrar.
         </p>
 
         <div id="chatList" class="chat-list"></div>
 
         <div class="row">
-          <input id="chatInput" type="text" placeholder="Fale com o Bellion ou digite..." />
+          <input id="chatInput" type="text" placeholder="Fale com a Bella ou digite..." />
           <button class="mic-btn" id="micBtn" title="Microfone / Comando de voz">🎙️</button>
           <button id="sendChatBtn">Enviar</button>
         </div>
@@ -570,7 +570,7 @@
     <section id="view-settings" class="view">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">Personalizar · Bellion</div>
+          <div class="panel-title">Personalizar · Bella</div>
           <button class="secondary small" data-back-chat="1">← Voltar ao Chat</button>
         </div>
         <p class="panel-sub">Configure sua senha de acesso ao backend no Render e a voz masculina.</p>
@@ -583,7 +583,7 @@
         </div>
 
         <div class="item-card">
-          <div class="item-title">Voz masculina do Bellion</div>
+          <div class="item-title">Voz masculina da Bella</div>
           <p class="item-body" id="voiceInfoText">Selecionando voz masculina disponível no aparelho...</p>
           <button class="success small" id="testMaleVoiceBtn" style="margin-top:8px;">Testar voz masculina</button>
         </div>
@@ -600,19 +600,20 @@
   <script>
     const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
 
-    const MODEL_KEY = "bellion_model";
-    const KEEP_MIC_KEY = "bellion_keep_mic_connected";
+    const MODEL_KEY = "bella_model";
+    const KEEP_MIC_KEY = "bella_keep_mic_connected";
 
-    let tasks = JSON.parse(localStorage.getItem("bellion_tasks") || "[]");
+    let tasks = JSON.parse(localStorage.getItem("bella_tasks") || localStorage.getItem("bellion_tasks") || "[]");
     let chatHistory = [
       {
         role: "ai",
-        text: "Olá! Sou o Bellion. Posso abrir o menu ou o Programado por voz, excluir tarefas programadas e manter o microfone conectado durante a ligação."
+        text: "Olá! Sou a Bella. Diga \"Olá Bella\" para iniciar a ligação ou \"desligo agora\" para encerrar."
       }
     ];
     let lastAiReply = "";
     let callModeActive = false;
     let keepMicConnected = localStorage.getItem(KEEP_MIC_KEY) !== "false";
+    let standbyWakeActive = true;
     let isSpeaking = false;
     let isListening = false;
     let recognition = null;
@@ -629,7 +630,7 @@
 
     function saveLocalState() {
       try {
-        localStorage.setItem("bellion_tasks", JSON.stringify(tasks));
+        localStorage.setItem("bella_tasks", JSON.stringify(tasks));
       } catch (_) {}
     }
 
@@ -645,7 +646,10 @@
     updateClock();
     setInterval(updateClock, 10000);
 
-    // Troca de tela sem interromper ligação nem reconhecimento de voz
+    function shouldListenAutomatically() {
+      return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive);
+    }
+
     function openView(targetId) {
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       const targetEl = document.getElementById(targetId);
@@ -658,7 +662,7 @@
         d.classList.toggle("active", d.dataset.drawerTarget === targetId);
       });
 
-      if (callModeActive && keepMicConnected && !isSpeaking && !isListening) {
+      if (shouldListenAutomatically() && !isSpeaking && !isListening) {
         scheduleMicReconnect(200);
       }
     }
@@ -671,7 +675,6 @@
       btn.addEventListener("click", () => openView("view-chat"));
     });
 
-    // Gaveta lateral superior esquerda
     const sideDrawer = document.getElementById("sideDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
 
@@ -751,7 +754,7 @@
     function scheduleMicReconnect(delayMs = 350) {
       clearReconnectTimer();
       reconnectTimer = setTimeout(() => {
-        if (callModeActive && keepMicConnected && !isSpeaking && !isListening) {
+        if (shouldListenAutomatically() && !isSpeaking && !isListening) {
           startListeningSafe();
         }
       }, delayMs);
@@ -779,7 +782,7 @@
           isSpeaking = false;
           if (onDone) {
             onDone();
-          } else if (callModeActive && keepMicConnected) {
+          } else if (shouldListenAutomatically()) {
             scheduleMicReconnect(350);
           }
         };
@@ -794,7 +797,7 @@
     }
 
     document.getElementById("testMaleVoiceBtn").addEventListener("click", () => {
-      speakText("Aqui é o Bellion. Voz masculina configurada e pronta.");
+      speakText("Aqui é a Bella. Voz masculina configurada e pronta.");
     });
 
     const modelSelect = document.getElementById("modelSelect");
@@ -808,9 +811,9 @@
     keepMicCheck.addEventListener("change", () => {
       keepMicConnected = keepMicCheck.checked;
       localStorage.setItem(KEEP_MIC_KEY, String(keepMicConnected));
-      if (callModeActive && keepMicConnected && !isSpeaking && !isListening) {
+      if (shouldListenAutomatically() && !isSpeaking && !isListening) {
         scheduleMicReconnect(200);
-      } else if (!keepMicConnected) {
+      } else if (!shouldListenAutomatically()) {
         clearReconnectTimer();
         stopListeningSafe(false);
       }
@@ -897,26 +900,42 @@
       input.value = "";
     });
 
-    // Comandos de voz/texto (encerrar ligação, gaveta, navegação, excluir tarefa programada)
+    // Comandos de voz/texto: "Olá Bella" para iniciar ligação, "desligo agora" para encerrar
     function handleVoiceAppCommands(text) {
       const original = String(text || "").trim();
-      const q = original.toLowerCase();
+      const q = original.toLowerCase().replace(/[.,!?]+$/g, "").trim();
       if (!q) return null;
 
-      // 1) Encerrar ligação por voz
+      // 1) Encerrar ligação por voz ("desligo agora")
       if (
-        q.includes("encerrar conversa e terminamos aqui") ||
-        q.includes("encerrar conversa") ||
-        q.includes("terminamos aqui")
+        q === "desligo agora" ||
+        q.includes("desligo agora") ||
+        q.includes("encerrar conversa e terminamos aqui")
       ) {
-        setTimeout(() => setCallMode(false), 150);
         return {
-          text: "Encerrando a ligação. Até a próxima.",
+          text: "Tudo bem, desligo agora.",
           endCall: true
         };
       }
 
-      // 2) Excluir tarefa programada: "exclua (nome da tarefa) programada"
+      // 2) Iniciar ligação por voz ("Olá Bella")
+      if (
+        !callModeActive &&
+        (q === "ola bella" ||
+          q === "olá bella" ||
+          q.startsWith("ola bella") ||
+          q.startsWith("olá bella") ||
+          q === "oi bella" ||
+          q === "bella")
+      ) {
+        setCallMode(true);
+        return {
+          text: "Oi! Ligação iniciada. Como posso ajudar?",
+          startedCall: true
+        };
+      }
+
+      // 3) Excluir tarefa programada: "exclua (nome da tarefa) programada"
       const deleteMatch = original.match(
         /(?:exclua|excluir|apague|apagar|remova|remover)\s+(.+?)(?:\s+programad[ao])?[.!?]*$/i
       );
@@ -925,7 +944,7 @@
         return { text: msg };
       }
 
-      // 3) Abrir / fechar gaveta superior esquerda
+      // 4) Abrir / fechar gaveta superior esquerda
       if (
         q.includes("abrir gaveta") ||
         q.includes("abre a gaveta") ||
@@ -948,7 +967,7 @@
         return { text: "Fechei a gaveta do menu." };
       }
 
-      // 4) Navegação entre telas mantendo ligação e voz ativas
+      // 5) Navegação entre telas mantendo ligação e voz ativas
       const wantsOpen =
         q.includes("abre") ||
         q.includes("abrir") ||
@@ -972,9 +991,9 @@
         return { text: "Abri a área Personalizar." };
       }
 
-      if (wantsOpen && (q.includes("chat") || q.includes("conversa") || q.includes("bellion"))) {
+      if (wantsOpen && (q.includes("chat") || q.includes("conversa") || q.includes("bella"))) {
         openView("view-chat");
-        return { text: "Abri o Chat com o Bellion." };
+        return { text: "Abri o Chat com a Bella." };
       }
 
       return null;
@@ -1005,19 +1024,25 @@
           micBtn.classList.add("listening");
           if (callModeActive) {
             callStateTitle.textContent = "🎙️ Ligação online · Microfone conectado";
-            callStateSub.textContent = "Diga 'encerrar conversa e terminamos aqui' para desligar.";
+            callStateSub.textContent = "Diga 'desligo agora' para encerrar.";
           } else {
-            micStatus.textContent = "Ouvindo comando de voz...";
+            micStatus.textContent = "Aguardando 'Olá Bella' ou comando de voz...";
           }
         };
 
         recognition.onresult = (event) => {
           const transcript = (event.results?.[0]?.[0]?.transcript || "").trim();
           if (!transcript) return;
-          const input = document.getElementById("chatInput");
-          if (callModeActive) {
+          const lower = transcript.toLowerCase();
+
+          if (!callModeActive && !lower.includes("bella") && !lower.includes("programado") && !lower.includes("menu") && !lower.includes("exclua") && !lower.includes("abre") && !lower.includes("abrir")) {
+            return;
+          }
+
+          if (callModeActive || lower.includes("bella")) {
             sendChatMessage(transcript, true);
           } else {
+            const input = document.getElementById("chatInput");
             input.value = input.value ? `${input.value} ${transcript}` : transcript;
             micStatus.textContent = `Você disse: "${transcript}"`;
           }
@@ -1029,13 +1054,13 @@
           micBtn.classList.remove("listening");
 
           if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+            standbyWakeActive = false;
             micStatus.textContent = "Permissão de microfone negada no navegador.";
             if (callModeActive) setCallMode(false);
             return;
           }
 
-          if (callModeActive && keepMicConnected) {
-            callStateSub.textContent = `Reconectando microfone (${errCode})...`;
+          if (shouldListenAutomatically()) {
             scheduleMicReconnect(800);
           } else {
             micStatus.textContent = `Áudio interrompido (${errCode}).`;
@@ -1045,8 +1070,7 @@
         recognition.onend = () => {
           isListening = false;
           micBtn.classList.remove("listening");
-          // Mantém o microfone conectado enquanto a ligação estiver online
-          if (callModeActive && keepMicConnected && !isSpeaking) {
+          if (shouldListenAutomatically() && !isSpeaking) {
             scheduleMicReconnect(300);
           }
         };
@@ -1087,16 +1111,20 @@
         callBanner.classList.add("active");
         callStateTitle.textContent = "📞 Chamada instantânea online";
         callStateSub.textContent = "Conectando microfone...";
-        if (keepMicConnected) startListeningSafe();
+        if (keepMicConnected && !isSpeaking && !isListening) {
+          scheduleMicReconnect(150);
+        }
       } else {
         clearReconnectTimer();
         callModeBtn.textContent = "📞 Ligação: Off";
         callModeBtn.classList.remove("call-on");
         callBanner.classList.remove("active");
-        stopListeningSafe(true);
-        try { window.speechSynthesis?.cancel(); } catch (_) {}
-        isSpeaking = false;
-        micStatus.textContent = "Ligação encerrada.";
+        micStatus.textContent = "Ligação encerrada. Diga 'Olá Bella' para iniciar novamente.";
+        if (standbyWakeActive && !isSpeaking && !isListening) {
+          scheduleMicReconnect(450);
+        } else {
+          stopListeningSafe(true);
+        }
       }
     }
 
@@ -1109,20 +1137,20 @@
         return;
       }
       if (isListening) {
-        stopListeningSafe(false);
-        micStatus.textContent = callModeActive
-          ? "Microfone pausado (ligação continua online)."
-          : "Microfone pausado.";
+        standbyWakeActive = false;
+        stopListeningSafe(true);
+        micStatus.textContent = "Microfone pausado.";
       } else {
+        standbyWakeActive = true;
         startListeningSafe();
       }
     });
 
-    // --- CHAT BELLION ---
+    // --- CHAT BELLA ---
     function renderChat() {
       const box = document.getElementById("chatList");
       if (!chatHistory.length) {
-        box.innerHTML = `<p class="panel-sub">Fale ou digite para conversar com o Bellion.</p>`;
+        box.innerHTML = `<p class="panel-sub">Fale ou digite para conversar com a Bella.</p>`;
         return;
       }
 
@@ -1131,7 +1159,7 @@
           (m, i) => `
           <div class="msg ${m.role}">
             <div class="msg-head">
-              <span>${m.role === "user" ? "Você" : "Bellion"}</span>
+              <span>${m.role === "user" ? "Você" : "Bella"}</span>
               ${
                 m.role === "ai"
                   ? `<div class="msg-actions">
@@ -1163,7 +1191,7 @@
       const hora = document.getElementById("clockBadge")?.textContent || "";
       const clima = document.getElementById("weatherBadge")?.textContent || "";
       const resumoTarefas = tasks.slice(0, 12).map((t) => `- [${t.done ? "x" : " "}] ${t.title}`).join("\n");
-      return `Assistente: Bellion\nHorário: ${hora}\nClima: ${clima}\nProgramado:\n${resumoTarefas}`;
+      return `Assistente: Bella\nHorário: ${hora}\nClima: ${clima}\nProgramado:\n${resumoTarefas}`;
     }
 
     async function sendChatMessage(overrideText = null, fromCall = false) {
@@ -1184,7 +1212,7 @@
         shouldEndCall = Boolean(localCmd.endCall);
       } else {
         if (callModeActive) {
-          callStateTitle.textContent = "⏳ Bellion pensando...";
+          callStateTitle.textContent = "⏳ Bella pensando...";
           callStateSub.textContent = `Você disse: "${text}"`;
         }
 
@@ -1204,8 +1232,8 @@
             body: JSON.stringify({
               texto: text,
               instrucao: fromCall || callModeActive
-                ? "Responda de forma clara e direta para conversa por voz."
-                : "Responda ao usuário no chat.",
+                ? "Você é a Bella. Responda de forma clara e direta para conversa por voz."
+                : "Você é a Bella. Responda ao usuário no chat.",
               contexto_notas: buildContexto(),
               historico: historicoFormatado,
               modelo: modeloEscolhido,
@@ -1236,15 +1264,15 @@
       chatHistory.push({ role: "ai", text: reply });
       renderChat();
 
-      if (callModeActive) {
-        callStateTitle.textContent = "🔊 Bellion falando...";
+      if (callModeActive || shouldEndCall) {
+        callStateTitle.textContent = "🔊 Bella falando...";
         callStateSub.textContent = shouldEndCall
           ? "Encerrando ligação após resposta..."
           : "Microfone voltará a conectar ao terminar a fala.";
         speakText(reply, () => {
           if (shouldEndCall) {
             setCallMode(false);
-          } else if (callModeActive && keepMicConnected) {
+          } else if (shouldListenAutomatically()) {
             scheduleMicReconnect(350);
           }
         });
@@ -1263,6 +1291,9 @@
 
     renderChat();
     renderTasks();
+    if (recognition && standbyWakeActive) {
+      scheduleMicReconnect(400);
+    }
   </script>
 </body>
 </html>
