@@ -95,7 +95,6 @@
       gap: 4px;
     }
 
-    /* Gaveta lateral superior esquerda */
     .drawer-backdrop {
       display: none;
       position: fixed;
@@ -458,7 +457,7 @@
       <ul>
         <li><strong>Bella</strong> — inicia a ligação</li>
         <li><strong>desligo agora</strong> — encerra a ligação</li>
-        <li><strong>cria uma nota com o nome X</strong> — gera conteúdo e abre o editor</li>
+        <li><strong>cria uma nota com o nome X</strong> — abre editor e aguarda o corpo</li>
         <li><strong>tira receita de X e coloca nas notas</strong> — gera e salva na nota</li>
         <li><strong>abrir [área]</strong> / <strong>leia / vê / mexa / reescreva</strong></li>
         <li><strong>chuva / clima / previsão</strong> — consulta meteorologia</li>
@@ -575,6 +574,7 @@
     let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
     let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || "[]");
     let activeNoteId = null;
+    let pendingBodyEditNoteId = null;
     let activeCategory = "Tudo";
     let searchQuery = "";
 
@@ -863,6 +863,32 @@
       openNoteEditor(note.id);
     }
 
+    function armBodyDictation(note) {
+      if (!note) return;
+      pendingBodyEditNoteId = note.id;
+      openNoteEditor(note.id);
+    }
+
+    function consumePendingBodyDictation(rawText) {
+      if (!pendingBodyEditNoteId) return null;
+      const text = String(rawText || "").trim();
+      const lower = text.toLowerCase();
+      if (!text) return null;
+
+      if (/\b(cancelar|cancela|deixa pra lá|deixa para lá)\b/i.test(lower)) {
+        pendingBodyEditNoteId = null;
+        return { reply: "Edição do corpo cancelada." };
+      }
+
+      const note = notes.find(n => n.id === pendingBodyEditNoteId);
+      pendingBodyEditNoteId = null;
+      if (!note) return { reply: "Não encontrei a nota para editar o corpo." };
+
+      const cleaned = cleanSpeechText(text);
+      updateNoteContentAndOpen(note.id, note.title, cleaned);
+      return { reply: `Pronto, escrevi o texto no corpo da nota "${note.title || "Sem título"}".` };
+    }
+
     window.openNoteEditor = function(id) {
       const note = notes.find(n => n.id === id);
       if (!note) return;
@@ -898,6 +924,7 @@
     document.getElementById("newNoteFab").addEventListener("click", () => createAndOpenNote());
     document.getElementById("backToNotesBtn").addEventListener("click", () => {
       activeNoteId = null;
+      pendingBodyEditNoteId = null;
       renderNotes();
       openView("view-notes");
     });
@@ -940,6 +967,7 @@
       if (!activeNoteId) return;
       notes = notes.filter(n => n.id !== activeNoteId);
       activeNoteId = null;
+      pendingBodyEditNoteId = null;
       saveData();
       renderNotes();
       openView("view-notes");
@@ -1044,10 +1072,6 @@
       return clean.charAt(0).toUpperCase() + clean.slice(1);
     }
 
-    // Interpreta:
-    // - "cria para mim uma nota com o nome bolo de cenoura"
-    // - "tira uma receita de bolo de cenoura e coloca no bloco de notas"
-    // - "criar nota com título X e conteúdo Y"
     function parseNoteCreationCommand(rawText) {
       const text = String(rawText || "").trim();
       const lower = text.toLowerCase();
@@ -1059,7 +1083,6 @@
       const isCreateVerb = /\b(cria|criar|nova|novo|anota|anotar|salva|salvar|tira|tirar|coloca|colocar|p[oõ]e|por|escreve|escrever)\b/i.test(lower);
       if (!mentionsNote || !isCreateVerb) return null;
 
-      // Padrão 1: "tira/pega/busca/faz [uma] receita/resumo/lista de X e coloca/salva na nota"
       const fetchToNoteMatch = text.match(
         /(?:tira|tirar|pega|pegar|busca|buscar|faz|fazer|gera|gerar)\s+(?:um|uma)?\s*(.+?)\s+(?:e\s+)?(?:coloca|colocar|p[oõ]e|por|salva|salvar|anota|anotar|manda|mandar)\s+(?:no|na|em)?\s*(?:bloco de notas|anota[cç][aã]o|nota)/i
       );
@@ -1073,7 +1096,6 @@
         };
       }
 
-      // Padrão 2: "cria [para mim] [uma] nota com [o] nome/título X [e Y]"
       const nameMatch = text.match(
         /(?:nome|t[ií]tulo|chamada?)\s+(?:de\s+)?["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+(?:escreva|coloque|conte[úu]do|corpo|texto|biografia|sobre|receita)|,|com\s+(?:texto|conte[úu]do|corpo|biografia|receita))|$)/i
       );
@@ -1084,31 +1106,27 @@
           /^(?:e\s+)?(?:escreva|coloque|escrever|com\s+(?:texto|conte[úu]do|corpo)|texto|conte[úu]do|corpo|:)?\s*(.+)$/i
         );
         const body = bodyMatch ? bodyMatch[1].trim() : "";
-        const shouldGenerate = !body || /\b(receita|ingredientes|biografia|resumo|passo a passo|lista)\b/i.test(body) && body.split(/\s+/).length <= 4;
+        const shouldGenerate = Boolean(body) && /\b(receita|ingredientes|biografia|resumo|passo a passo|lista)\b/i.test(body) && body.split(/\s+/).length <= 4;
         return {
           title,
           body: shouldGenerate ? "" : body,
           needsAIContent: shouldGenerate,
           promptForAI: shouldGenerate
-            ? `Escreva em texto puro (sem asteriscos ou Markdown) o conteúdo completo para a nota "${title}"${body ? ` (${body})` : ""}. Inclua tópicos claros, ingredientes e modo de preparo se for receita.`
+            ? `Escreva em texto puro (sem asteriscos ou Markdown) o conteúdo completo para a nota "${title}" (${body}). Inclua tópicos claros, ingredientes e modo de preparo se for receita.`
             : ""
         };
       }
 
-      // Padrão 3: genérico "cria uma nota de/sobre X"
       const genericMatch = text.match(
         /^.*?\b(cria|criar|nova|novo|anota|anotar|salva|salvar)\b\s*(?:para mim\s+)?(?:um|uma)?\s*(?:bloco de notas|anota[cç][aã]o|nota)\s*(?:de|sobre|com)?\s*(.+)$/i
       );
       const rawTitle = (genericMatch?.[2] || "").trim();
       const title = capitalizeTitle(rawTitle);
-      const needsAI = Boolean(title) && /\b(receita|bolo|biografia|resumo|lista|plano|treino)\b/i.test(title);
       return {
         title,
         body: "",
-        needsAIContent: needsAI,
-        promptForAI: needsAI
-          ? `Escreva em texto puro (sem asteriscos ou Markdown) o conteúdo completo para a nota "${title}".`
-          : ""
+        needsAIContent: false,
+        promptForAI: ""
       };
     }
 
@@ -1150,9 +1168,17 @@
         return;
       }
 
+      if (created.body) {
+        const reply = `Criei a anotação "${created.title || "Sem título"}" com o conteúdo salvo.`;
+        pushChat("ai", reply);
+        if (callModeActive || fromCall) speakText(reply);
+        return;
+      }
+
+      armBodyDictation(created);
       const reply = created.title
-        ? `Criei a anotação "${created.title}" e abri o bloco de notas.`
-        : "Abri um novo bloco de notas.";
+        ? `Criei a anotação "${created.title}". Pode editar o texto para o corpo.`
+        : "Abri um novo bloco de notas. Pode editar o texto para o corpo.";
       pushChat("ai", reply);
       if (callModeActive || fromCall) speakText(reply);
     }
@@ -1203,8 +1229,12 @@
       if (!q) return null;
 
       if (q.includes("desligo agora")) {
+        pendingBodyEditNoteId = null;
         return { reply: "Tudo bem, desligo agora.", endCall: true };
       }
+
+      const pendingEdit = consumePendingBodyDictation(text);
+      if (pendingEdit) return pendingEdit;
 
       if (!callModeActive && /\b(bella|bela)\b/i.test(q)) {
         setCallMode(true);
@@ -1247,8 +1277,8 @@
         if (!note) return { reply: "Não há anotação para reescrever." };
         const newContent = text.replace(/^.*?\b(reescreva|reescrever)\b\s*(a\s+anota[cç][aã]o|a\s+nota|nota|anota[cç][aã]o)?\s*(para|como|:)?\s*/i, "").trim();
         if (!newContent) {
-          openNoteEditor(note.id);
-          return { reply: `Abri "${note.title || "Sem título"}". Diga o novo texto para reescrever.` };
+          armBodyDictation(note);
+          return { reply: `Abri "${note.title || "Sem título"}". Pode editar o texto para o corpo.` };
         }
         note.body = cleanSpeechText(newContent);
         saveData();
