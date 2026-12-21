@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bella · Notas IA</title>
+  <title>Bella · Anotações e Tarefas</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131b2b;
-      --card-2: #19243a;
-      --text: #eef2ff;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #10b981;
+      --bg: #000000;
+      --surface: #121214;
+      --surface-2: #1c1c20;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-text: #111827;
+      --call: #10b981;
       --danger: #ef4444;
-      --border: rgba(148, 163, 184, 0.16);
+      --border: rgba(255, 255, 255, 0.12);
     }
 
     * {
@@ -35,7 +36,8 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 15, 23, 0.96);
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
       display: flex;
@@ -44,45 +46,41 @@
       gap: 8px;
     }
 
-    .topbar-left {
+    .topbar-left, .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
     }
 
     .brand {
       font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .pill {
-      font-size: 0.78rem;
-      color: var(--text);
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+      font-size: 0.98rem;
     }
 
     .clock-pill {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      color: var(--text);
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 12px;
-      white-space: nowrap;
+      padding: 5px 10px;
+      border-radius: 10px;
       font-variant-numeric: tabular-nums;
+    }
+
+    .call-chip {
+      display: none;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #052e16;
+      background: var(--call);
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    .call-chip.active {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     /* Gaveta lateral superior esquerda */
@@ -90,22 +88,20 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.68);
       z-index: 45;
     }
 
-    .drawer-backdrop.open {
-      display: block;
-    }
+    .drawer-backdrop.open { display: block; }
 
     .drawer {
       position: fixed;
       top: 0;
-      left: -300px;
-      width: 285px;
-      max-width: 82vw;
+      left: -310px;
+      width: 295px;
+      max-width: 84vw;
       height: 100vh;
-      background: #0e1420;
+      background: var(--surface);
       border-right: 1px solid var(--border);
       z-index: 50;
       padding: 16px 14px;
@@ -113,9 +109,7 @@
       transition: left 0.2s ease;
     }
 
-    .drawer.open {
-      left: 0;
-    }
+    .drawer.open { left: 0; }
 
     .drawer-top {
       display: flex;
@@ -124,17 +118,12 @@
       margin-bottom: 14px;
     }
 
-    .drawer-title {
-      font-weight: 700;
-      font-size: 1.02rem;
-    }
-
     .drawer-section {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin: 14px 0 6px;
+      letter-spacing: 0.06em;
+      margin: 16px 0 8px;
       padding: 0 6px;
     }
 
@@ -144,263 +133,223 @@
       color: var(--text);
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 10px 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      padding: 10px;
       text-align: left;
       font-size: 0.9rem;
-      font-weight: 500;
       margin-bottom: 4px;
+      cursor: pointer;
     }
 
-    .drawer-item:hover,
-    .drawer-item.active {
-      background: var(--card-2);
+    .drawer-item.active, .drawer-item:hover {
+      background: var(--surface-2);
       border-color: var(--border);
+    }
+
+    .voice-guide-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #d1d5db;
+    }
+
+    .voice-guide-box li {
+      margin-left: 16px;
+      margin-bottom: 4px;
     }
 
     .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 16px 14px;
     }
 
-    .view {
-      display: none;
+    .view { display: none; }
+    .view.active { display: block; }
+
+    h1.screen-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
     }
 
-    .view.active {
-      display: block;
+    .search-input, input, textarea, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
     }
 
-    .panel {
-      background: var(--card);
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 18px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .chip {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 72px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .note-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .note-card-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .note-card-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .note-card-preview { font-size: 0.88rem; color: #d1d5db; }
+
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 84px;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      font-size: 1.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      z-index: 25;
+      cursor: pointer;
+    }
+
+    /* Editor interno de nota */
+    .editor-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 14px;
     }
 
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .panel-title {
-      font-size: 1.06rem;
+    .editor-title-input {
+      background: transparent;
+      border: none;
+      font-size: 1.55rem;
       font-weight: 700;
+      padding: 6px 0;
+      margin-bottom: 6px;
     }
 
-    .panel-sub {
-      color: var(--muted);
-      font-size: 0.84rem;
-      margin-bottom: 10px;
-    }
-
-    .model-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .model-bar label {
+    .editor-meta {
       font-size: 0.8rem;
       color: var(--muted);
+      margin-bottom: 14px;
     }
 
-    .model-bar select {
-      width: auto;
-      min-width: 195px;
-      margin-bottom: 0;
-      padding: 8px 10px;
-      font-size: 0.84rem;
+    .editor-body-input {
+      background: transparent;
+      border: none;
+      min-height: 220px;
+      resize: vertical;
+      padding: 4px 0;
+      line-height: 1.55;
     }
 
-    .call-banner {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+    .comments-section {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
     }
 
-    .call-banner.active {
-      display: flex;
-    }
-
-    .call-banner-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .call-title {
+    .comments-heading {
+      font-size: 0.92rem;
       font-weight: 700;
-      font-size: 0.9rem;
-      color: #a7f3d0;
+      margin-bottom: 10px;
+      color: #e5e7eb;
     }
 
-    .call-sub {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    .keep-mic-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: #e2e8f0;
-    }
-
-    .keep-mic-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin: 0;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
+    .comment-item {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      font-size: 0.95rem;
-      margin-bottom: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
     }
 
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .row > input {
-      margin-bottom: 0;
-      flex: 1;
+    .comment-time {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
     button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       font-weight: 600;
       font-size: 0.88rem;
       cursor: pointer;
     }
 
-    button.secondary {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    button.primary { background: var(--accent); color: var(--accent-text); border: none; }
+    button.call-on { background: var(--call); color: #052e16; border: none; }
+    button.danger { background: var(--danger); color: #fff; border: none; }
+    button.small { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
 
-    button.success {
-      background: var(--accent-2);
-      color: #062118;
-    }
-
-    button.call-on {
-      background: var(--accent-2);
-      color: #062118;
-    }
-
-    button.danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    button.mic-btn {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 11px 12px;
-      font-size: 1rem;
-    }
-
-    button.mic-btn.listening {
-      background: var(--danger);
-      color: #fff;
-      border-color: var(--danger);
-    }
-
-    button.small {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 9px;
-    }
-
-    .item-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-
-    .item-title {
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .item-body {
-      color: #e2e8f0;
-      font-size: 0.92rem;
-      white-space: pre-wrap;
-      line-height: 1.4;
-    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > input { flex: 1; }
 
     .task-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--card-2);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px;
       margin-top: 10px;
     }
 
-    .task-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-    }
-
-    .task-left input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-    }
-
-    .task-done {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
+    .task-done { text-decoration: line-through; color: var(--muted); }
 
     .chat-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 14px;
-      max-height: 50vh;
+      margin: 12px 0;
+      max-height: 56vh;
       overflow-y: auto;
     }
 
@@ -408,35 +357,19 @@
       border-radius: 14px;
       padding: 12px;
       border: 1px solid var(--border);
+      font-size: 0.92rem;
+      white-space: pre-wrap;
     }
 
-    .msg.user {
-      background: #273263;
-      align-self: flex-end;
-      max-width: 85%;
-    }
+    .msg.user { background: #1e293b; align-self: flex-end; max-width: 85%; }
+    .msg.ai { background: var(--surface); align-self: stretch; }
 
-    .msg.ai {
-      background: #172744;
-      border-left: 3px solid var(--accent);
-      align-self: stretch;
-    }
-
-    .msg-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-
-    .msg-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
 
     .bottom-nav {
@@ -444,455 +377,389 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(11, 15, 23, 0.96);
+      background: rgba(0, 0, 0, 0.95);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px;
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+      gap: 4px;
       z-index: 30;
     }
 
     .nav-btn {
       background: transparent;
+      border: none;
       color: var(--muted);
-      padding: 8px 4px;
-      border-radius: 10px;
-      font-size: 0.8rem;
+      padding: 6px 2px;
+      font-size: 0.76rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
     }
 
-    .nav-btn.active {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .nav-btn.active { color: var(--text); background: var(--surface-2); }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <button class="secondary small" id="openDrawerBtn" aria-label="Abrir menu">☰</button>
-      <div class="brand">Bella</div>
-      <div class="pill" id="weatherBadge">25°C · Parcialmente nublado</div>
+      <button class="small" id="openDrawerBtn" aria-label="Abrir menu">☰</button>
+      <span class="brand">Bella</span>
+      <span class="call-chip" id="callChip">● Em ligação</span>
     </div>
     <div class="topbar-right">
+      <button class="small" id="callToggleBtn">📞 Off</button>
       <div class="clock-pill" id="clockBadge">--:--</div>
     </div>
   </header>
 
-  <!-- GAVETA LATERAL SUPERIOR ESQUERDA -->
+  <!-- GAVETA LATERAL SUPERIOR ESQUERDA (COMANDOS DE VOZ FICAM AQUI) -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="sideDrawer">
     <div class="drawer-top">
-      <div class="drawer-title">Bella · Menu</div>
-      <button class="secondary small" id="closeDrawerBtn">✕</button>
+      <strong>Menu · Bella</strong>
+      <button class="small" id="closeDrawerBtn">✕</button>
     </div>
 
-    <button class="drawer-item active" data-drawer-target="view-chat">💬 Chat com Bella</button>
-    <button class="drawer-item" data-drawer-target="view-tasks">🕒 Programado / Tarefas</button>
-    <button class="drawer-item" data-drawer-target="view-settings">⚙️ Personalizar & Senha</button>
+    <button class="drawer-item active" data-view="view-notes">📝 Anotações</button>
+    <button class="drawer-item" data-view="view-tasks">✓ Tarefas / Programado</button>
+    <button class="drawer-item" data-view="view-chat">💬 Chat com Bella</button>
+    <button class="drawer-item" data-view="view-settings">⚙️ Ajustes & Senha</button>
 
-    <div class="drawer-section">Atalhos Rápidos</div>
-    <button class="drawer-item" data-drawer-action="scheduled">📅 Ver Programado</button>
-    <button class="drawer-item" data-drawer-action="chat">🎙️ Voltar ao Chat</button>
+    <div class="drawer-section">Comandos de voz</div>
+    <div class="voice-guide-box">
+      <ul>
+        <li><strong>Bella</strong> — inicia a ligação</li>
+        <li><strong>desligo agora</strong> — encerra a ligação</li>
+        <li><strong>abrir [área]</strong> / <strong>[área] abrir</strong> / <strong>[área] acessar</strong></li>
+        <li><strong>exclua [tarefa] programada</strong></li>
+      </ul>
+    </div>
   </aside>
 
   <main class="container">
-    <!-- ÁREA PRINCIPAL: CHAT BELLA -->
-    <section id="view-chat" class="view active">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Chat · Bella</div>
-          <div class="row">
-            <button class="secondary small" id="callModeBtn">📞 Ligação: Off</button>
-            <button class="secondary small" id="clearChatBtn">Limpar</button>
-          </div>
-        </div>
+    <!-- ANOTAÇÕES -->
+    <section id="view-notes" class="view active">
+      <h1 class="screen-title">Anotações</h1>
+      <input id="noteSearch" class="search-input" type="search" placeholder="Procurar anotações" />
+      <div class="chips-row" id="categoryChips">
+        <button class="chip active" data-cat="Tudo">Tudo</button>
+        <button class="chip" data-cat="coisas da vida">coisas da vida</button>
+      </div>
+      <div id="notesList"></div>
+      <button class="fab" id="newNoteFab" aria-label="Nova anotação">+</button>
+    </section>
 
-        <div class="model-bar">
-          <label for="modelSelect">Modelo ativo (com reserva automática):</label>
-          <select id="modelSelect">
-            <option value="gemini-3.6-flash">⚡ Gemini 3.6 Flash (Principal)</option>
-            <option value="gemini-3.5-flash-lite">🪶 Gemini 3.5 Flash-Lite (Rápido)</option>
+    <!-- EDITOR INTERNO DE NOTA (TÍTULO + CORPO + COMENTÁRIOS EMBAIXO) -->
+    <section id="view-editor" class="view">
+      <div class="editor-bar">
+        <button class="small" id="backToNotesBtn">←</button>
+        <div class="row">
+          <select id="editorCategory" style="width:auto; padding:6px 10px; font-size:0.82rem;">
+            <option value="Tudo">Tudo</option>
+            <option value="coisas da vida">coisas da vida</option>
+          </select>
+          <button class="danger small" id="deleteNoteBtn">Excluir</button>
+        </div>
+      </div>
+
+      <input id="editorTitle" class="editor-title-input" type="text" placeholder="Título" />
+      <div class="editor-meta" id="editorMeta">0 caracteres</div>
+      <textarea id="editorBody" class="editor-body-input" placeholder="Comece a escrever"></textarea>
+
+      <div class="comments-section">
+        <div class="comments-heading">Comentários</div>
+        <div id="commentsList"></div>
+        <div class="row" style="margin-top:10px;">
+          <input id="commentInput" type="text" placeholder="Adicionar comentário na parte de baixo..." />
+          <button class="primary small" id="addCommentBtn">Comentar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAREFAS / PROGRAMADO -->
+    <section id="view-tasks" class="view">
+      <h1 class="screen-title">Tarefas</h1>
+      <div class="row">
+        <input id="taskInput" type="text" placeholder="Nova tarefa programada..." />
+        <button class="primary" id="addTaskBtn">Programar</button>
+      </div>
+      <div id="tasksList"></div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="view-chat" class="view">
+      <h1 class="screen-title">Bella</h1>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; flex-wrap:wrap;">
+          <label class="row" style="font-size:0.84rem; cursor:pointer;">
+            <input type="checkbox" id="keepMicCheck" checked style="width:16px;height:16px;" />
+            <span>Manter microfone conectado na ligação</span>
+          </label>
+          <select id="modelSelect" style="width:auto; padding:7px 10px; font-size:0.82rem;">
+            <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
           </select>
         </div>
-
-        <div class="call-banner" id="callBanner">
-          <div class="call-banner-top">
-            <div>
-              <div class="call-title" id="callStateTitle">📞 Chamada instantânea ativa</div>
-              <div class="call-sub" id="callStateSub">Microfone conectado enquanto a ligação estiver online.</div>
-            </div>
-            <button class="danger small" id="endCallBtn">Encerrar</button>
-          </div>
-          <label class="keep-mic-row">
-            <input type="checkbox" id="keepMicConnectedCheck" checked />
-            <span>Manter microfone conectado enquanto a ligação estiver online</span>
-          </label>
-        </div>
-
-        <p class="panel-sub">
-          Fale <em>"Bella"</em> para iniciar a ligação, <em>"abrir menu"</em>, <em>"abrir programado"</em>, <em>"exclua [tarefa] programada"</em> ou <em>"desligo agora"</em> para encerrar.
-        </p>
-
-        <div id="chatList" class="chat-list"></div>
-
-        <div class="row">
-          <input id="chatInput" type="text" placeholder="Fale com a Bella ou digite..." />
-          <button class="mic-btn" id="micBtn" title="Microfone / Comando de voz">🎙️</button>
-          <button id="sendChatBtn">Enviar</button>
-        </div>
-        <p class="panel-sub" id="micStatus" style="margin-top:8px; margin-bottom:0; font-size:0.78rem;"></p>
       </div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="row">
+        <input id="chatInput" type="text" placeholder="Mensagem..." />
+        <button id="micBtn">🎙️</button>
+        <button class="primary" id="sendChatBtn">Enviar</button>
+      </div>
+      <p id="micStatus" style="font-size:0.78rem; color:var(--muted); margin-top:8px;"></p>
     </section>
 
-    <!-- ÁREA PROGRAMADO / TAREFAS -->
-    <section id="view-tasks" class="view">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Programado & Tarefas</div>
-          <button class="secondary small" data-back-chat="1">← Voltar ao Chat</button>
-        </div>
-        <p class="panel-sub">A ligação e o comando de voz continuam ativos aqui. Diga <em>"exclua [nome] programada"</em> para remover.</p>
-        <div class="row">
-          <input id="taskInput" type="text" placeholder="Ex.: 14:00 - Revisar projeto..." />
-          <button id="addTaskBtn">Programar</button>
-        </div>
-        <div id="tasksList"></div>
-      </div>
-    </section>
-
-    <!-- ÁREA PERSONALIZAR (SENHA + VOZ MASCULINA) -->
+    <!-- AJUSTES -->
     <section id="view-settings" class="view">
+      <h1 class="screen-title">Ajustes</h1>
       <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Personalizar · Bella</div>
-          <button class="secondary small" data-back-chat="1">← Voltar ao Chat</button>
-        </div>
-        <p class="panel-sub">Configure sua senha de acesso ao backend no Render e a voz masculina.</p>
-
-        <div class="item-card">
-          <div class="item-title">Senha pessoal (x-senha)</div>
-          <input id="senhaInput" type="password" placeholder="Digite sua MINHA_SENHA do Render..." style="margin-top:8px;" />
-          <button class="secondary small" id="saveSenhaBtn">Salvar senha</button>
-          <p class="panel-sub" id="senhaStatus" style="margin-top:8px; margin-bottom:0; font-size:0.78rem;"></p>
-        </div>
-
-        <div class="item-card">
-          <div class="item-title">Voz masculina da Bella</div>
-          <p class="item-body" id="voiceInfoText">Selecionando voz masculina disponível no aparelho...</p>
-          <button class="success small" id="testMaleVoiceBtn" style="margin-top:8px;">Testar voz masculina</button>
-        </div>
+        <div style="font-weight:700; margin-bottom:8px;">Senha do backend (x-senha)</div>
+        <input id="senhaInput" type="password" placeholder="Digite sua MINHA_SENHA" />
+        <button class="primary small" id="saveSenhaBtn">Salvar senha</button>
+        <p id="senhaStatus" style="font-size:0.8rem; color:var(--muted); margin-top:8px;"></p>
       </div>
     </section>
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="view-chat">💬<span>Chat</span></button>
-    <button class="nav-btn" data-target="view-tasks">🕒<span>Programado</span></button>
-    <button class="nav-btn" data-target="view-settings">⚙️<span>Ajustes</span></button>
+    <button class="nav-btn active" data-view="view-notes">📝<span>Anotações</span></button>
+    <button class="nav-btn" data-view="view-tasks">✓<span>Tarefas</span></button>
+    <button class="nav-btn" data-view="view-chat">💬<span>Chat</span></button>
+    <button class="nav-btn" data-view="view-settings">⚙️<span>Ajustes</span></button>
   </nav>
 
   <script>
     const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
-
+    const NOTES_KEY = "bella_notes_v2";
+    const TASKS_KEY = "bella_tasks_v2";
     const MODEL_KEY = "bella_model";
-    const KEEP_MIC_KEY = "bella_keep_mic_connected";
+    const KEEP_MIC_KEY = "bella_keep_mic";
 
-    let tasks = JSON.parse(localStorage.getItem("bella_tasks") || localStorage.getItem("bellion_tasks") || "[]");
-    let chatHistory = [
-      {
-        role: "ai",
-        text: "Pronta. Diga \"Bella\" para iniciar a ligação ou \"desligo agora\" para encerrar."
-      }
-    ];
-    let lastAiReply = "";
+    let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+    let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || "[]");
+    let activeNoteId = null;
+    let activeCategory = "Tudo";
+    let searchQuery = "";
+
+    let chatHistory = [];
     let callModeActive = false;
     let keepMicConnected = localStorage.getItem(KEEP_MIC_KEY) !== "false";
     let standbyWakeActive = true;
     let isSpeaking = false;
     let isListening = false;
     let recognition = null;
-    let maleVoice = null;
     let reconnectTimer = null;
 
-    function getSenha() {
-      return localStorage.getItem("notas_ia_senha") || "";
-    }
-
-    function getSelectedModel() {
-      return localStorage.getItem(MODEL_KEY) || "gemini-3.6-flash";
-    }
-
-    function saveLocalState() {
-      try {
-        localStorage.setItem("bella_tasks", JSON.stringify(tasks));
-      } catch (_) {}
+    function saveData() {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
     }
 
     function updateClock() {
-      try {
-        const now = new Date();
-        const hh = String(now.getHours()).padStart(2, "0");
-        const mm = String(now.getMinutes()).padStart(2, "0");
-        const el = document.getElementById("clockBadge");
-        if (el) el.textContent = `${hh}:${mm}`;
-      } catch (_) {}
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("clockBadge").textContent = `${hh}:${mm}`;
     }
     updateClock();
     setInterval(updateClock, 10000);
 
-    function shouldListenAutomatically() {
-      return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive);
-    }
+    function openView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const el = document.getElementById(viewId);
+      if (el) el.classList.add("active");
 
-    function openView(targetId) {
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      const targetEl = document.getElementById(targetId);
-      if (targetEl) targetEl.classList.add("active");
-
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.target === targetId);
-      });
-      document.querySelectorAll(".drawer-item").forEach((d) => {
-        d.classList.toggle("active", d.dataset.drawerTarget === targetId);
-      });
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      document.querySelectorAll(".drawer-item").forEach(d => d.classList.toggle("active", d.dataset.view === viewId));
 
       if (shouldListenAutomatically() && !isSpeaking && !isListening) {
         scheduleMicReconnect(200);
       }
     }
 
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => openView(btn.dataset.target));
+    document.querySelectorAll(".nav-btn, .drawer-item").forEach(btn => {
+      if (btn.dataset.view) {
+        btn.addEventListener("click", () => {
+          openView(btn.dataset.view);
+          setDrawerOpen(false);
+        });
+      }
     });
 
-    document.querySelectorAll("[data-back-chat]").forEach((btn) => {
-      btn.addEventListener("click", () => openView("view-chat"));
-    });
-
-    const sideDrawer = document.getElementById("sideDrawer");
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-
+    const drawer = document.getElementById("sideDrawer");
+    const backdrop = document.getElementById("drawerBackdrop");
     function setDrawerOpen(open) {
-      sideDrawer.classList.toggle("open", open);
-      drawerBackdrop.classList.toggle("open", open);
+      drawer.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
     }
-
     document.getElementById("openDrawerBtn").addEventListener("click", () => setDrawerOpen(true));
     document.getElementById("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
-    drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
+    backdrop.addEventListener("click", () => setDrawerOpen(false));
 
-    document.querySelectorAll(".drawer-item").forEach((item) => {
-      item.addEventListener("click", () => {
-        const target = item.dataset.drawerTarget;
-        const action = item.dataset.drawerAction;
-        if (target) {
-          openView(target);
-          setDrawerOpen(false);
-          return;
-        }
-        if (action === "scheduled") {
-          openView("view-tasks");
-          setDrawerOpen(false);
-        } else if (action === "chat") {
-          openView("view-chat");
-          setDrawerOpen(false);
-        }
+    // --- ANOTAÇÕES & EDITOR ---
+    function formatDatePt(ts) {
+      return new Date(ts).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+    }
+
+    function renderNotes() {
+      const box = document.getElementById("notesList");
+      const filtered = notes.filter(n => {
+        const matchCat = activeCategory === "Tudo" || n.category === activeCategory;
+        const q = searchQuery.toLowerCase();
+        const matchQ = !q || (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty-state">Nenhuma anotação aqui ainda</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(n => `
+        <div class="note-card" onclick="openNoteEditor('${n.id}')">
+          <div class="note-card-title">${escapeHtml(n.title || "Sem título")}</div>
+          <div class="note-card-meta">${escapeHtml(n.category || "Tudo")} · ${(n.comments || []).length} comentário(s)</div>
+          <div class="note-card-preview">${escapeHtml((n.body || "").slice(0, 120))}</div>
+        </div>
+      `).join("");
+    }
+
+    function createAndOpenNote() {
+      const note = {
+        id: String(Date.now()),
+        title: "",
+        body: "",
+        category: activeCategory === "Tudo" ? "Tudo" : activeCategory,
+        createdAt: Date.now(),
+        comments: []
+      };
+      notes.unshift(note);
+      saveData();
+      openNoteEditor(note.id);
+    }
+
+    window.openNoteEditor = function(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      activeNoteId = id;
+      document.getElementById("editorTitle").value = note.title || "";
+      document.getElementById("editorBody").value = note.body || "";
+      document.getElementById("editorCategory").value = note.category || "Tudo";
+      updateEditorMeta(note);
+      renderComments(note);
+      openView("view-editor");
+    };
+
+    function updateEditorMeta(note) {
+      const len = (note.body || "").length;
+      document.getElementById("editorMeta").textContent = `${formatDatePt(note.createdAt)}  |  ${len} caracteres`;
+    }
+
+    function renderComments(note) {
+      const box = document.getElementById("commentsList");
+      const list = note.comments || [];
+      if (!list.length) {
+        box.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Sem comentários ainda.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(c => `
+        <div class="comment-item">
+          <div>${escapeHtml(c.text)}</div>
+          <div class="comment-time">${escapeHtml(c.time || "")}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("newNoteFab").addEventListener("click", createAndOpenNote);
+    document.getElementById("backToNotesBtn").addEventListener("click", () => {
+      activeNoteId = null;
+      renderNotes();
+      openView("view-notes");
+    });
+
+    function syncActiveNote() {
+      const note = notes.find(n => n.id === activeNoteId);
+      if (!note) return;
+      note.title = document.getElementById("editorTitle").value;
+      note.body = document.getElementById("editorBody").value;
+      note.category = document.getElementById("editorCategory").value;
+      updateEditorMeta(note);
+      saveData();
+    }
+
+    document.getElementById("editorTitle").addEventListener("input", syncActiveNote);
+    document.getElementById("editorBody").addEventListener("input", syncActiveNote);
+    document.getElementById("editorCategory").addEventListener("change", syncActiveNote);
+
+    document.getElementById("addCommentBtn").addEventListener("click", () => {
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim();
+      const note = notes.find(n => n.id === activeNoteId);
+      if (!text || !note) return;
+      note.comments = note.comments || [];
+      note.comments.push({
+        text,
+        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      });
+      input.value = "";
+      saveData();
+      renderComments(note);
+    });
+
+    document.getElementById("deleteNoteBtn").addEventListener("click", () => {
+      if (!activeNoteId) return;
+      notes = notes.filter(n => n.id !== activeNoteId);
+      activeNoteId = null;
+      saveData();
+      renderNotes();
+      openView("view-notes");
+    });
+
+    document.getElementById("noteSearch").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderNotes();
+    });
+
+    document.querySelectorAll("#categoryChips .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#categoryChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeCategory = chip.dataset.cat;
+        renderNotes();
       });
     });
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function pickMaleVoice() {
-      try {
-        if (!("speechSynthesis" in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const ptVoices = voices.filter((v) => (v.lang || "").toLowerCase().startsWith("pt"));
-        const pool = ptVoices.length ? ptVoices : voices;
-
-        const maleHints = ["male", "masculino", "daniel", "felipe", "ricardo", "lucas", "jorge", "paulo", "bruno", "carlos"];
-        const found = pool.find((v) =>
-          maleHints.some((hint) => (v.name || "").toLowerCase().includes(hint))
-        );
-        maleVoice = found || pool[0] || null;
-
-        const infoEl = document.getElementById("voiceInfoText");
-        if (infoEl) {
-          infoEl.textContent = maleVoice
-            ? `Voz masculina selecionada: ${maleVoice.name} (${maleVoice.lang})`
-            : "Usando voz padrão pt-BR do aparelho (ajuste grave/tom masculino).";
-        }
-        return maleVoice;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    if ("speechSynthesis" in window) {
-      pickMaleVoice();
-      window.speechSynthesis.onvoiceschanged = pickMaleVoice;
-    }
-
-    function clearReconnectTimer() {
-      if (reconnectTimer) {
-        clearTimeout(reconnectTimer);
-        reconnectTimer = null;
-      }
-    }
-
-    function scheduleMicReconnect(delayMs = 350) {
-      clearReconnectTimer();
-      reconnectTimer = setTimeout(() => {
-        if (shouldListenAutomatically() && !isSpeaking && !isListening) {
-          startListeningSafe();
-        }
-      }, delayMs);
-    }
-
-    function speakText(text, onDone = null) {
-      try {
-        if (!("speechSynthesis" in window) || !text) {
-          if (onDone) onDone();
-          return;
-        }
-        clearReconnectTimer();
-        stopListeningSafe(false);
-        window.speechSynthesis.cancel();
-
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "pt-BR";
-        const voice = maleVoice || pickMaleVoice();
-        if (voice) utter.voice = voice;
-        utter.pitch = 0.85;
-        utter.rate = 1.02;
-
-        isSpeaking = true;
-        const finishSpeak = () => {
-          isSpeaking = false;
-          if (onDone) {
-            onDone();
-          } else if (shouldListenAutomatically()) {
-            scheduleMicReconnect(350);
-          }
-        };
-
-        utter.onend = finishSpeak;
-        utter.onerror = finishSpeak;
-        window.speechSynthesis.speak(utter);
-      } catch (_) {
-        isSpeaking = false;
-        if (onDone) onDone();
-      }
-    }
-
-    document.getElementById("testMaleVoiceBtn").addEventListener("click", () => {
-      speakText("Aqui é a Bella. Voz masculina configurada e pronta.");
-    });
-
-    const modelSelect = document.getElementById("modelSelect");
-    modelSelect.value = getSelectedModel();
-    modelSelect.addEventListener("change", () => {
-      localStorage.setItem(MODEL_KEY, modelSelect.value);
-    });
-
-    const keepMicCheck = document.getElementById("keepMicConnectedCheck");
-    keepMicCheck.checked = keepMicConnected;
-    keepMicCheck.addEventListener("change", () => {
-      keepMicConnected = keepMicCheck.checked;
-      localStorage.setItem(KEEP_MIC_KEY, String(keepMicConnected));
-      if (shouldListenAutomatically() && !isSpeaking && !isListening) {
-        scheduleMicReconnect(200);
-      } else if (!shouldListenAutomatically()) {
-        clearReconnectTimer();
-        stopListeningSafe(false);
-      }
-    });
-
-    const senhaInput = document.getElementById("senhaInput");
-    const senhaStatus = document.getElementById("senhaStatus");
-    senhaInput.value = getSenha();
-    if (getSenha()) senhaStatus.textContent = "Senha salva neste aparelho.";
-
-    document.getElementById("saveSenhaBtn").addEventListener("click", () => {
-      const val = senhaInput.value.trim();
-      localStorage.setItem("notas_ia_senha", val);
-      senhaStatus.textContent = val ? "Senha salva!" : "Senha limpa.";
-    });
-
-    // --- PROGRAMADO / TAREFAS ---
+    // --- TAREFAS ---
     function renderTasks() {
       const box = document.getElementById("tasksList");
       if (!tasks.length) {
-        box.innerHTML = `<p class="panel-sub" style="margin-top:10px;">Nada programado no momento.</p>`;
+        box.innerHTML = `<div class="empty-state">Nenhuma tarefa programada</div>`;
         return;
       }
-      box.innerHTML = tasks
-        .map(
-          (t, idx) => `
-          <div class="task-row">
-            <label class="task-left">
-              <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${idx}, this.checked)" />
-              <span class="${t.done ? "task-done" : ""}">${escapeHtml(t.title)}</span>
-            </label>
-            <button class="danger small" onclick="deleteTask(${idx})">✕</button>
-          </div>`
-        )
-        .join("");
+      box.innerHTML = tasks.map((t, i) => `
+        <div class="task-row">
+          <label class="row" style="flex:1; cursor:pointer;">
+            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${i}, this.checked)" style="width:18px;height:18px;" />
+            <span class="${t.done ? "task-done" : ""}">${escapeHtml(t.title)}</span>
+          </label>
+          <button class="danger small" onclick="deleteTask(${i})">✕</button>
+        </div>
+      `).join("");
     }
 
     function addTaskDirect(title) {
       const clean = String(title || "").trim();
       if (!clean) return;
       tasks.unshift({ id: Date.now(), title: clean, done: false });
-      saveLocalState();
+      saveData();
       renderTasks();
     }
 
-    function removeScheduledTaskByVoiceName(rawName) {
-      const target = String(rawName || "")
-        .toLowerCase()
-        .replace(/\b(a tarefa|tarefa|programada|programado|do programado|no programado)\b/g, "")
-        .replace(/[.,!?]+$/g, "")
-        .trim();
-
-      if (!target) {
-        return "Qual tarefa programada você quer excluir? Diga: exclua o nome da tarefa programada.";
-      }
-
-      const idx = tasks.findIndex((t) => (t.title || "").toLowerCase().includes(target));
-      if (idx === -1) {
-        return `Não encontrei nenhuma tarefa programada com "${target}".`;
-      }
-
-      const removedTitle = tasks[idx].title;
-      tasks.splice(idx, 1);
-      saveLocalState();
-      renderTasks();
-      return `Excluí "${removedTitle}" do Programado.`;
-    }
-
-    window.toggleTask = function (idx, done) {
-      tasks[idx].done = done;
-      saveLocalState();
-      renderTasks();
-    };
-
-    window.deleteTask = function (idx) {
-      tasks.splice(idx, 1);
-      saveLocalState();
-      renderTasks();
-    };
+    window.toggleTask = (i, done) => { tasks[i].done = done; saveData(); renderTasks(); };
+    window.deleteTask = i => { tasks.splice(i, 1); saveData(); renderTasks(); };
 
     document.getElementById("addTaskBtn").addEventListener("click", () => {
       const input = document.getElementById("taskInput");
@@ -900,412 +767,275 @@
       input.value = "";
     });
 
-    // Comandos de voz/texto: apenas "Bella" para iniciar ligação, "desligo agora" para encerrar
-    function handleVoiceAppCommands(text) {
-      const original = String(text || "").trim();
-      const q = original.toLowerCase().replace(/[.,!?]+$/g, "").trim();
+    // --- AJUSTES & MODELO ---
+    const senhaInput = document.getElementById("senhaInput");
+    senhaInput.value = localStorage.getItem("notas_ia_senha") || "";
+    document.getElementById("saveSenhaBtn").addEventListener("click", () => {
+      localStorage.setItem("notas_ia_senha", senhaInput.value.trim());
+      document.getElementById("senhaStatus").textContent = "Senha salva.";
+    });
+
+    const modelSelect = document.getElementById("modelSelect");
+    modelSelect.value = localStorage.getItem(MODEL_KEY) || "gemini-3.6-flash";
+    modelSelect.addEventListener("change", () => localStorage.setItem(MODEL_KEY, modelSelect.value));
+
+    const keepMicCheck = document.getElementById("keepMicCheck");
+    keepMicCheck.checked = keepMicConnected;
+    keepMicCheck.addEventListener("change", () => {
+      keepMicConnected = keepMicCheck.checked;
+      localStorage.setItem(KEEP_MIC_KEY, String(keepMicConnected));
+      if (shouldListenAutomatically() && !isSpeaking && !isListening) scheduleMicReconnect(200);
+    });
+
+    // --- VOZ & COMANDOS GLOBAIS ---
+    function shouldListenAutomatically() {
+      return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive);
+    }
+
+    function clearReconnectTimer() {
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    }
+
+    function scheduleMicReconnect(delay = 300) {
+      clearReconnectTimer();
+      reconnectTimer = setTimeout(() => {
+        if (shouldListenAutomatically() && !isSpeaking && !isListening) startListeningSafe();
+      }, delay);
+    }
+
+    function speakText(text, onDone = null) {
+      try {
+        if (!("speechSynthesis" in window) || !text) { if (onDone) onDone(); return; }
+        clearReconnectTimer();
+        stopListeningSafe(false);
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "pt-BR";
+        utter.pitch = 0.85;
+        isSpeaking = true;
+        const finish = () => {
+          isSpeaking = false;
+          if (onDone) onDone();
+          else if (shouldListenAutomatically()) scheduleMicReconnect(350);
+        };
+        utter.onend = finish;
+        utter.onerror = finish;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        isSpeaking = false;
+        if (onDone) onDone();
+      }
+    }
+
+    function handleVoiceCommands(raw) {
+      const text = String(raw || "").trim();
+      const q = text.toLowerCase().replace(/[.,!?]+$/g, "").trim();
       if (!q) return null;
 
-      // 1) Encerrar ligação por voz ("desligo agora")
-      if (
-        q === "desligo agora" ||
-        q.includes("desligo agora") ||
-        q.includes("encerrar conversa e terminamos aqui")
-      ) {
-        return {
-          text: "Tudo bem, desligo agora.",
-          endCall: true
-        };
+      if (q.includes("desligo agora")) {
+        return { reply: "Tudo bem, desligo agora.", endCall: true };
       }
 
-      // 2) Iniciar ligação por voz falando apenas "Bella" (aceita transcrição "bela")
-      const triggersCall = /\b(bella|bela)\b/i.test(q);
-      if (!callModeActive && triggersCall) {
+      if (!callModeActive && /\b(bella|bela)\b/i.test(q)) {
         setCallMode(true);
-        return {
-          text: "Ligação iniciada. Pode falar.",
-          startedCall: true
-        };
+        return { reply: "Ligação iniciada.", startedCall: true };
       }
 
-      // 3) Excluir tarefa programada: "exclua (nome da tarefa) programada"
-      const deleteMatch = original.match(
-        /(?:exclua|excluir|apague|apagar|remova|remover)\s+(.+?)(?:\s+programad[ao])?[.!?]*$/i
-      );
-      if (deleteMatch && (q.includes("exclua") || q.includes("excluir") || q.includes("apague") || q.includes("remova"))) {
-        const msg = removeScheduledTaskByVoiceName(deleteMatch[1]);
-        return { text: msg };
+      const delMatch = text.match(/(?:exclua|excluir|apague|remova)\s+(.+?)(?:\s+programad[ao])?$/i);
+      if (delMatch && /\b(exclua|excluir|apague|remova)\b/i.test(q)) {
+        const target = delMatch[1].toLowerCase().replace(/\b(a tarefa|tarefa|programada|programado)\b/g, "").trim();
+        const idx = tasks.findIndex(t => t.title.toLowerCase().includes(target));
+        if (idx === -1) return { reply: `Não encontrei "${target}" nas tarefas programadas.` };
+        const removed = tasks[idx].title;
+        tasks.splice(idx, 1);
+        saveData();
+        renderTasks();
+        return { reply: `Excluí "${removed}" do programado.` };
       }
 
-      // 4) Abrir / fechar gaveta superior esquerda
-      if (
-        q.includes("abrir gaveta") ||
-        q.includes("abre a gaveta") ||
-        q.includes("abre gaveta") ||
-        q.includes("abrir menu") ||
-        q.includes("abre o menu") ||
-        q.includes("abre menu")
-      ) {
+      if (/(abrir\s+(menu|gaveta)|(menu|gaveta)\s+(abrir|acessar))/i.test(q)) {
         setDrawerOpen(true);
-        return { text: "Abri a gaveta do menu." };
+        return { reply: "Menu aberto." };
       }
-
-      if (
-        q.includes("fechar gaveta") ||
-        q.includes("fecha a gaveta") ||
-        q.includes("fechar menu") ||
-        q.includes("fecha o menu")
-      ) {
+      if (/(fechar\s+(menu|gaveta)|(menu|gaveta)\s+fechar)/i.test(q)) {
         setDrawerOpen(false);
-        return { text: "Fechei a gaveta do menu." };
+        return { reply: "Menu fechado." };
       }
 
-      // 5) Navegação entre telas mantendo ligação e voz ativas
-      const wantsOpen =
-        q.includes("abre") ||
-        q.includes("abrir") ||
-        q.includes("vai para") ||
-        q.includes("ir para") ||
-        q.includes("mostra") ||
-        q.includes("ver");
+      const placeMap = [
+        { view: "view-notes", keys: ["anotacoes", "anotações", "notas", "bloco", "biblioteca"] },
+        { view: "view-tasks", keys: ["tarefas", "programado", "agenda"] },
+        { view: "view-chat", keys: ["chat", "conversa"] },
+        { view: "view-settings", keys: ["ajustes", "configuracoes", "configurações", "personalizar", "senha"] }
+      ];
 
-      if (wantsOpen && (q.includes("programado") || q.includes("agenda") || q.includes("tarefas"))) {
-        openView("view-tasks");
-        const pending = tasks.filter((t) => !t.done);
-        if (!pending.length) {
-          return { text: "Abri o Programado. Não há nada pendente agora." };
+      for (const item of placeMap) {
+        for (const k of item.keys) {
+          const pattern = new RegExp(`\\b(abrir|ver|mostrar|ir para)\\s+${k}\\b|\\b${k}\\s+(abrir|acessar|ver)\\b`, "i");
+          if (pattern.test(q)) {
+            openView(item.view);
+            return { reply: `Abrindo ${k}.` };
+          }
         }
-        const lista = pending.map((t, i) => `${i + 1}. ${t.title}`).join("\n");
-        return { text: `Abri o Programado:\n${lista}` };
-      }
-
-      if (wantsOpen && (q.includes("personalizar") || q.includes("configura") || q.includes("ajustes") || q.includes("senha") || q.includes("voz"))) {
-        openView("view-settings");
-        return { text: "Abri a área Personalizar." };
-      }
-
-      if (wantsOpen && (q.includes("chat") || q.includes("conversa") || /\b(bella|bela)\b/i.test(q))) {
-        openView("view-chat");
-        return { text: "Abri o Chat." };
       }
 
       return null;
     }
 
-    // --- VOZ E CHAMADA INSTANTÂNEA CONTÍNUA ---
-    const micBtn = document.getElementById("micBtn");
-    const micStatus = document.getElementById("micStatus");
-    const callModeBtn = document.getElementById("callModeBtn");
-    const callBanner = document.getElementById("callBanner");
-    const callStateTitle = document.getElementById("callStateTitle");
-    const callStateSub = document.getElementById("callStateSub");
-
     function initSpeech() {
-      try {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) {
-          if (micStatus) micStatus.textContent = "Reconhecimento de voz indisponível neste navegador.";
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        document.getElementById("micStatus").textContent = "Reconhecimento de voz não suportado neste navegador.";
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = "pt-BR";
+      recognition.interimResults = false;
+      try { recognition.continuous = true; } catch (_) {}
+
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById("micBtn").classList.add("call-on");
+        document.getElementById("micStatus").textContent = callModeActive ? "Ligação online · ouvindo..." : "Em espera...";
+      };
+
+      recognition.onresult = (event) => {
+        const idx = event.results ? event.results.length - 1 : 0;
+        const transcript = (event.results?.[idx]?.[0]?.transcript || "").trim();
+        if (!transcript) return;
+        const cmd = handleVoiceCommands(transcript);
+        if (cmd) {
+          pushChat("user", transcript);
+          pushChat("ai", cmd.reply);
+          speakText(cmd.reply, () => {
+            if (cmd.endCall) setCallMode(false);
+            else if (shouldListenAutomatically()) scheduleMicReconnect(300);
+          });
           return;
         }
-        recognition = new SR();
-        recognition.lang = "pt-BR";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-        try {
-          recognition.continuous = true;
-        } catch (_) {}
+        if (callModeActive) {
+          sendChat(transcript, true);
+        }
+      };
 
-        recognition.onstart = () => {
-          isListening = true;
-          micBtn.classList.add("listening");
-          if (callModeActive) {
-            callStateTitle.textContent = "🎙️ Ligação online · Microfone conectado";
-            callStateSub.textContent = "Diga 'desligo agora' para encerrar.";
-          } else {
-            micStatus.textContent = "Ouvindo... diga 'Bella' para ligar.";
-          }
-        };
+      recognition.onerror = (ev) => {
+        isListening = false;
+        document.getElementById("micBtn").classList.remove("call-on");
+        if (ev?.error === "not-allowed" || ev?.error === "service-not-allowed") {
+          standbyWakeActive = false;
+          setCallMode(false);
+          document.getElementById("micStatus").textContent = "Permissão de microfone bloqueada.";
+          return;
+        }
+        if (shouldListenAutomatically()) scheduleMicReconnect(700);
+      };
 
-        recognition.onresult = (event) => {
-          const lastIdx = event.results ? event.results.length - 1 : 0;
-          const transcript = (event.results?.[lastIdx]?.[0]?.transcript || "").trim();
-          if (!transcript) return;
-          const lower = transcript.toLowerCase();
-
-          if (callModeActive) {
-            sendChatMessage(transcript, true);
-            return;
-          }
-
-          if (/\b(bella|bela)\b/i.test(lower)) {
-            sendChatMessage(transcript, true);
-            return;
-          }
-
-          if (
-            lower.includes("programado") ||
-            lower.includes("menu") ||
-            lower.includes("gaveta") ||
-            lower.includes("exclua") ||
-            lower.includes("excluir") ||
-            lower.includes("abre") ||
-            lower.includes("abrir")
-          ) {
-            sendChatMessage(transcript, false);
-            return;
-          }
-
-          const input = document.getElementById("chatInput");
-          input.value = input.value ? `${input.value} ${transcript}` : transcript;
-          micStatus.textContent = `Você disse: "${transcript}"`;
-        };
-
-        recognition.onerror = (event) => {
-          const errCode = event?.error || "desconhecido";
-          isListening = false;
-          micBtn.classList.remove("listening");
-
-          if (errCode === "not-allowed" || errCode === "service-not-allowed") {
-            standbyWakeActive = false;
-            micStatus.textContent = "Permissão de microfone negada no navegador.";
-            if (callModeActive) setCallMode(false);
-            return;
-          }
-
-          if (shouldListenAutomatically()) {
-            scheduleMicReconnect(700);
-          } else if (errCode !== "no-speech" && errCode !== "aborted") {
-            micStatus.textContent = `Áudio interrompido (${errCode}).`;
-          }
-        };
-
-        recognition.onend = () => {
-          isListening = false;
-          micBtn.classList.remove("listening");
-          if (shouldListenAutomatically() && !isSpeaking) {
-            scheduleMicReconnect(250);
-          }
-        };
-      } catch (err) {
-        recognition = null;
-        if (micStatus) micStatus.textContent = `Erro ao iniciar voz: ${err?.message || "indisponível"}`;
-      }
+      recognition.onend = () => {
+        isListening = false;
+        document.getElementById("micBtn").classList.remove("call-on");
+        if (shouldListenAutomatically() && !isSpeaking) scheduleMicReconnect(250);
+      };
     }
-    initSpeech();
 
     function startListeningSafe() {
       if (!recognition || isListening || isSpeaking) return;
-      try {
-        window.speechSynthesis?.cancel();
-        recognition.start();
-      } catch (_) {}
+      try { window.speechSynthesis?.cancel(); recognition.start(); } catch (_) {}
     }
 
-    function stopListeningSafe(cancelReconnect = true) {
-      if (cancelReconnect) clearReconnectTimer();
+    function stopListeningSafe(cancelTimer = true) {
+      if (cancelTimer) clearReconnectTimer();
       if (!recognition) return;
-      try {
-        recognition.stop();
-      } catch (_) {}
+      try { recognition.stop(); } catch (_) {}
       isListening = false;
-      micBtn.classList.remove("listening");
     }
 
     function setCallMode(enabled) {
-      if (!recognition && enabled) {
-        micStatus.textContent = "Voz indisponível neste navegador.";
-        return;
-      }
       callModeActive = enabled;
-      if (callModeActive) {
-        callModeBtn.textContent = "📞 Ligação: On";
-        callModeBtn.classList.add("call-on");
-        callBanner.classList.add("active");
-        callStateTitle.textContent = "📞 Chamada instantânea online";
-        callStateSub.textContent = "Microfone ativo. Diga 'desligo agora' para encerrar.";
-        if (keepMicConnected && !isSpeaking && !isListening) {
-          scheduleMicReconnect(150);
-        }
+      const btn = document.getElementById("callToggleBtn");
+      const chip = document.getElementById("callChip");
+      if (enabled) {
+        btn.textContent = "📞 On";
+        btn.classList.add("call-on");
+        chip.classList.add("active");
+        if (keepMicConnected && !isSpeaking && !isListening) scheduleMicReconnect(150);
       } else {
-        clearReconnectTimer();
-        callModeBtn.textContent = "📞 Ligação: Off";
-        callModeBtn.classList.remove("call-on");
-        callBanner.classList.remove("active");
-        micStatus.textContent = "Ligação encerrada. Diga 'Bella' para iniciar novamente.";
-        if (standbyWakeActive && !isSpeaking && !isListening) {
-          scheduleMicReconnect(400);
-        } else {
-          stopListeningSafe(true);
-        }
+        btn.textContent = "📞 Off";
+        btn.classList.remove("call-on");
+        chip.classList.remove("active");
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+        isSpeaking = false;
+        if (standbyWakeActive && !isSpeaking && !isListening) scheduleMicReconnect(400);
+        else stopListeningSafe(true);
       }
     }
 
-    callModeBtn.addEventListener("click", () => setCallMode(!callModeActive));
-    document.getElementById("endCallBtn").addEventListener("click", () => setCallMode(false));
-
-    micBtn.addEventListener("click", () => {
-      if (!recognition) {
-        micStatus.textContent = "Microfone não suportado neste navegador.";
-        return;
-      }
-      if (isListening) {
-        standbyWakeActive = false;
-        stopListeningSafe(true);
-        micStatus.textContent = "Microfone pausado.";
-      } else {
-        standbyWakeActive = true;
-        startListeningSafe();
-      }
+    document.getElementById("callToggleBtn").addEventListener("click", () => setCallMode(!callModeActive));
+    document.getElementById("micBtn").addEventListener("click", () => {
+      if (isListening) { standbyWakeActive = false; stopListeningSafe(true); }
+      else { standbyWakeActive = true; startListeningSafe(); }
     });
 
-    // --- CHAT BELLA ---
-    function renderChat() {
+    function pushChat(role, text) {
+      chatHistory.push({ role, text });
       const box = document.getElementById("chatList");
-      if (!chatHistory.length) {
-        box.innerHTML = `<p class="panel-sub">Fale ou digite para conversar com a Bella.</p>`;
-        return;
-      }
-
-      box.innerHTML = chatHistory
-        .map(
-          (m, i) => `
-          <div class="msg ${m.role}">
-            <div class="msg-head">
-              <span>${m.role === "user" ? "Você" : "Bella"}</span>
-              ${
-                m.role === "ai"
-                  ? `<div class="msg-actions">
-                      <button class="success small" onclick="speakIndex(${i})">🔊 Ouvir</button>
-                      <button class="secondary small" onclick="copyIndex(${i})">Copiar</button>
-                      <button class="secondary small" onclick="turnReplyIntoTask(${i})">+ Programado</button>
-                    </div>`
-                  : ""
-              }
-            </div>
-            <div class="item-body">${escapeHtml(m.text)}</div>
-          </div>`
-        )
-        .join("");
-
+      box.innerHTML = chatHistory.map(m => `<div class="msg ${m.role}">${escapeHtml(m.text)}</div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    window.speakIndex = (i) => speakText(chatHistory[i]?.text || "");
-    window.copyIndex = (i) => navigator.clipboard?.writeText(chatHistory[i]?.text || "");
-
-    window.turnReplyIntoTask = (i) => {
-      const text = chatHistory[i]?.text || "";
-      if (!text) return;
-      addTaskDirect(text.split("\n")[0].slice(0, 120));
-    };
-
-    function buildContexto() {
-      const hora = document.getElementById("clockBadge")?.textContent || "";
-      const clima = document.getElementById("weatherBadge")?.textContent || "";
-      const resumoTarefas = tasks.slice(0, 12).map((t) => `- [${t.done ? "x" : " "}] ${t.title}`).join("\n");
-      return `Assistente: Bella\nHorário: ${hora}\nClima: ${clima}\nProgramado:\n${resumoTarefas}`;
-    }
-
-    async function sendChatMessage(overrideText = null, fromCall = false) {
+    async function sendChat(overrideText = null, fromCall = false) {
       const input = document.getElementById("chatInput");
       const text = (overrideText !== null ? overrideText : input.value).trim();
       if (!text) return;
-
-      chatHistory.push({ role: "user", text });
       if (overrideText === null) input.value = "";
-      renderChat();
+      pushChat("user", text);
 
-      const localCmd = handleVoiceAppCommands(text);
-      let reply = "";
-      let shouldEndCall = false;
-
-      if (localCmd) {
-        reply = localCmd.text;
-        shouldEndCall = Boolean(localCmd.endCall);
-      } else {
-        if (callModeActive) {
-          callStateTitle.textContent = "⏳ Bella pensando...";
-          callStateSub.textContent = `Você disse: "${text}"`;
+      const cmd = handleVoiceCommands(text);
+      if (cmd) {
+        pushChat("ai", cmd.reply);
+        if (callModeActive || cmd.endCall) {
+          speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); });
         }
-
-        try {
-          const historicoFormatado = chatHistory.slice(-12).map((m) => ({
-            role: m.role === "user" ? "user" : "assistant",
-            text: m.text,
-          }));
-
-          const modeloEscolhido = getSelectedModel();
-          const res = await fetch(`${API_BASE}/ia`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-senha": getSenha(),
-            },
-            body: JSON.stringify({
-              texto: text,
-              instrucao: fromCall || callModeActive
-                ? "Você é a Bella. Responda de forma clara e direta para conversa por voz."
-                : "Você é a Bella. Responda ao usuário no chat.",
-              contexto_notas: buildContexto(),
-              historico: historicoFormatado,
-              modelo: modeloEscolhido,
-            }),
-          });
-
-          const rawText = await res.text();
-          let parsed = null;
-          try { parsed = rawText ? JSON.parse(rawText) : null; } catch (_) { parsed = rawText; }
-
-          if (!res.ok) {
-            const detail = (parsed && typeof parsed === "object" && (parsed.detail || parsed.error)) || rawText || `HTTP ${res.status}`;
-            reply = `Erro ${res.status}: ${detail}`;
-          } else if (parsed && typeof parsed === "object") {
-            if (parsed.acao === "criar_tarefa" && parsed.tarefa_titulo) {
-              addTaskDirect(parsed.tarefa_titulo);
-            }
-            reply = (parsed.resposta || "").trim() || "Sem resposta.";
-          } else {
-            reply = String(parsed || "").trim() || "Sem resposta.";
-          }
-        } catch (err) {
-          reply = `Falha de conexão com ${API_BASE}: ${err?.message || "verifique o URL e o Render"}.`;
-        }
+        return;
       }
 
-      lastAiReply = reply;
-      chatHistory.push({ role: "ai", text: reply });
-      renderChat();
-
-      if (callModeActive || shouldEndCall) {
-        callStateTitle.textContent = "🔊 Bella falando...";
-        callStateSub.textContent = shouldEndCall
-          ? "Encerrando ligação após resposta..."
-          : "Microfone voltará a conectar ao terminar a fala.";
-        speakText(reply, () => {
-          if (shouldEndCall) {
-            setCallMode(false);
-          } else if (shouldListenAutomatically()) {
-            scheduleMicReconnect(350);
-          }
+      let reply = "Sem resposta.";
+      try {
+        const res = await fetch(`${API_BASE}/ia`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-senha": localStorage.getItem("notas_ia_senha") || ""
+          },
+          body: JSON.stringify({
+            texto: text,
+            instrucao: "Você é a Bella. Responda de forma direta.",
+            contexto_notas: tasks.map(t => `- ${t.title}`).join("\n"),
+            historico: chatHistory.slice(-10).map(m => ({ role: m.role === "user" ? "user" : "assistant", text: m.text })),
+            modelo: modelSelect.value
+          })
         });
+        const data = await res.json();
+        if (data.acao === "criar_tarefa" && data.tarefa_titulo) addTaskDirect(data.tarefa_titulo);
+        reply = (data.resposta || reply).trim();
+      } catch (e) {
+        reply = `Falha na conexão: ${e.message}`;
       }
+
+      pushChat("ai", reply);
+      if (callModeActive || fromCall) speakText(reply);
     }
 
-    document.getElementById("sendChatBtn").addEventListener("click", () => sendChatMessage());
-    document.getElementById("chatInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendChatMessage();
-    });
+    document.getElementById("sendChatBtn").addEventListener("click", () => sendChat());
+    document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
 
-    document.getElementById("clearChatBtn").addEventListener("click", () => {
-      chatHistory = [];
-      renderChat();
-    });
+    function escapeHtml(s) {
+      return String(s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
 
-    renderChat();
+    renderNotes();
     renderTasks();
-    if (recognition && standbyWakeActive) {
-      scheduleMicReconnect(400);
-    }
+    initSpeech();
+    if (recognition && standbyWakeActive) scheduleMicReconnect(400);
   </script>
 </body>
 </html>
