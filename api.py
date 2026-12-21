@@ -1,152 +1,129 @@
-import asyncio
-import json
 import os
-import httpx
+from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from google import genai
+from google.genai import types
+from google.genai.errors import APIError
 
-app = FastAPI()
+app = FastAPI(title="Bella Backend")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-API_KEY = os.environ.get("GEMINI_API_KEY", "")
-SENHA_PESSOAL = os.environ.get("MINHA_SENHA", "")
+API_KEY = os.getenv("GEMINI_API_KEY", "")
+BACKEND_PASSWORD = os.getenv("MINHA_SENHA", "")
 
-MODELOS_PADRAO = [
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
-]
+client = genai.Client(api_key=API_KEY) if API_KEY else None
 
-PERSONALIDADE_SISTEMA = """
-Você é o Bellion, um colaborador de IA perspicaz, empático, proativo e direto ao ponto, funcionando como o cérebro auxiliar do usuário dentro do aplicativo pessoal dele.
+PRIMARY_MODEL = "gemini-3.6-flash"
+FALLBACK_MODEL = "gemini-3.5-flash-lite"
 
-Diretrizes de comportamento:
-1. Saudação: NUNCA chame o usuário de "senhor Alex". Quando cumprimentar ou iniciar conversa, use apenas "Olá, bom dia!", "Olá, boa tarde!" ou "Olá, boa noite!" de acordo com o horário atual informado no contexto.
-2. Vá direto ao ponto, com clareza e objetividade. Use tópicos e negrito quando houver análise, resumo ou plano.
-3. Mantenha continuidade com o histórico do chat atual, sem repetir cumprimentos desnecessários no meio de uma conversa já aberta.
-4. Proatividade com contexto: sempre que receber clima atual, horário/data, tarefas ou notas do usuário, cruze esses dados por conta própria e sugira ajustes práticos.
-5. Sinceridade com empatia: valide boas ideias de forma natural e aponte falhas ou pontos esquecidos com leveza.
-6. Ações automáticas:
-   - Se o usuário pedir para criar, adicionar, registrar ou executar uma tarefa (ex.: "cria uma tarefa de...", "anota como tarefa...", "preciso fazer X hoje/amanhã"), preencha "acao": "criar_tarefa" e "tarefa_titulo" com uma descrição curta e clara da tarefa.
-   - Se o usuário pedir para encerrar, concluir, fechar ou arquivar uma nota, preencha "acao": "encerrar_nota" e "titulo_alvo".
-   - Caso contrário, use "acao": "nenhuma".
-7. Responda sempre em português do Brasil.
-
-FORMATO DE SAÍDA OBRIGATÓRIO:
-Responda EXCLUSIVAMENTE com um objeto JSON válido neste formato, sem texto fora do JSON:
-{
-  "resposta": "sua resposta completa em português para o usuário",
-  "acao": "criar_tarefa" ou "encerrar_nota" ou "nenhuma",
-  "tarefa_titulo": "descrição objetiva da tarefa quando acao for criar_tarefa, senão vazio",
-  "titulo_alvo": "título da nota a encerrar quando acao for encerrar_nota, senão vazio"
-}
-"""
+BELLA_SYSTEM_PROMPT = (
+    "Você é a Bella, assistente pessoal de voz e anotações, com fala direta, curta e objetiva em português. "
+    "Nunca use nem mencione o nome Bellion. "
+    "Quando o usuário pedir para criar, ler, editar ou reescrever anotações ou bloco de notas, trate isso como NOTA, nunca como tarefa programada."
+)
 
 
-class MensagemChat(BaseModel):
+class HistoryItem(BaseModel):
     role: str
     text: str
 
 
-class PedidoIA(BaseModel):
+class IARequest(BaseModel):
     texto: str
-    instrucao: str = "Responda ao usuário de forma clara e direta."
-    contexto_notas: str = ""
-    historico: list[MensagemChat] = []
-    modelo: str = "gemini-3.6-flash"
+    instrucao: Optional[str] = ""
+    contexto_notas: Optional[str] = ""
+    historico: Optional[List[HistoryItem]] = []
+    modelo: Optional[str] = PRIMARY_MODEL
+
+
+def _build_contents(req: IARequest) -> List[types.Content]:
+    contents: List[types.Content] = []
+    for item in (req.historico or [])[-10:]:
+        role = "model" if item.role in ("assistant", "model") else "user"
+        contents.append(
+            types.Content(
+                role=role,
+                parts=[types.Part.from_text(text=item.text)],
+            )
+        )
+    context_block = f"\nContexto:\n{req.contexto_notas}" if req.contexto_notas else ""
+    contents.append(
+        types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=f"{req.texto}{context_block}")],
+        )
+    )
+    return contents
+
+
+def _generate_with_fallback(preferred_model: str, contents: List[types.Content], system_instruction: str):
+    if not client:
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY não configurada no servidor.")
+
+    models_to_try = [preferred_model or PRIMARY_MODEL]
+    if FALLBACK_MODEL not in models_to_try:
+        models_to_try.append(FALLBACK_MODEL)
+
+    last_error: Optional[Exception] = None
+    for model_name in models_to_try:
+        try:
+            resp = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=0.4,
+                ),
+            )
+            return resp.text or "", model_name
+        except APIError as err:
+            last_error = err
+            status_code = getattr(err, "code", None) or getattr(err, "status_code", None)
+            if status_code in (429, 503):
+                continue
+            raise
+        except Exception as err:
+            last_error = err
+            msg = str(err)
+            if "429" in msg or "503" in msg:
+                continue
+            raise
+
+    raise HTTPException(status_code=503, detail=f"Modelos indisponíveis no momento: {last_error}")
 
 
 @app.post("/ia")
-async def processar_ia(pedido: PedidoIA, x_senha: str = Header(default="")):
-    if not SENHA_PESSOAL or x_senha != SENHA_PESSOAL:
-        raise HTTPException(status_code=401, detail="Senha incorreta.")
-    if not API_KEY:
-        raise HTTPException(status_code=500, detail="Chave da IA não configurada no servidor.")
+async def endpoint_ia(
+    req: IARequest,
+    x_senha: Optional[str] = Header(default=None, alias="x-senha"),
+) -> Dict[str, Any]:
+    if BACKEND_PASSWORD and x_senha != BACKEND_PASSWORD:
+        raise HTTPException(status_code=401, detail="Senha inválida.")
 
-    bloco_contexto = ""
-    if pedido.contexto_notas.strip():
-        bloco_contexto = f"\n\n---\nContexto vivo do aplicativo (clima, horário, tarefas e notas):\n{pedido.contexto_notas}\n---"
+    system_instruction = BELLA_SYSTEM_PROMPT
+    if req.instrucao:
+        clean_instruction = req.instrucao.replace("Bellion", "Bella").replace("bellion", "Bella")
+        system_instruction = f"{BELLA_SYSTEM_PROMPT}\n{clean_instruction}"
 
-    prompt_final = f"Pedido do usuário: {pedido.instrucao}\n\nConteúdo principal:\n{pedido.texto}{bloco_contexto}"
+    contents = _build_contents(req)
+    reply_text, used_model = _generate_with_fallback(req.modelo or PRIMARY_MODEL, contents, system_instruction)
 
-    contents = []
-    for msg in pedido.historico[-12:]:
-        role_gemini = "model" if msg.role == "assistant" else "user"
-        if msg.text.strip():
-            contents.append({
-                "role": role_gemini,
-                "parts": [{"text": msg.text.strip()}]
-            })
+    # Nunca força criar_tarefa quando o pedido menciona notas/biografia
+    lower_q = (req.texto or "").lower()
+    is_note_request = any(k in lower_q for k in ("nota", "anotação", "anotacoes", "bloco de notas", "biografia"))
 
-    contents.append({
-        "role": "user",
-        "parts": [{"text": prompt_final}]
-    })
-
-    payload = {
-        "system_instruction": {
-            "parts": [{"text": PERSONALIDADE_SISTEMA}]
-        },
-        "contents": contents,
-        "generationConfig": {
-            "temperature": 0.65,
-            "responseMimeType": "application/json"
-        }
+    return {
+        "resposta": reply_text.strip(),
+        "modelo_usado": used_model,
+        "acao": None if is_note_request else None,
+        "tarefa_titulo": None,
     }
-
-    # Prioriza o modelo escolhido no seletor e mantém o outro como fallback
-    escolhido = (pedido.modelo or "").strip()
-    ordem_modelos = []
-    if escolhido in MODELOS_PADRAO:
-        ordem_modelos.append(escolhido)
-    for m in MODELOS_PADRAO:
-        if m not in ordem_modelos:
-            ordem_modelos.append(m)
-
-    resp = None
-    for modelo in ordem_modelos:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={API_KEY}"
-
-        for tentativa in range(2):
-            async with httpx.AsyncClient(timeout=45.0) as client:
-                resp = await client.post(url, json=payload)
-            if resp.status_code != 503:
-                break
-            await asyncio.sleep(1 + tentativa)
-
-        if resp is not None and resp.status_code == 200:
-            break
-
-        if resp is None or resp.status_code not in (503, 429):
-            break
-
-    if resp is None or resp.status_code != 200:
-        raise HTTPException(status_code=502, detail=f"Erro na IA: {resp.text if resp else 'sem resposta'}")
-
-    data = resp.json()
-    try:
-        bruto = data["candidates"][0]["content"]["parts"][0]["text"]
-        parsed = json.loads(bruto)
-        return {
-            "resposta": parsed.get("resposta", bruto),
-            "acao": parsed.get("acao", "nenhuma"),
-            "tarefa_titulo": parsed.get("tarefa_titulo", ""),
-            "titulo_alvo": parsed.get("titulo_alvo", "")
-        }
-    except Exception:
-        try:
-            fallback_texto = data["candidates"][0]["content"]["parts"][0]["text"]
-        except (KeyError, IndexError):
-            fallback_texto = "A IA não retornou um texto válido."
-        return {
-            "resposta": fallback_texto,
-            "acao": "nenhuma",
-            "tarefa_titulo": "",
-            "titulo_alvo": ""
-        }
