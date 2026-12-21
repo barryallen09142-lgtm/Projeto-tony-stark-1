@@ -589,6 +589,15 @@
     let recognition = null;
     let reconnectTimer = null;
 
+    function cleanSpeechText(text) {
+      return String(text || "")
+        .replace(/\*\*/g, "")
+        .replace(/^\s*[-*•]+\s*/gm, "")
+        .replace(/[*_`#]+/g, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
     function saveData() {
       localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
       localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
@@ -1066,12 +1075,13 @@
     }
 
     function speakText(text, onDone = null) {
+      const spoken = cleanSpeechText(text);
       try {
-        if (!("speechSynthesis" in window) || !text) { if (onDone) onDone(); return; }
+        if (!("speechSynthesis" in window) || !spoken) { if (onDone) onDone(); return; }
         clearReconnectTimer();
         stopListeningSafe(false);
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        const utter = new SpeechSynthesisUtterance(spoken);
         utter.lang = "pt-BR";
         utter.pitch = 0.85;
         isSpeaking = true;
@@ -1294,7 +1304,8 @@
     });
 
     function pushChat(role, text) {
-      chatHistory.push({ role, text });
+      const cleanText = role === "ai" ? cleanSpeechText(text) : String(text || "");
+      chatHistory.push({ role, text: cleanText });
       const box = document.getElementById("chatList");
       box.innerHTML = chatHistory.map(m => `<div class="msg ${m.role}">${escapeHtml(m.text)}</div>`).join("");
       box.scrollTop = box.scrollHeight;
@@ -1328,7 +1339,7 @@
           },
           body: JSON.stringify({
             texto: text,
-            instrucao: "Identidade obrigatória: Bella. Nunca uses o nome Bellion. Responde de forma curta e direta.",
+            instrucao: "Identidade obrigatória: Bella. Nunca uses o nome Bellion. Responde em texto puro, sem asteriscos ou Markdown, de forma curta e direta.",
             contexto_notas: [
               buildWeatherContextForAI(),
               ...notes.slice(0, 5).map(n => `Nota "${n.title}": ${n.body}`)
