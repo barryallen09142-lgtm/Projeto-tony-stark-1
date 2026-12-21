@@ -263,7 +263,6 @@
       cursor: pointer;
     }
 
-    /* Editor interno de nota */
     .editor-bar {
       display: flex;
       align-items: center;
@@ -442,7 +441,6 @@
     </div>
   </header>
 
-  <!-- GAVETA LATERAL SUPERIOR ESQUERDA -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="sideDrawer">
     <div class="drawer-top">
@@ -470,7 +468,6 @@
   </aside>
 
   <main class="container">
-    <!-- ANOTAÇÕES -->
     <section id="view-notes" class="view active">
       <h1 class="screen-title">Anotações</h1>
       <input id="noteSearch" class="search-input" type="search" placeholder="Procurar anotações" />
@@ -482,7 +479,6 @@
       <button class="fab" id="newNoteFab" aria-label="Nova anotação">+</button>
     </section>
 
-    <!-- EDITOR INTERNO DE NOTA -->
     <section id="view-editor" class="view">
       <div class="editor-bar">
         <button class="small" id="backToNotesBtn">←</button>
@@ -509,7 +505,6 @@
       </div>
     </section>
 
-    <!-- TAREFAS / PROGRAMADO -->
     <section id="view-tasks" class="view">
       <h1 class="screen-title">Tarefas</h1>
       <div class="row">
@@ -519,7 +514,6 @@
       <div id="tasksList"></div>
     </section>
 
-    <!-- CHAT -->
     <section id="view-chat" class="view">
       <h1 class="screen-title">Bella</h1>
       <div class="panel">
@@ -543,7 +537,6 @@
       <p id="micStatus" style="font-size:0.78rem; color:var(--muted); margin-top:8px;"></p>
     </section>
 
-    <!-- AJUSTES -->
     <section id="view-settings" class="view">
       <h1 class="screen-title">Ajustes</h1>
       <div class="panel">
@@ -610,7 +603,6 @@
     updateClock();
     setInterval(updateClock, 10000);
 
-    // --- METEOROLOGIA (OPEN-METEO) ---
     function describeWeatherCode(code) {
       if (code === 0) return { label: "Céu limpo", icon: "☀️", rain: false };
       if ([1, 2].includes(code)) return { label: "Parcialmente nublado", icon: "⛅", rain: false };
@@ -809,7 +801,6 @@
     document.getElementById("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
     backdrop.addEventListener("click", () => setDrawerOpen(false));
 
-    // --- ANOTAÇÕES & EDITOR ---
     function formatDatePt(ts) {
       return new Date(ts).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
     }
@@ -949,7 +940,6 @@
       });
     });
 
-    // --- TAREFAS ---
     function renderTasks() {
       const box = document.getElementById("tasksList");
       if (!tasks.length) {
@@ -984,7 +974,6 @@
       input.value = "";
     });
 
-    // --- AJUSTES & MODELO ---
     const senhaInput = document.getElementById("senhaInput");
     senhaInput.value = localStorage.getItem("notas_ia_senha") || "";
     document.getElementById("saveSenhaBtn").addEventListener("click", () => {
@@ -1004,7 +993,6 @@
       if (shouldListenAutomatically() && !isSpeaking && !isListening) scheduleMicReconnect(200);
     });
 
-    // --- VOZ & COMANDOS GLOBAIS ---
     function findTargetNote(queryText) {
       const q = String(queryText || "").toLowerCase();
       if (activeNoteId) {
@@ -1031,8 +1019,6 @@
       return `Tenho ${notes.length} anotação(ões):\n${top.join("\n")}`;
     }
 
-    // Extrai título e conteúdo para comandos do tipo:
-    // "criar bloco de notas com título Goku e biografia do Goku..."
     function parseNoteCreationCommand(rawText) {
       const text = String(rawText || "").trim();
       const lower = text.toLowerCase();
@@ -1117,7 +1103,6 @@
         return { reply: "Ligação iniciada.", startedCall: true };
       }
 
-      // 1) Criar bloco de notas / anotação (NUNCA manda para tarefas)
       const noteCreation = parseNoteCreationCommand(text);
       if (noteCreation) {
         const created = createAndOpenNote(noteCreation.title, noteCreation.body);
@@ -1130,13 +1115,11 @@
         return { reply: "Abri um novo bloco de notas." };
       }
 
-      // 2) Meteorologia / chuva / clima
       if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) {
         loadWeather();
         return { reply: buildWeatherSummaryForSpeech() };
       }
 
-      // 3) Excluir tarefa programada
       const delMatch = text.match(/(?:exclua|excluir|apague|remova)\s+(.+?)(?:\s+programad[ao])?$/i);
       if (delMatch && /\b(exclua|excluir|apague|remova)\b/i.test(q)) {
         const target = delMatch[1].toLowerCase().replace(/\b(a tarefa|tarefa|programada|programado)\b/g, "").trim();
@@ -1149,7 +1132,6 @@
         return { reply: `Excluí "${removed}" do programado.` };
       }
 
-      // 4) Gaveta
       if (/(abrir\s+(menu|gaveta)|(menu|gaveta)\s+(abrir|acessar)|acessa\s+(menu|gaveta))/i.test(q)) {
         setDrawerOpen(true);
         return { reply: "Menu aberto." };
@@ -1159,7 +1141,6 @@
         return { reply: "Menu fechado." };
       }
 
-      // 5) Reescrever anotação por voz
       if (/\b(reescreva|reescrever)\b/i.test(q)) {
         const note = findTargetNote(q);
         if (!note) return { reply: "Não há anotação para reescrever." };
@@ -1174,7 +1155,6 @@
         return { reply: `Reescrevi a anotação "${note.title || "Sem título"}".` };
       }
 
-      // 6) Mexer / comentar na anotação por voz
       if (/\b(mexa|mexe|comente|comentar)\b/i.test(q)) {
         const note = findTargetNote(q);
         if (!note) return { reply: "Não há anotação para mexer." };
@@ -1187,7 +1167,6 @@
         return { reply: `Abri "${note.title || "Sem título"}" para você mexer.` };
       }
 
-      // 7) Ler / ver / acessar anotações
       if (/\b(leia|ler|v[êe]|ver|acessa|acessar)\b/i.test(q) && /\b(anota[cç][oõ]es|anota[cç][aã]o|notas|nota)\b/i.test(q)) {
         if (!notes.length) {
           openView("view-notes");
@@ -1198,7 +1177,6 @@
         return { reply: readNotesSummary(q) };
       }
 
-      // 8) Navegação geral
       const placeMap = [
         { view: "view-notes", keys: ["anotacoes", "anotações", "notas", "nota"] },
         { view: "view-tasks", keys: ["tarefas", "programado", "agenda"] },
@@ -1333,7 +1311,9 @@
       if (cmd) {
         pushChat("ai", cmd.reply);
         if (callModeActive || cmd.endCall || fromCall) {
-          speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); });
+          speakText(cmd.reply, () => {
+            if (cmd.endCall) setCallMode(false);
+          });
         }
         return;
       }
@@ -1348,21 +1328,27 @@
           },
           body: JSON.stringify({
             texto: text,
-            instrucao: "Você é a Bella. Responda de forma direta. Para criar notas, use anotação/bloco de notas, nunca tarefa.",
+            instrucao: "Identidade obrigatória: Bella. Nunca uses o nome Bellion. Responde de forma curta e direta.",
             contexto_notas: [
               buildWeatherContextForAI(),
               ...notes.slice(0, 5).map(n => `Nota "${n.title}": ${n.body}`)
             ].join("\n"),
-            historico: chatHistory.slice(-10).map(m => ({ role: m.role === "user" ? "user" : "assistant", text: m.text })),
+            historico: chatHistory.slice(-10).map(m => ({
+              role: m.role === "user" ? "user" : "assistant",
+              text: m.text
+            })),
             modelo: modelSelect.value
           })
         });
         const data = await res.json();
-        // Só cria tarefa se o backend retornar acao === "criar_tarefa" E o texto não pedir nota
-        if (data.acao === "criar_tarefa" && data.tarefa_titulo && !parseNoteCreationCommand(text)) {
-          addTaskDirect(data.tarefa_titulo);
+        if (!res.ok) {
+          reply = data?.detail || `Erro ${res.status} no backend.`;
+        } else {
+          if (data.acao === "criar_tarefa" && data.tarefa_titulo && !parseNoteCreationCommand(text)) {
+            addTaskDirect(data.tarefa_titulo);
+          }
+          reply = (data.resposta || reply).trim();
         }
-        reply = (data.resposta || reply).trim();
       } catch (e) {
         reply = `Falha na conexão: ${e.message}`;
       }
