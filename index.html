@@ -460,6 +460,7 @@
       <ul>
         <li><strong>Bella</strong> — inicia a ligação</li>
         <li><strong>desligo agora</strong> — encerra a ligação</li>
+        <li><strong>criar nota com título X e ...</strong> — cria anotação</li>
         <li><strong>abrir [área]</strong> / <strong>[área] abrir</strong> / <strong>acessa [área]</strong></li>
         <li><strong>leia / vê / mexa / reescreva</strong> [anotações]</li>
         <li><strong>chuva / clima / previsão</strong> — consulta meteorologia</li>
@@ -571,9 +572,9 @@
   </nav>
 
   <script>
-    const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
-    const NOTES_KEY = "bella_notes_v3";
-    const TASKS_KEY = "bella_tasks_v3";
+    const API_BASE = "https://projeto-tony-stark-1.6.onrender.com";
+    const NOTES_KEY = "bella_notes_v4";
+    const TASKS_KEY = "bella_tasks_v4";
     const MODEL_KEY = "bella_model";
     const KEEP_MIC_KEY = "bella_keep_mic";
     const COORDS_KEY = "bella_weather_coords";
@@ -609,7 +610,7 @@
     updateClock();
     setInterval(updateClock, 10000);
 
-    // --- METEOROLOGIA (OPEN-METEO, ESTILO CLIMA GOOGLE) ---
+    // --- METEOROLOGIA (OPEN-METEO) ---
     function describeWeatherCode(code) {
       if (code === 0) return { label: "Céu limpo", icon: "☀️", rain: false };
       if ([1, 2].includes(code)) return { label: "Parcialmente nublado", icon: "⛅", rain: false };
@@ -638,7 +639,7 @@
       const grid = document.getElementById("weatherGrid");
       if (!weatherData) return;
 
-      const { city, temp, feelsLike, humidity, wind, code, precipProb, precipMm, nextHours, maxToday, minToday, maxRainToday } = weatherData;
+      const { city, temp, feelsLike, humidity, wind, code, precipProb, precipMm, maxToday, minToday, maxRainToday } = weatherData;
       const desc = describeWeatherCode(code);
 
       if (badge) {
@@ -658,8 +659,6 @@
           <div class="weather-box"><strong>Vento</strong><br/>${Math.round(wind ?? 0)} km/h</div>
         `;
       }
-
-      void nextHours;
     }
 
     async function loadWeather(overrideCoords = null) {
@@ -841,14 +840,15 @@
     function createAndOpenNote(title = "", body = "") {
       const note = {
         id: String(Date.now()),
-        title,
-        body,
+        title: String(title || "").trim(),
+        body: String(body || "").trim(),
         category: activeCategory === "Tudo" ? "Tudo" : activeCategory,
         createdAt: Date.now(),
         comments: []
       };
       notes.unshift(note);
       saveData();
+      renderNotes();
       openNoteEditor(note.id);
       return note;
     }
@@ -1031,6 +1031,39 @@
       return `Tenho ${notes.length} anotação(ões):\n${top.join("\n")}`;
     }
 
+    // Extrai título e conteúdo para comandos do tipo:
+    // "criar bloco de notas com título Goku e biografia do Goku..."
+    function parseNoteCreationCommand(rawText) {
+      const text = String(rawText || "").trim();
+      const lower = text.toLowerCase();
+      const isNoteCreation =
+        /\b(cria|criar|nova|novo)\b/i.test(lower) &&
+        /\b(bloco de notas|anota[cç][aã]o|nota)\b/i.test(lower) &&
+        !/\b(tarefa|tarefas|programad[ao]|agenda)\b/i.test(lower);
+
+      if (!isNoteCreation) return null;
+
+      let title = "";
+      let body = "";
+
+      const titleMatch = text.match(/(?:t[ií]tulo|chamada?|com o nome(?: de)?)\s+["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+(?:escreva|coloque|conte[úu]do|corpo|texto|biografia|sobre)|,|com\s+(?:texto|conte[úu]do|corpo|biografia))|$)/i);
+      if (titleMatch) {
+        title = titleMatch[1].trim();
+        const afterTitle = text.slice(titleMatch.index + titleMatch[0].length).trim();
+        const bodyMatch = afterTitle.match(/^(?:e\s+)?(?:escreva|coloque|escrever|com\s+(?:texto|conte[úu]do|corpo)|texto|conte[úu]do|corpo|:)?\s*(.+)$/i);
+        if (bodyMatch) {
+          body = bodyMatch[1].trim();
+        }
+      } else {
+        const fallback = text.replace(/^.*?\b(cria|criar|nova|novo)\b\s*(um\s+|uma\s+)?(bloco de notas|anota[cç][aã]o|nota)\s*/i, "").trim();
+        const splitE = fallback.split(/\s+\be\s+(?:escreva|coloque|biografia|sobre)\s+/i);
+        title = (splitE[0] || "").trim();
+        body = (splitE[1] || "").trim();
+      }
+
+      return { title, body };
+    }
+
     function shouldListenAutomatically() {
       return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive);
     }
@@ -1084,13 +1117,26 @@
         return { reply: "Ligação iniciada.", startedCall: true };
       }
 
-      // Meteorologia / chuva / clima
+      // 1) Criar bloco de notas / anotação (NUNCA manda para tarefas)
+      const noteCreation = parseNoteCreationCommand(text);
+      if (noteCreation) {
+        const created = createAndOpenNote(noteCreation.title, noteCreation.body);
+        if (created.title && created.body) {
+          return { reply: `Criei a anotação "${created.title}" com o conteúdo salvo.` };
+        }
+        if (created.title) {
+          return { reply: `Criei a anotação "${created.title}". Pode ditar o texto para o corpo.` };
+        }
+        return { reply: "Abri um novo bloco de notas." };
+      }
+
+      // 2) Meteorologia / chuva / clima
       if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) {
         loadWeather();
         return { reply: buildWeatherSummaryForSpeech() };
       }
 
-      // Excluir tarefa programada
+      // 3) Excluir tarefa programada
       const delMatch = text.match(/(?:exclua|excluir|apague|remova)\s+(.+?)(?:\s+programad[ao])?$/i);
       if (delMatch && /\b(exclua|excluir|apague|remova)\b/i.test(q)) {
         const target = delMatch[1].toLowerCase().replace(/\b(a tarefa|tarefa|programada|programado)\b/g, "").trim();
@@ -1103,7 +1149,7 @@
         return { reply: `Excluí "${removed}" do programado.` };
       }
 
-      // Gaveta
+      // 4) Gaveta
       if (/(abrir\s+(menu|gaveta)|(menu|gaveta)\s+(abrir|acessar)|acessa\s+(menu|gaveta))/i.test(q)) {
         setDrawerOpen(true);
         return { reply: "Menu aberto." };
@@ -1113,7 +1159,7 @@
         return { reply: "Menu fechado." };
       }
 
-      // Reescrever anotação por voz
+      // 5) Reescrever anotação por voz
       if (/\b(reescreva|reescrever)\b/i.test(q)) {
         const note = findTargetNote(q);
         if (!note) return { reply: "Não há anotação para reescrever." };
@@ -1128,7 +1174,7 @@
         return { reply: `Reescrevi a anotação "${note.title || "Sem título"}".` };
       }
 
-      // Mexer / comentar na anotação por voz
+      // 6) Mexer / comentar na anotação por voz
       if (/\b(mexa|mexe|comente|comentar)\b/i.test(q)) {
         const note = findTargetNote(q);
         if (!note) return { reply: "Não há anotação para mexer." };
@@ -1141,7 +1187,7 @@
         return { reply: `Abri "${note.title || "Sem título"}" para você mexer.` };
       }
 
-      // Ler / ver / acessar anotações
+      // 7) Ler / ver / acessar anotações
       if (/\b(leia|ler|v[êe]|ver|acessa|acessar)\b/i.test(q) && /\b(anota[cç][oõ]es|anota[cç][aã]o|notas|nota)\b/i.test(q)) {
         if (!notes.length) {
           openView("view-notes");
@@ -1152,7 +1198,7 @@
         return { reply: readNotesSummary(q) };
       }
 
-      // Navegação geral
+      // 8) Navegação geral
       const placeMap = [
         { view: "view-notes", keys: ["anotacoes", "anotações", "notas", "nota"] },
         { view: "view-tasks", keys: ["tarefas", "programado", "agenda"] },
@@ -1302,7 +1348,7 @@
           },
           body: JSON.stringify({
             texto: text,
-            instrucao: "Você é a Bella. Responda de forma direta.",
+            instrucao: "Você é a Bella. Responda de forma direta. Para criar notas, use anotação/bloco de notas, nunca tarefa.",
             contexto_notas: [
               buildWeatherContextForAI(),
               ...notes.slice(0, 5).map(n => `Nota "${n.title}": ${n.body}`)
@@ -1312,7 +1358,10 @@
           })
         });
         const data = await res.json();
-        if (data.acao === "criar_tarefa" && data.tarefa_titulo) addTaskDirect(data.tarefa_titulo);
+        // Só cria tarefa se o backend retornar acao === "criar_tarefa" E o texto não pedir nota
+        if (data.acao === "criar_tarefa" && data.tarefa_titulo && !parseNoteCreationCommand(text)) {
+          addTaskDirect(data.tarefa_titulo);
+        }
         reply = (data.resposta || reply).trim();
       } catch (e) {
         reply = `Falha na conexão: ${e.message}`;
