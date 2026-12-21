@@ -458,9 +458,9 @@
       <ul>
         <li><strong>Bella</strong> — inicia a ligação</li>
         <li><strong>desligo agora</strong> — encerra a ligação</li>
-        <li><strong>criar nota com título X e ...</strong> — cria anotação</li>
-        <li><strong>abrir [área]</strong> / <strong>[área] abrir</strong> / <strong>acessa [área]</strong></li>
-        <li><strong>leia / vê / mexa / reescreva</strong> [anotações]</li>
+        <li><strong>cria uma nota com o nome X</strong> — gera conteúdo e abre o editor</li>
+        <li><strong>tira receita de X e coloca nas notas</strong> — gera e salva na nota</li>
+        <li><strong>abrir [área]</strong> / <strong>leia / vê / mexa / reescreva</strong></li>
         <li><strong>chuva / clima / previsão</strong> — consulta meteorologia</li>
         <li><strong>exclua [tarefa] programada</strong></li>
       </ul>
@@ -853,6 +853,16 @@
       return note;
     }
 
+    function updateNoteContentAndOpen(noteId, title, body) {
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+      if (title) note.title = title.trim();
+      note.body = cleanSpeechText(body);
+      saveData();
+      renderNotes();
+      openNoteEditor(note.id);
+    }
+
     window.openNoteEditor = function(id) {
       const note = notes.find(n => n.id === id);
       if (!note) return;
@@ -1028,35 +1038,123 @@
       return `Tenho ${notes.length} anotação(ões):\n${top.join("\n")}`;
     }
 
+    function capitalizeTitle(str) {
+      const clean = String(str || "").trim();
+      if (!clean) return "";
+      return clean.charAt(0).toUpperCase() + clean.slice(1);
+    }
+
+    // Interpreta:
+    // - "cria para mim uma nota com o nome bolo de cenoura"
+    // - "tira uma receita de bolo de cenoura e coloca no bloco de notas"
+    // - "criar nota com título X e conteúdo Y"
     function parseNoteCreationCommand(rawText) {
       const text = String(rawText || "").trim();
       const lower = text.toLowerCase();
-      const isNoteCreation =
-        /\b(cria|criar|nova|novo)\b/i.test(lower) &&
-        /\b(bloco de notas|anota[cç][aã]o|nota)\b/i.test(lower) &&
-        !/\b(tarefa|tarefas|programad[ao]|agenda)\b/i.test(lower);
 
-      if (!isNoteCreation) return null;
+      const mentionsNote = /\b(bloco de notas|anota[cç][aã]o|anota[cç][oõ]es|nota|notas)\b/i.test(lower);
+      const isTask = /\b(tarefa|tarefas|programad[ao]|agenda)\b/i.test(lower);
+      if (isTask) return null;
 
-      let title = "";
-      let body = "";
+      const isCreateVerb = /\b(cria|criar|nova|novo|anota|anotar|salva|salvar|tira|tirar|coloca|colocar|p[oõ]e|por|escreve|escrever)\b/i.test(lower);
+      if (!mentionsNote || !isCreateVerb) return null;
 
-      const titleMatch = text.match(/(?:t[ií]tulo|chamada?|com o nome(?: de)?)\s+["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+(?:escreva|coloque|conte[úu]do|corpo|texto|biografia|sobre)|,|com\s+(?:texto|conte[úu]do|corpo|biografia))|$)/i);
-      if (titleMatch) {
-        title = titleMatch[1].trim();
-        const afterTitle = text.slice(titleMatch.index + titleMatch[0].length).trim();
-        const bodyMatch = afterTitle.match(/^(?:e\s+)?(?:escreva|coloque|escrever|com\s+(?:texto|conte[úu]do|corpo)|texto|conte[úu]do|corpo|:)?\s*(.+)$/i);
-        if (bodyMatch) {
-          body = bodyMatch[1].trim();
-        }
-      } else {
-        const fallback = text.replace(/^.*?\b(cria|criar|nova|novo)\b\s*(um\s+|uma\s+)?(bloco de notas|anota[cç][aã]o|nota)\s*/i, "").trim();
-        const splitE = fallback.split(/\s+\be\s+(?:escreva|coloque|biografia|sobre)\s+/i);
-        title = (splitE[0] || "").trim();
-        body = (splitE[1] || "").trim();
+      // Padrão 1: "tira/pega/busca/faz [uma] receita/resumo/lista de X e coloca/salva na nota"
+      const fetchToNoteMatch = text.match(
+        /(?:tira|tirar|pega|pegar|busca|buscar|faz|fazer|gera|gerar)\s+(?:um|uma)?\s*(.+?)\s+(?:e\s+)?(?:coloca|colocar|p[oõ]e|por|salva|salvar|anota|anotar|manda|mandar)\s+(?:no|na|em)?\s*(?:bloco de notas|anota[cç][aã]o|nota)/i
+      );
+      if (fetchToNoteMatch) {
+        const topic = fetchToNoteMatch[1].trim();
+        return {
+          title: capitalizeTitle(topic),
+          body: "",
+          needsAIContent: true,
+          promptForAI: `Escreva em texto puro (sem asteriscos ou Markdown) o conteúdo completo para a nota "${capitalizeTitle(topic)}". Se for receita, inclua ingredientes e modo de preparo.`
+        };
       }
 
-      return { title, body };
+      // Padrão 2: "cria [para mim] [uma] nota com [o] nome/título X [e Y]"
+      const nameMatch = text.match(
+        /(?:nome|t[ií]tulo|chamada?)\s+(?:de\s+)?["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+(?:escreva|coloque|conte[úu]do|corpo|texto|biografia|sobre|receita)|,|com\s+(?:texto|conte[úu]do|corpo|biografia|receita))|$)/i
+      );
+      if (nameMatch) {
+        const title = capitalizeTitle(nameMatch[1].trim());
+        const afterTitle = text.slice(nameMatch.index + nameMatch[0].length).trim();
+        const bodyMatch = afterTitle.match(
+          /^(?:e\s+)?(?:escreva|coloque|escrever|com\s+(?:texto|conte[úu]do|corpo)|texto|conte[úu]do|corpo|:)?\s*(.+)$/i
+        );
+        const body = bodyMatch ? bodyMatch[1].trim() : "";
+        const shouldGenerate = !body || /\b(receita|ingredientes|biografia|resumo|passo a passo|lista)\b/i.test(body) && body.split(/\s+/).length <= 4;
+        return {
+          title,
+          body: shouldGenerate ? "" : body,
+          needsAIContent: shouldGenerate,
+          promptForAI: shouldGenerate
+            ? `Escreva em texto puro (sem asteriscos ou Markdown) o conteúdo completo para a nota "${title}"${body ? ` (${body})` : ""}. Inclua tópicos claros, ingredientes e modo de preparo se for receita.`
+            : ""
+        };
+      }
+
+      // Padrão 3: genérico "cria uma nota de/sobre X"
+      const genericMatch = text.match(
+        /^.*?\b(cria|criar|nova|novo|anota|anotar|salva|salvar)\b\s*(?:para mim\s+)?(?:um|uma)?\s*(?:bloco de notas|anota[cç][aã]o|nota)\s*(?:de|sobre|com)?\s*(.+)$/i
+      );
+      const rawTitle = (genericMatch?.[2] || "").trim();
+      const title = capitalizeTitle(rawTitle);
+      const needsAI = Boolean(title) && /\b(receita|bolo|biografia|resumo|lista|plano|treino)\b/i.test(title);
+      return {
+        title,
+        body: "",
+        needsAIContent: needsAI,
+        promptForAI: needsAI
+          ? `Escreva em texto puro (sem asteriscos ou Markdown) o conteúdo completo para a nota "${title}".`
+          : ""
+      };
+    }
+
+    async function generateNoteBodyWithAI(promptText) {
+      const fallback = "Conteúdo pendente: verifique sua conexão com o backend da Bella para gerar o texto completo.";
+      try {
+        const res = await fetch(`${API_BASE}/ia`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-senha": localStorage.getItem("notas_ia_senha") || ""
+          },
+          body: JSON.stringify({
+            texto: promptText,
+            instrucao: "Identidade obrigatória: Bella. Nunca uses o nome Bellion. Responde em texto puro, sem asteriscos ou Markdown.",
+            contexto_notas: buildWeatherContextForAI(),
+            historico: [],
+            modelo: modelSelect.value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return fallback;
+        return cleanSpeechText(data.resposta || fallback);
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    async function executeNoteCommand(noteCmd, fromCall = false) {
+      const created = createAndOpenNote(noteCmd.title, noteCmd.body);
+      if (noteCmd.needsAIContent && noteCmd.promptForAI) {
+        const statusMsg = `Criando a nota "${created.title || "Sem título"}" e preenchendo o conteúdo.`;
+        pushChat("ai", statusMsg);
+        const generated = await generateNoteBodyWithAI(noteCmd.promptForAI);
+        updateNoteContentAndOpen(created.id, created.title, generated);
+        const doneMsg = `Pronto, abri o bloco de notas com o título "${created.title || "Sem título"}" e o conteúdo preenchido.`;
+        pushChat("ai", doneMsg);
+        if (callModeActive || fromCall) speakText(doneMsg);
+        return;
+      }
+
+      const reply = created.title
+        ? `Criei a anotação "${created.title}" e abri o bloco de notas.`
+        : "Abri um novo bloco de notas.";
+      pushChat("ai", reply);
+      if (callModeActive || fromCall) speakText(reply);
     }
 
     function shouldListenAutomatically() {
@@ -1115,14 +1213,7 @@
 
       const noteCreation = parseNoteCreationCommand(text);
       if (noteCreation) {
-        const created = createAndOpenNote(noteCreation.title, noteCreation.body);
-        if (created.title && created.body) {
-          return { reply: `Criei a anotação "${created.title}" com o conteúdo salvo.` };
-        }
-        if (created.title) {
-          return { reply: `Criei a anotação "${created.title}". Pode ditar o texto para o corpo.` };
-        }
-        return { reply: "Abri um novo bloco de notas." };
+        return { asyncNoteCommand: noteCreation };
       }
 
       if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) {
@@ -1159,7 +1250,7 @@
           openNoteEditor(note.id);
           return { reply: `Abri "${note.title || "Sem título"}". Diga o novo texto para reescrever.` };
         }
-        note.body = newContent;
+        note.body = cleanSpeechText(newContent);
         saveData();
         openNoteEditor(note.id);
         return { reply: `Reescrevi a anotação "${note.title || "Sem título"}".` };
@@ -1234,6 +1325,10 @@
         const cmd = handleVoiceCommands(transcript);
         if (cmd) {
           pushChat("user", transcript);
+          if (cmd.asyncNoteCommand) {
+            executeNoteCommand(cmd.asyncNoteCommand, true);
+            return;
+          }
           pushChat("ai", cmd.reply);
           speakText(cmd.reply, () => {
             if (cmd.endCall) setCallMode(false);
@@ -1320,6 +1415,10 @@
 
       const cmd = handleVoiceCommands(text);
       if (cmd) {
+        if (cmd.asyncNoteCommand) {
+          await executeNoteCommand(cmd.asyncNoteCommand, fromCall);
+          return;
+        }
         pushChat("ai", cmd.reply);
         if (callModeActive || cmd.endCall || fromCall) {
           speakText(cmd.reply, () => {
