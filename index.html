@@ -50,11 +50,23 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .brand {
       font-weight: 700;
       font-size: 0.98rem;
+    }
+
+    .weather-pill {
+      font-size: 0.75rem;
+      color: #e5e7eb;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
     }
 
     .clock-pill {
@@ -372,6 +384,21 @@
       margin-bottom: 12px;
     }
 
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+    }
+
+    .weather-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -406,6 +433,7 @@
     <div class="topbar-left">
       <button class="small" id="openDrawerBtn" aria-label="Abrir menu">☰</button>
       <span class="brand">Bella</span>
+      <span class="weather-pill" id="weatherBadge" title="Atualizar meteorologia">25°C · ☔ --%</span>
       <span class="call-chip" id="callChip">● Em ligação</span>
     </div>
     <div class="topbar-right">
@@ -414,7 +442,7 @@
     </div>
   </header>
 
-  <!-- GAVETA LATERAL SUPERIOR ESQUERDA (COMANDOS DE VOZ FICAM AQUI) -->
+  <!-- GAVETA LATERAL SUPERIOR ESQUERDA -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="sideDrawer">
     <div class="drawer-top">
@@ -432,7 +460,9 @@
       <ul>
         <li><strong>Bella</strong> — inicia a ligação</li>
         <li><strong>desligo agora</strong> — encerra a ligação</li>
-        <li><strong>abrir [área]</strong> / <strong>[área] abrir</strong> / <strong>[área] acessar</strong></li>
+        <li><strong>abrir [área]</strong> / <strong>[área] abrir</strong> / <strong>acessa [área]</strong></li>
+        <li><strong>leia / vê / mexa / reescreva</strong> [anotações]</li>
+        <li><strong>chuva / clima / previsão</strong> — consulta meteorologia</li>
         <li><strong>exclua [tarefa] programada</strong></li>
       </ul>
     </div>
@@ -451,7 +481,7 @@
       <button class="fab" id="newNoteFab" aria-label="Nova anotação">+</button>
     </section>
 
-    <!-- EDITOR INTERNO DE NOTA (TÍTULO + CORPO + COMENTÁRIOS EMBAIXO) -->
+    <!-- EDITOR INTERNO DE NOTA -->
     <section id="view-editor" class="view">
       <div class="editor-bar">
         <button class="small" id="backToNotesBtn">←</button>
@@ -516,6 +546,15 @@
     <section id="view-settings" class="view">
       <h1 class="screen-title">Ajustes</h1>
       <div class="panel">
+        <div style="font-weight:700; margin-bottom:6px;">Meteorologia & Chuva</div>
+        <div id="weatherDetails" style="font-size:0.85rem; color:var(--muted);">Carregando dados meteorológicos...</div>
+        <div class="weather-grid" id="weatherGrid"></div>
+        <div class="row" style="margin-top:10px;">
+          <button class="small" id="refreshWeatherBtn">Atualizar clima</button>
+          <button class="small" id="useGpsWeatherBtn">Usar GPS</button>
+        </div>
+      </div>
+      <div class="panel">
         <div style="font-weight:700; margin-bottom:8px;">Senha do backend (x-senha)</div>
         <input id="senhaInput" type="password" placeholder="Digite sua MINHA_SENHA" />
         <button class="primary small" id="saveSenhaBtn">Salvar senha</button>
@@ -533,16 +572,19 @@
 
   <script>
     const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
-    const NOTES_KEY = "bella_notes_v2";
-    const TASKS_KEY = "bella_tasks_v2";
+    const NOTES_KEY = "bella_notes_v3";
+    const TASKS_KEY = "bella_tasks_v3";
     const MODEL_KEY = "bella_model";
     const KEEP_MIC_KEY = "bella_keep_mic";
+    const COORDS_KEY = "bella_weather_coords";
 
     let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
     let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || "[]");
     let activeNoteId = null;
     let activeCategory = "Tudo";
     let searchQuery = "";
+
+    let weatherData = null;
 
     let chatHistory = [];
     let callModeActive = false;
@@ -566,6 +608,175 @@
     }
     updateClock();
     setInterval(updateClock, 10000);
+
+    // --- METEOROLOGIA (OPEN-METEO, ESTILO CLIMA GOOGLE) ---
+    function describeWeatherCode(code) {
+      if (code === 0) return { label: "Céu limpo", icon: "☀️", rain: false };
+      if ([1, 2].includes(code)) return { label: "Parcialmente nublado", icon: "⛅", rain: false };
+      if (code === 3) return { label: "Nublado", icon: "☁️", rain: false };
+      if ([45, 48].includes(code)) return { label: "Neblina", icon: "🌫️", rain: false };
+      if ([51, 53, 55, 56, 57].includes(code)) return { label: "Garoa", icon: "🌦️", rain: true };
+      if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return { label: "Chuva", icon: "🌧️", rain: true };
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: "Neve/gelo", icon: "❄️", rain: true };
+      if ([95, 96, 99].includes(code)) return { label: "Tempestade / trovoadas", icon: "⛈️", rain: true };
+      return { label: "Condição variável", icon: "🌡️", rain: false };
+    }
+
+    function getSavedCoords() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(COORDS_KEY) || "null");
+        if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lon)) {
+          return { ...saved, label: saved.label || "Local atual" };
+        }
+      } catch (_) {}
+      return { lat: -3.119, lon: -60.0217, label: "Manaus" };
+    }
+
+    function renderWeatherUI() {
+      const badge = document.getElementById("weatherBadge");
+      const details = document.getElementById("weatherDetails");
+      const grid = document.getElementById("weatherGrid");
+      if (!weatherData) return;
+
+      const { city, temp, feelsLike, humidity, wind, code, precipProb, precipMm, nextHours, maxToday, minToday, maxRainToday } = weatherData;
+      const desc = describeWeatherCode(code);
+
+      if (badge) {
+        const rainText = Number.isFinite(precipProb) ? `☔ ${precipProb}%` : desc.icon;
+        badge.textContent = `${Math.round(temp)}°C · ${rainText} · ${city}`;
+      }
+
+      if (details) {
+        details.textContent = `${city}: ${desc.icon} ${desc.label} · Sensação ${Math.round(feelsLike)}°C · Máx/Mín ${Math.round(maxToday)}°/${Math.round(minToday)}°`;
+      }
+
+      if (grid) {
+        grid.innerHTML = `
+          <div class="weather-box"><strong>Chance de chuva</strong><br/>${precipProb ?? 0}% (hoje até ${maxRainToday ?? 0}%)</div>
+          <div class="weather-box"><strong>Precipitação</strong><br/>${precipMm ?? 0} mm</div>
+          <div class="weather-box"><strong>Umidade</strong><br/>${humidity ?? "--"}%</div>
+          <div class="weather-box"><strong>Vento</strong><br/>${Math.round(wind ?? 0)} km/h</div>
+        `;
+      }
+
+      void nextHours;
+    }
+
+    async function loadWeather(overrideCoords = null) {
+      const coords = overrideCoords || getSavedCoords();
+      try {
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(coords.lat)}` +
+          `&longitude=${encodeURIComponent(coords.lon)}` +
+          `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m` +
+          `&hourly=precipitation_probability,precipitation,weather_code` +
+          `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+          `&timezone=auto&forecast_days=2`;
+
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const cur = data.current || {};
+        const hourly = data.hourly || {};
+        const daily = data.daily || {};
+
+        const nowIso = cur.time || "";
+        const times = hourly.time || [];
+        let startIdx = times.findIndex(t => t >= nowIso);
+        if (startIdx < 0) startIdx = 0;
+
+        const nextHours = [];
+        for (let i = startIdx; i < Math.min(times.length, startIdx + 6); i++) {
+          nextHours.push({
+            time: (times[i] || "").slice(11, 16),
+            prob: hourly.precipitation_probability?.[i] ?? 0,
+            mm: hourly.precipitation?.[i] ?? 0,
+            code: hourly.weather_code?.[i] ?? 0
+          });
+        }
+
+        const currentProb = nextHours[0]?.prob ?? daily.precipitation_probability_max?.[0] ?? 0;
+
+        weatherData = {
+          city: coords.label,
+          temp: cur.temperature_2m,
+          feelsLike: cur.apparent_temperature,
+          humidity: cur.relative_humidity_2m,
+          precipMm: cur.precipitation,
+          wind: cur.wind_speed_10m,
+          code: cur.weather_code,
+          precipProb: currentProb,
+          maxToday: daily.temperature_2m_max?.[0],
+          minToday: daily.temperature_2m_min?.[0],
+          maxRainToday: daily.precipitation_probability_max?.[0],
+          nextHours
+        };
+        renderWeatherUI();
+      } catch (_) {}
+    }
+
+    function requestGpsWeather() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const coords = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            label: "Seu local"
+          };
+          localStorage.setItem(COORDS_KEY, JSON.stringify(coords));
+          loadWeather(coords);
+        },
+        () => loadWeather()
+      );
+    }
+
+    function buildWeatherSummaryForSpeech() {
+      if (!weatherData) return "Ainda não carreguei os dados de meteorologia. Tente atualizar o clima.";
+      const desc = describeWeatherCode(weatherData.code);
+      const nextRain = (weatherData.nextHours || [])
+        .filter(h => h.prob >= 40 || h.mm > 0)
+        .slice(0, 2);
+
+      let base = `Em ${weatherData.city}, está ${Math.round(weatherData.temp)} graus, ${desc.label.toLowerCase()}. ` +
+        `A chance de chuva agora é de ${weatherData.precipProb}% e a máxima de chuva hoje é ${weatherData.maxRainToday ?? weatherData.precipProb}%. ` +
+        `Umidade de ${weatherData.humidity}% e vento de ${Math.round(weatherData.wind)} km/h.`;
+
+      if (nextRain.length) {
+        const trechos = nextRain.map(h => `${h.time} com ${h.prob}%`).join(" e ");
+        base += ` Há previsão de chuva mais forte por volta de ${trechos}.`;
+      } else if (desc.rain) {
+        base += " Já está chovendo ou garoando no momento.";
+      } else {
+        base += " Não há indicativo forte de chuva nas próximas horas.";
+      }
+      return base;
+    }
+
+    function buildWeatherContextForAI() {
+      if (!weatherData) return "Meteorologia: indisponível no momento.";
+      const desc = describeWeatherCode(weatherData.code);
+      const horas = (weatherData.nextHours || [])
+        .map(h => `${h.time}: ${h.prob}% (${h.mm}mm)`)
+        .join(" | ");
+      return (
+        `Local: ${weatherData.city} | Condição: ${desc.label} | Temp: ${weatherData.temp}°C ` +
+        `(sensação ${weatherData.feelsLike}°C) | Chuva agora: ${weatherData.precipProb}% ` +
+        `(precipitação ${weatherData.precipMm}mm, máx hoje ${weatherData.maxRainToday}%) | ` +
+        `Umidade: ${weatherData.humidity}% | Vento: ${weatherData.wind}km/h | Próximas horas: ${horas}`
+      );
+    }
+
+    document.getElementById("weatherBadge").addEventListener("click", () => {
+      loadWeather();
+      const msg = buildWeatherSummaryForSpeech();
+      pushChat("ai", msg);
+      speakText(msg);
+    });
+    document.getElementById("refreshWeatherBtn").addEventListener("click", () => loadWeather());
+    document.getElementById("useGpsWeatherBtn").addEventListener("click", requestGpsWeather);
+
+    loadWeather();
 
     function openView(viewId) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -627,11 +838,11 @@
       `).join("");
     }
 
-    function createAndOpenNote() {
+    function createAndOpenNote(title = "", body = "") {
       const note = {
         id: String(Date.now()),
-        title: "",
-        body: "",
+        title,
+        body,
         category: activeCategory === "Tudo" ? "Tudo" : activeCategory,
         createdAt: Date.now(),
         comments: []
@@ -639,6 +850,7 @@
       notes.unshift(note);
       saveData();
       openNoteEditor(note.id);
+      return note;
     }
 
     window.openNoteEditor = function(id) {
@@ -673,7 +885,7 @@
       `).join("");
     }
 
-    document.getElementById("newNoteFab").addEventListener("click", createAndOpenNote);
+    document.getElementById("newNoteFab").addEventListener("click", () => createAndOpenNote());
     document.getElementById("backToNotesBtn").addEventListener("click", () => {
       activeNoteId = null;
       renderNotes();
@@ -694,19 +906,24 @@
     document.getElementById("editorBody").addEventListener("input", syncActiveNote);
     document.getElementById("editorCategory").addEventListener("change", syncActiveNote);
 
-    document.getElementById("addCommentBtn").addEventListener("click", () => {
-      const input = document.getElementById("commentInput");
-      const text = input.value.trim();
-      const note = notes.find(n => n.id === activeNoteId);
-      if (!text || !note) return;
+    function addCommentToNote(note, text) {
+      const clean = String(text || "").trim();
+      if (!note || !clean) return;
       note.comments = note.comments || [];
       note.comments.push({
-        text,
+        text: clean,
         time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       });
-      input.value = "";
       saveData();
-      renderComments(note);
+      if (activeNoteId === note.id) renderComments(note);
+    }
+
+    document.getElementById("addCommentBtn").addEventListener("click", () => {
+      const input = document.getElementById("commentInput");
+      const note = notes.find(n => n.id === activeNoteId);
+      if (!note || !input.value.trim()) return;
+      addCommentToNote(note, input.value);
+      input.value = "";
     });
 
     document.getElementById("deleteNoteBtn").addEventListener("click", () => {
@@ -788,6 +1005,32 @@
     });
 
     // --- VOZ & COMANDOS GLOBAIS ---
+    function findTargetNote(queryText) {
+      const q = String(queryText || "").toLowerCase();
+      if (activeNoteId) {
+        const current = notes.find(n => n.id === activeNoteId);
+        if (current) return current;
+      }
+      if (!notes.length) return null;
+      const byTitle = notes.find(n => n.title && q.includes(n.title.toLowerCase()));
+      return byTitle || notes[0];
+    }
+
+    function readNotesSummary(specificQuery = "") {
+      if (!notes.length) return "Você não tem nenhuma anotação salva ainda.";
+      const target = specificQuery ? notes.find(n => n.title && specificQuery.toLowerCase().includes(n.title.toLowerCase())) : null;
+      if (target) {
+        const body = (target.body || "").trim() || "sem texto no corpo";
+        const commentsCount = (target.comments || []).length;
+        return `Anotação "${target.title || "Sem título"}": ${body}. (${commentsCount} comentário(s)).`;
+      }
+      const top = notes.slice(0, 4).map((n, i) => {
+        const preview = (n.body || "").trim().slice(0, 90) || "sem texto";
+        return `${i + 1}. ${n.title || "Sem título"} — ${preview}`;
+      });
+      return `Tenho ${notes.length} anotação(ões):\n${top.join("\n")}`;
+    }
+
     function shouldListenAutomatically() {
       return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive);
     }
@@ -841,6 +1084,13 @@
         return { reply: "Ligação iniciada.", startedCall: true };
       }
 
+      // Meteorologia / chuva / clima
+      if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) {
+        loadWeather();
+        return { reply: buildWeatherSummaryForSpeech() };
+      }
+
+      // Excluir tarefa programada
       const delMatch = text.match(/(?:exclua|excluir|apague|remova)\s+(.+?)(?:\s+programad[ao])?$/i);
       if (delMatch && /\b(exclua|excluir|apague|remova)\b/i.test(q)) {
         const target = delMatch[1].toLowerCase().replace(/\b(a tarefa|tarefa|programada|programado)\b/g, "").trim();
@@ -853,7 +1103,8 @@
         return { reply: `Excluí "${removed}" do programado.` };
       }
 
-      if (/(abrir\s+(menu|gaveta)|(menu|gaveta)\s+(abrir|acessar))/i.test(q)) {
+      // Gaveta
+      if (/(abrir\s+(menu|gaveta)|(menu|gaveta)\s+(abrir|acessar)|acessa\s+(menu|gaveta))/i.test(q)) {
         setDrawerOpen(true);
         return { reply: "Menu aberto." };
       }
@@ -862,8 +1113,48 @@
         return { reply: "Menu fechado." };
       }
 
+      // Reescrever anotação por voz
+      if (/\b(reescreva|reescrever)\b/i.test(q)) {
+        const note = findTargetNote(q);
+        if (!note) return { reply: "Não há anotação para reescrever." };
+        const newContent = text.replace(/^.*?\b(reescreva|reescrever)\b\s*(a\s+anota[cç][aã]o|a\s+nota|nota|anota[cç][aã]o)?\s*(para|como|:)?\s*/i, "").trim();
+        if (!newContent) {
+          openNoteEditor(note.id);
+          return { reply: `Abri "${note.title || "Sem título"}". Diga o novo texto para reescrever.` };
+        }
+        note.body = newContent;
+        saveData();
+        openNoteEditor(note.id);
+        return { reply: `Reescrevi a anotação "${note.title || "Sem título"}".` };
+      }
+
+      // Mexer / comentar na anotação por voz
+      if (/\b(mexa|mexe|comente|comentar)\b/i.test(q)) {
+        const note = findTargetNote(q);
+        if (!note) return { reply: "Não há anotação para mexer." };
+        const commentText = text.replace(/^.*?\b(mexa|mexe|comente|comentar)\b\s*(na\s+anota[cç][aã]o|na\s+nota|nota|anota[cç][aã]o)?\s*(com|para|:)?\s*/i, "").trim();
+        openNoteEditor(note.id);
+        if (commentText) {
+          addCommentToNote(note, commentText);
+          return { reply: `Adicionei o comentário em "${note.title || "Sem título"}".` };
+        }
+        return { reply: `Abri "${note.title || "Sem título"}" para você mexer.` };
+      }
+
+      // Ler / ver / acessar anotações
+      if (/\b(leia|ler|v[êe]|ver|acessa|acessar)\b/i.test(q) && /\b(anota[cç][oõ]es|anota[cç][aã]o|notas|nota)\b/i.test(q)) {
+        if (!notes.length) {
+          openView("view-notes");
+          return { reply: "Abri Anotações. Ainda não há nenhuma anotação salva." };
+        }
+        const target = notes.find(n => n.title && q.includes(n.title.toLowerCase())) || notes[0];
+        openNoteEditor(target.id);
+        return { reply: readNotesSummary(q) };
+      }
+
+      // Navegação geral
       const placeMap = [
-        { view: "view-notes", keys: ["anotacoes", "anotações", "notas", "bloco", "biblioteca"] },
+        { view: "view-notes", keys: ["anotacoes", "anotações", "notas", "nota"] },
         { view: "view-tasks", keys: ["tarefas", "programado", "agenda"] },
         { view: "view-chat", keys: ["chat", "conversa"] },
         { view: "view-settings", keys: ["ajustes", "configuracoes", "configurações", "personalizar", "senha"] }
@@ -871,9 +1162,12 @@
 
       for (const item of placeMap) {
         for (const k of item.keys) {
-          const pattern = new RegExp(`\\b(abrir|ver|mostrar|ir para)\\s+${k}\\b|\\b${k}\\s+(abrir|acessar|ver)\\b`, "i");
+          const pattern = new RegExp(`\\b(abrir|ver|mostrar|ir para|acessa|acessar|leia)\\s+${k}\\b|\\b${k}\\s+(abrir|acessar|ver)\\b`, "i");
           if (pattern.test(q)) {
             openView(item.view);
+            if (item.view === "view-notes") {
+              return { reply: `Abrindo anotações. ${readNotesSummary(q)}` };
+            }
             return { reply: `Abrindo ${k}.` };
           }
         }
@@ -992,7 +1286,7 @@
       const cmd = handleVoiceCommands(text);
       if (cmd) {
         pushChat("ai", cmd.reply);
-        if (callModeActive || cmd.endCall) {
+        if (callModeActive || cmd.endCall || fromCall) {
           speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); });
         }
         return;
@@ -1009,7 +1303,10 @@
           body: JSON.stringify({
             texto: text,
             instrucao: "Você é a Bella. Responda de forma direta.",
-            contexto_notas: tasks.map(t => `- ${t.title}`).join("\n"),
+            contexto_notas: [
+              buildWeatherContextForAI(),
+              ...notes.slice(0, 5).map(n => `Nota "${n.title}": ${n.body}`)
+            ].join("\n"),
             historico: chatHistory.slice(-10).map(m => ({ role: m.role === "user" ? "user" : "assistant", text: m.text })),
             modelo: modelSelect.value
           })
