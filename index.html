@@ -69,7 +69,7 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
-    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
     .row > * { flex: 1; min-width: 120px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
@@ -82,6 +82,7 @@
     }
     .badge.paid { color: var(--ok); }
     .badge.pending { color: var(--accent); }
+    .badge.rollover { color: #93c5fd; }
     .body-text { margin-top: 7px; color: #d1d5db; font-size: 0.92rem; white-space: pre-wrap; }
     .meta { font-size: 0.76rem; color: var(--muted); margin-top: 7px; }
     .status { font-size: 0.82rem; color: var(--accent); margin-bottom: 10px; min-height: 18px; }
@@ -93,7 +94,6 @@
     .ok { color: var(--ok); }
     .bad { color: var(--bad); }
 
-    /* Estatística redonda (rosca SVG) */
     .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .donut-legend { flex: 1; min-width: 180px; display: grid; gap: 8px; font-size: 0.86rem; }
     .legend-item { display: flex; justify-content: space-between; align-items: center; }
@@ -184,17 +184,26 @@
 
     <!-- CONTAS -->
     <section id="view-finance" class="view">
+      <div class="panel">
+        <div class="row" style="margin-top:0;">
+          <button id="prevFinMonth" title="Mês anterior">‹</button>
+          <input id="finMonth" type="month" aria-label="Mês das contas" />
+          <button id="nextFinMonth" title="Próximo mês">›</button>
+        </div>
+        <div class="meta" id="finMonthInfo">Apenas lançamentos deste mês entram no cálculo.</div>
+      </div>
+
       <div class="grid-4">
-        <div class="kpi"><span>Entradas</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
+        <div class="kpi"><span>Entradas (mês)</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
         <div class="kpi"><span>Gastos pagos</span><strong class="bad" id="kpiPaidOut">R$ 0,00</strong></div>
         <div class="kpi"><span>Saldo (pagos)</span><strong id="kpiBal">R$ 0,00</strong></div>
         <div class="kpi"><span>Saldo previsto</span><strong id="kpiForecast">R$ 0,00</strong></div>
       </div>
 
       <div class="panel">
-        <strong style="display:block; margin-bottom:10px; font-size:0.95rem;">Estatística redonda (gastos)</strong>
+        <strong style="display:block; margin-bottom:10px; font-size:0.95rem;">Estatística</strong>
         <div class="donut-wrap">
-          <svg id="donutSvg" width="126" height="126" viewBox="0 0 126 126" aria-label="Gráfico de gastos">
+          <svg id="donutSvg" width="126" height="126" viewBox="0 0 126 126" aria-label="Estatística de gastos">
             <circle cx="63" cy="63" r="46" fill="none" stroke="#27272a" stroke-width="16" />
             <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16"
               stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
@@ -230,7 +239,7 @@
       </div>
 
       <div class="row" style="margin-bottom:8px;">
-        <button class="chip active" data-txfilter="all">Histórico (todos)</button>
+        <button class="chip active" data-txfilter="all">Histórico (mês)</button>
         <button class="chip" data-txfilter="pending">Pendentes</button>
         <button class="chip" data-txfilter="paid">Pagos</button>
       </div>
@@ -274,9 +283,10 @@
   </div>
 
   <script>
-    const KEY = "caderno_pessoal_v3";
+    const KEY = "caderno_pessoal_v4";
     const CATS = ["Tudo", "Estudo", "Vida pessoal", "Trabalho", "Geral"];
     const todayStr = () => new Date().toISOString().slice(0, 10);
+    const currentMonthStr = () => todayStr().slice(0, 7);
 
     let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
       notes: [],
@@ -288,6 +298,7 @@
     let editingNoteId = null;
     let activeCat = "Tudo";
     let txFilter = "all";
+    let activeFinMonth = currentMonthStr();
     let calRef = new Date();
     let selectedDay = todayStr();
 
@@ -299,7 +310,14 @@
     function setStatus(msg) {
       $("status").textContent = msg;
       clearTimeout(setStatus._t);
-      setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 3200);
+      setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 3400);
+    }
+
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split("-").map(Number);
+      const dt = new Date(y, (m - 1) + delta, 1);
+      if (dt.getFullYear() < 2000) return "2000-01";
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
     }
 
     // Drawer
@@ -317,7 +335,7 @@
       });
       const titles = {
         "view-notes": ["Notas", `${activeCat} · Offline`],
-        "view-finance": ["Contas", "Saldo, previsto, histórico e rosca"],
+        "view-finance": ["Contas", `Mês ${activeFinMonth} · Separação mensal`],
         "view-calendar": ["Calendário", "2000+ · Feriados e agenda"],
         "view-insights": ["Insights", "Resumo local"]
       };
@@ -350,6 +368,7 @@
     // Notas
     $("noteDate").value = todayStr();
     $("txDate").value = todayStr();
+    $("finMonth").value = activeFinMonth;
 
     function renderNotes() {
       const q = $("searchNotes").value.trim().toLowerCase();
@@ -418,10 +437,10 @@
     });
     $("searchNotes").addEventListener("input", renderNotes);
 
-    // Finanças + Rosca SVG
+    // Finanças separadas por mês + Estatística
     function renderDonut(paidExp, pendingExp) {
       const total = paidExp + pendingExp;
-      const circ = 2 * Math.PI * 46; // ~289.03
+      const circ = 2 * Math.PI * 46;
       if (total <= 0) {
         $("donutPaid").setAttribute("stroke-dasharray", `0 ${circ}`);
         $("donutPending").setAttribute("stroke-dasharray", `0 ${circ}`);
@@ -441,9 +460,13 @@
     }
 
     function renderFinance() {
-      const inc = db.txs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
-      const paidExp = db.txs.filter(t => t.type === "expense" && t.status === "paid").reduce((s, t) => s + t.amount, 0);
-      const pendingExp = db.txs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
+      $("finMonth").value = activeFinMonth;
+      $("pageSub").textContent = `Mês ${activeFinMonth} · Separação mensal`;
+
+      const monthTxs = db.txs.filter(t => (t.date || "").slice(0, 7) === activeFinMonth);
+      const inc = monthTxs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const paidExp = monthTxs.filter(t => t.type === "expense" && t.status === "paid").reduce((s, t) => s + t.amount, 0);
+      const pendingExp = monthTxs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
       const bal = inc - paidExp;
       const forecast = inc - paidExp - pendingExp;
 
@@ -454,38 +477,63 @@
       $("kpiForecast").textContent = fmtBRL(forecast);
       $("kpiForecast").className = forecast >= 0 ? "ok" : "bad";
 
+      const otherPendingCount = db.txs.filter(t => t.type === "expense" && t.status !== "paid" && (t.date || "").slice(0, 7) !== activeFinMonth).length;
+      $("finMonthInfo").textContent = otherPendingCount > 0
+        ? `Este mês não mistura outros meses. Há ${otherPendingCount} conta(s) pendente(s) em outros meses.`
+        : "Apenas lançamentos deste mês entram no cálculo.";
+
       renderDonut(paidExp, pendingExp);
 
-      const filtered = db.txs.filter(t => {
+      const filtered = monthTxs.filter(t => {
         if (txFilter === "pending") return t.type === "expense" && t.status !== "paid";
         if (txFilter === "paid") return t.type === "income" || t.status === "paid";
         return true;
       });
 
-      if (!filtered.length) { $("txList").innerHTML = '<div class="empty">Nenhum lançamento nesse filtro.</div>'; return; }
+      if (!filtered.length) {
+        $("txList").innerHTML = `<div class="empty">Nenhum lançamento em ${esc(activeFinMonth)} nesse filtro.</div>`;
+        return;
+      }
+
       $("txList").innerHTML = filtered.map(t => {
         const isExp = t.type === "expense";
         const isPaid = !isExp || t.status === "paid";
+        const nextMonth = shiftMonth(activeFinMonth, 1);
         return `
           <div class="card">
             <div class="card-top">
               <div>
                 <strong>${esc(t.desc || "Lançamento")}</strong>
-                <div class="meta">${esc(t.date)} · ${isExp ? "Gasto" : "Entrada"}</div>
+                <div class="meta">${esc(t.date)} · ${isExp ? "Gasto" : "Entrada"}${t.rolledFrom ? ` · veio de ${esc(t.rolledFrom)}` : ""}</div>
               </div>
               <div style="text-align:right;">
                 <strong class="${isExp ? "bad" : "ok"}">${isExp ? "-" : "+"} ${fmtBRL(t.amount)}</strong>
-                ${isExp ? `<div class="meta"><span class="badge ${isPaid ? "paid" : "pending"}">${isPaid ? "Pago" : "Pendente"}</span></div>` : ""}
+                <div class="meta">
+                  ${isExp
+                    ? `<span class="badge ${isPaid ? "paid" : "pending"}">${isPaid ? "Pago" : "Pendente"}</span>`
+                    : `<span class="badge paid">Recebido</span>`}
+                  ${t.rolledFrom ? `<span class="badge rollover">Transferida</span>` : ""}
+                </div>
               </div>
             </div>
             <div class="row">
               ${isExp ? `<button class="ok-btn" onclick="togglePaid('${t.id}')">${isPaid ? "Marcar pendente" : "Marcar como pago"}</button>` : ""}
+              ${isExp && !isPaid ? `<button onclick="rolloverTx('${t.id}')">Passar p/ ${nextMonth}</button>` : ""}
               <button class="danger" onclick="delTx('${t.id}')">Remover</button>
             </div>
           </div>
         `;
       }).join("");
     }
+
+    $("prevFinMonth").addEventListener("click", () => { activeFinMonth = shiftMonth(activeFinMonth, -1); renderFinance(); });
+    $("nextFinMonth").addEventListener("click", () => { activeFinMonth = shiftMonth(activeFinMonth, 1); renderFinance(); });
+    $("finMonth").addEventListener("change", e => {
+      if (e.target.value) {
+        activeFinMonth = e.target.value < "2000-01" ? "2000-01" : e.target.value;
+        renderFinance();
+      }
+    });
 
     document.querySelectorAll("button[data-txfilter]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -500,7 +548,22 @@
       if (!t || t.type !== "expense") return;
       t.status = t.status === "paid" ? "pending" : "paid";
       saveDB(); renderFinance();
-      setStatus(t.status === "paid" ? "Conta marcada como paga." : "Conta marcada como pendente.");
+      setStatus(t.status === "paid" ? "Marcada como paga." : "Marcada como pendente.");
+    };
+
+    window.rolloverTx = id => {
+      const t = db.txs.find(x => x.id === id);
+      if (!t || t.type !== "expense") return;
+      const oldMonth = (t.date || activeFinMonth).slice(0, 7);
+      const nextMonth = shiftMonth(oldMonth, 1);
+      const dayPart = (t.date || `${oldMonth}-01`).slice(8, 10) || "01";
+      t.rolledFrom = t.rolledFrom || oldMonth;
+      t.date = `${nextMonth}-${dayPart}`;
+      t.status = "pending";
+      saveDB();
+      activeFinMonth = nextMonth;
+      renderFinance();
+      setStatus(`Conta transferida para ${nextMonth} como Pendente.`);
     };
 
     window.delTx = id => {
@@ -517,12 +580,13 @@
       const type = $("txType").value;
       const status = type === "expense" ? $("txStatus").value : "paid";
       const amount = parseFloat($("txAmount").value);
-      const date = $("txDate").value || todayStr();
+      const date = $("txDate").value || `${activeFinMonth}-01`;
       if (!Number.isFinite(amount) || amount <= 0) return;
       db.txs.unshift({ id: String(Date.now()), desc, type, status, amount, date });
+      activeFinMonth = date.slice(0, 7);
       saveDB();
       $("txDesc").value = ""; $("txAmount").value = "";
-      renderFinance(); setStatus("Lançamento salvo.");
+      renderFinance(); setStatus("Lançamento salvo no mês.");
     });
 
     // Feriados Brasil (fixos + Páscoa)
@@ -638,15 +702,16 @@
       db.notes.forEach(n => { byCat[n.cat || "Geral"] = (byCat[n.cat || "Geral"] || 0) + 1; });
       const topCat = Object.entries(byCat).sort((a,b) => b[1]-a[1])[0];
 
-      const inc = db.txs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
-      const paidExp = db.txs.filter(t => t.type === "expense" && t.status === "paid").reduce((s, t) => s + t.amount, 0);
-      const pendingExp = db.txs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
+      const monthTxs = db.txs.filter(t => (t.date || "").slice(0, 7) === activeFinMonth);
+      const inc = monthTxs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const paidExp = monthTxs.filter(t => t.type === "expense" && t.status === "paid").reduce((s, t) => s + t.amount, 0);
+      const pendingExp = monthTxs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
 
       const tips = [
         `Notas salvas: ${db.notes.length}.${topCat ? ` Foco atual: ${topCat[0]} (${topCat[1]}).` : ""}`,
-        `Saldo real (pagos): ${fmtBRL(inc - paidExp)} · Saldo previsto: ${fmtBRL(inc - paidExp - pendingExp)}.`,
-        `Pendências em aberto: ${fmtBRL(pendingExp)}.`,
-        "Dica: baixe o backup .json no menu lateral antes de limpar o navegador ou trocar de aparelho."
+        `Em ${activeFinMonth}: saldo real (pagos) ${fmtBRL(inc - paidExp)} · saldo previsto ${fmtBRL(inc - paidExp - pendingExp)}.`,
+        `Pendências em ${activeFinMonth}: ${fmtBRL(pendingExp)}.`,
+        "Dica: se uma conta não deu pra pagar no mês, use 'Passar p/ próximo mês' pra manter o histórico separado."
       ];
       $("insightsBox").innerHTML = tips.map(t => `<div class="card"><div class="body-text">${esc(t)}</div></div>`).join("");
     }
