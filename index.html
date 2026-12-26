@@ -319,11 +319,12 @@
     <div class="voice-guide-box">
       <ul>
         <li><strong>Bella</strong> — inicia a ligação</li>
-        <li><strong>desligo agora</strong> — encerra a ligação</li>
+        <li><strong>encerra / desligo / desligar</strong> — encerra a ligação</li>
         <li><strong>cria uma nota com o nome X</strong> — abre editor e aguarda o corpo</li>
-        <li><strong>que horas são</strong> — lê o horário local</li>
-        <li><strong>chuva / clima / previsão</strong> — consulta meteorologia</li>
-        <li><strong>exclua [tarefa] programada</strong></li>
+        <li><strong>cria uma nota com o nome X e escreve a biografia</strong> — preenche via IA</li>
+        <li><strong>abrir / acessar [área]</strong> e <strong>abrir / fechar menu</strong></li>
+        <li><strong>que horas são</strong> / <strong>chuva / clima / previsão</strong></li>
+        <li><strong>criar tarefa X</strong> / <strong>exclua [tarefa] programada</strong></li>
       </ul>
     </div>
   </aside>
@@ -402,7 +403,7 @@
       <h1 class="screen-title">Ajustes</h1>
       <div class="panel">
         <div style="font-weight:700; margin-bottom:6px;">Meteorologia & Chuva</div>
-        <div id="weatherDetails" style="font-size:0.85rem; color:var(--muted);">Carregando dados meteorológicos...</div>
+        <div id="weatherDetails" style="font-size:0.85rem; color:var(--muted);">Atualizando meteorologia...</div>
         <div class="weather-grid" id="weatherGrid"></div>
         <div class="row" style="margin-top:10px;">
           <button class="small" id="refreshWeatherBtn">Atualizar clima</button>
@@ -858,11 +859,91 @@
       const text = String(rawText || "").trim();
       const lower = text.toLowerCase();
       if (/\b(tarefa|tarefas|programad[ao]|agenda)\b/i.test(lower)) return null;
+
       const mentionsNote = /\b(bloco de notas|anota[cç][aã]o|anota[cç][oõ]es|nota|notas)\b/i.test(lower);
-      const isCreateVerb = /\b(cria|criar|nova|novo|anota|anotar|salva|salvar)\b/i.test(lower);
+      const isCreateVerb = /\b(cria|criar|nova|novo|anota|anotar|salva|salvar|tira|tirar|pega|pegar|escreve|escrever)\b/i.test(lower);
       if (!mentionsNote || !isCreateVerb) return null;
-      const nameMatch = text.match(/(?:nome|t[ií]tulo|chamada?)\s+(?:de\s+)?["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+|,|$))/i);
-      return { title: nameMatch ? capitalizeTitle(nameMatch[1]) : "", body: "" };
+
+      const fetchMatch = text.match(
+        /(?:tira|tirar|pega|pegar|busca|buscar|faz|fazer|gera|gerar)\s+(?:um|uma|a|o)?\s*(.+?)\s+(?:e\s+)?(?:coloca|colocar|p[oõ]e|por|salva|salvar|anota|anotar)\s+(?:no|na|em)?\s*(?:bloco de notas|anota[cç][aã]o|nota)/i
+      );
+      if (fetchMatch) {
+        const title = capitalizeTitle(fetchMatch[1]);
+        return {
+          title,
+          body: "",
+          needsAIContent: true,
+          promptForAI: `Escreva em texto puro (sem asteriscos) o conteúdo completo para "${title}".`
+        };
+      }
+
+      const nameMatch = text.match(
+        /(?:nome|t[ií]tulo|chamada?)\s+(?:de\s+)?["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+(?:escreva|coloque|fa[cç]a|gere|descreva|conte)|com\s+biografia|com\s+receita|,|$))/i
+      );
+      const title = nameMatch ? capitalizeTitle(nameMatch[1]) : "";
+      const wantsAI = /\b(biografia|receita|hist[oó]ria|resumo|descri[cç][aã]o|passo a passo)\b/i.test(lower);
+
+      if (wantsAI) {
+        const topic = title || text.replace(/^.*?\b(nota|anota[cç][aã]o)\b/i, "").trim() || "Anotação";
+        return {
+          title: title || capitalizeTitle(topic),
+          body: "",
+          needsAIContent: true,
+          promptForAI: `Escreva em texto puro (sem asteriscos) o conteúdo completo para a nota "${title || topic}".`
+        };
+      }
+
+      return { title, body: "", needsAIContent: false, promptForAI: "" };
+    }
+
+    async function generateNoteBodyWithAI(promptText) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch(`${API_BASE}/ia`, {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Content-Type": "application/json",
+            "x-senha": localStorage.getItem("notas_ia_senha") || ""
+          },
+          body: JSON.stringify({
+            texto: promptText,
+            instrucao: "Identidade obrigatória: Bella. Nunca uses o nome Bellion. Responde em texto puro, sem asteriscos.",
+            contexto_notas: buildWeatherContextForAI(),
+            historico: [],
+            modelo: modelSelect.value
+          })
+        });
+        clearTimeout(timer);
+        const rawText = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawText); } catch (_) { data = null; }
+        if (!res.ok || !data) return "Não consegui gerar o conteúdo agora.";
+        return cleanSpeechText(data.resposta || "");
+      } catch (_) {
+        clearTimeout(timer);
+        return "Sem resposta rápida do servidor no momento.";
+      }
+    }
+
+    async function executeNoteCommand(noteCmd, fromCall = false) {
+      const created = createAndOpenNote(noteCmd.title, noteCmd.body);
+      if (noteCmd.needsAIContent && noteCmd.promptForAI) {
+        pushChat("ai", `Criando a nota "${created.title || "Sem título"}"...`);
+        const generated = await generateNoteBodyWithAI(noteCmd.promptForAI);
+        updateNoteContentAndOpen(created.id, created.title, generated);
+        const resumo = `Pronto, preenchi "${created.title || "Sem título"}": ${generated.slice(0, 180)}`;
+        pushChat("ai", resumo);
+        if (callModeActive || fromCall) speakText(`Pronto, preenchi a nota ${created.title || "sem título"}.`);
+        return;
+      }
+      armBodyDictation(created);
+      const reply = created.title
+        ? `Criei a anotação "${created.title}". Pode editar o texto para o corpo.`
+        : "Abri um novo bloco de notas. Pode editar o texto para o corpo.";
+      pushChat("ai", reply);
+      if (callModeActive || fromCall) speakText(reply);
     }
 
     function shouldListenAutomatically() { return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive); }
@@ -883,7 +964,7 @@
         utter.lang = "pt-BR";
         utter.pitch = 0.85;
         isSpeaking = true;
-        const finish = () => { isSpeaking = false; if (onDone) onDone(); else if (shouldListenAutomatically()) scheduleMicReconnect(350); };
+        const finish = () => { isSpeaking = false; if (onDone) onDone(); else if (shouldListenAutomatically()) scheduleMicReconnect(300); };
         utter.onend = finish;
         utter.onerror = finish;
         window.speechSynthesis.speak(utter);
@@ -894,27 +975,69 @@
       const text = String(raw || "").trim();
       const q = text.toLowerCase().replace(/[.,!?]+$/g, "").trim();
       if (!q) return null;
-      if (q.includes("desligo agora")) { pendingBodyEditNoteId = null; return { reply: "Tudo bem, desligo agora.", endCall: true }; }
+
+      if (
+        /^(desligo|desliga|desligar|encerra|encerrar|desligo agora|desligar liga[cç][aã]o|encerrar liga[cç][aã]o|encerrar chamada|desligar chamada)$/i.test(q) ||
+        /\b(desligo agora|desligar liga[cç][aã]o|encerrar liga[cç][aã]o|encerrar chamada)\b/i.test(q)
+      ) {
+        pendingBodyEditNoteId = null;
+        return { reply: "Encerrado.", endCall: true };
+      }
+
       const pendingEdit = consumePendingBodyDictation(text);
       if (pendingEdit) return pendingEdit;
-      if (!callModeActive && /\b(bella|bela)\b/i.test(q)) {
+
+      if (!callModeActive && /\b(bella|bela|oi bella|oi bela)\b/i.test(q)) {
         setCallMode(true);
         return { reply: "Oi, estou aqui. Como posso ajudar?", startedCall: true };
       }
+
+      if (/(abrir|acessar|acessa|mostrar|ver)\s+(o\s+)?(menu|gaveta)|(menu|gaveta)\s+(abrir|acessar)/i.test(q)) {
+        setDrawerOpen(true);
+        return { reply: "Menu aberto." };
+      }
+      if (/(fechar|fecha)\s+(o\s+)?(menu|gaveta)|(menu|gaveta)\s+fechar/i.test(q)) {
+        setDrawerOpen(false);
+        return { reply: "Menu fechado." };
+      }
+
+      const placeMap = [
+        { view: "view-notes", label: "anotações", keys: ["anotacoes", "anotações", "notas", "nota", "bloco de notas"] },
+        { view: "view-tasks", label: "tarefas", keys: ["tarefas", "tarefa", "programado", "agenda"] },
+        { view: "view-chat", label: "chat", keys: ["chat", "conversa"] },
+        { view: "view-settings", label: "ajustes", keys: ["ajustes", "ajuste", "configuracoes", "configurações", "senha"] }
+      ];
+      for (const item of placeMap) {
+        for (const k of item.keys) {
+          if (new RegExp(`\\b(abrir|abre|acessar|acessa|ver|mostrar|ir para)\\s+(o\\s+|a\\s+|os\\s+|as\\s+)?${k}\\b`, "i").test(q)) {
+            openView(item.view);
+            return { reply: `Abrindo ${item.label}.` };
+          }
+        }
+      }
+
+      const taskMatch = text.match(/(?:criar|cria|nova|novo|programar|programa|adicionar|adiciona)\s+(?:uma\s+|a\s+)?tarefa(?:\s+de|\s+para|\s*:)?\s+(.+)/i);
+      if (taskMatch) {
+        const title = taskMatch[1].trim();
+        addTaskDirect(title);
+        return { reply: `Adicionei "${title}" nas tarefas.` };
+      }
+
+      const noteCreation = parseNoteCreationCommand(text);
+      if (noteCreation) {
+        return { asyncNoteCommand: noteCreation };
+      }
+
       if (/\b(que horas|horas s[aã]o|hor[aá]rio)\b/i.test(q)) {
         const { timeStr } = getLocalTimeInfo();
         return { reply: `Agora são ${timeStr}.` };
       }
-      const noteCreation = parseNoteCreationCommand(text);
-      if (noteCreation) {
-        const created = createAndOpenNote(noteCreation.title, noteCreation.body);
-        armBodyDictation(created);
-        return { reply: created.title ? `Criei a anotação "${created.title}". Pode editar o texto para o corpo.` : "Abri um novo bloco de notas. Pode editar o texto para o corpo." };
-      }
+
       if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) {
         loadWeather();
         return { reply: buildWeatherSummaryForSpeech() };
       }
+
       const delMatch = text.match(/(?:exclua|excluir|apague|remova)\s+(.+?)(?:\s+programad[ao])?$/i);
       if (delMatch && /\b(exclua|excluir|apague|remova)\b/i.test(q)) {
         const target = delMatch[1].toLowerCase().trim();
@@ -926,6 +1049,7 @@
         renderTasks();
         return { reply: `Excluí "${removed}" do programado.` };
       }
+
       return null;
     }
 
@@ -936,28 +1060,49 @@
       recognition.lang = "pt-BR";
       recognition.interimResults = false;
       try { recognition.continuous = true; } catch (_) {}
+
       recognition.onstart = () => {
         isListening = true;
         document.getElementById("micBtn").classList.add("call-on");
         document.getElementById("micStatus").textContent = callModeActive ? "Ligação online · ouvindo..." : "Em espera...";
       };
+
+      recognition.onspeechstart = () => {
+        if (isSpeaking && callModeActive) {
+          try { window.speechSynthesis?.cancel(); } catch (_) {}
+          isSpeaking = false;
+        }
+      };
+
       recognition.onresult = event => {
         const transcript = (event.results?.[event.results.length - 1]?.[0]?.transcript || "").trim();
         if (!transcript) return;
+
+        if (isSpeaking) {
+          try { window.speechSynthesis?.cancel(); } catch (_) {}
+          isSpeaking = false;
+        }
+
         const cmd = handleVoiceCommands(transcript);
         if (cmd) {
           pushChat("user", transcript);
+          if (cmd.asyncNoteCommand) { executeNoteCommand(cmd.asyncNoteCommand, true); return; }
           pushChat("ai", cmd.reply);
-          speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); else if (shouldListenAutomatically()) scheduleMicReconnect(300); });
+          speakText(cmd.reply, () => {
+            if (cmd.endCall) setCallMode(false);
+            else if (shouldListenAutomatically()) scheduleMicReconnect(200);
+          });
           return;
         }
         if (callModeActive) sendChat(transcript, true);
       };
+
       recognition.onerror = () => {
         isListening = false;
         document.getElementById("micBtn").classList.remove("call-on");
-        if (shouldListenAutomatically()) scheduleMicReconnect(700);
+        if (shouldListenAutomatically()) scheduleMicReconnect(650);
       };
+
       recognition.onend = () => {
         isListening = false;
         document.getElementById("micBtn").classList.remove("call-on");
@@ -999,15 +1144,19 @@
 
       const cmd = handleVoiceCommands(text);
       if (cmd) {
+        if (cmd.asyncNoteCommand) { await executeNoteCommand(cmd.asyncNoteCommand, fromCall); return; }
         pushChat("ai", cmd.reply);
         if (callModeActive || cmd.endCall || fromCall) speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); });
         return;
       }
 
       let reply = "Sem resposta.";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
       try {
         const res = await fetch(`${API_BASE}/ia`, {
           method: "POST",
+          signal: controller.signal,
           headers: { "Content-Type": "application/json", "x-senha": localStorage.getItem("notas_ia_senha") || "" },
           body: JSON.stringify({
             texto: text,
@@ -1017,11 +1166,12 @@
             modelo: modelSelect.value
           })
         });
+        clearTimeout(timer);
         const rawText = await res.text();
         let data = null;
         try { data = JSON.parse(rawText); } catch (_) { data = null; }
         if (!res.ok || !data) {
-          reply = data?.detail || `Erro HTTP ${res.status} no backend (resposta não-JSON).`;
+          reply = data?.detail || `Erro HTTP ${res.status} no backend.`;
         } else {
           if (data.acao === "criar_tarefa" && data.tarefa_titulo && !parseNoteCreationCommand(text)) {
             addTaskDirect(data.tarefa_titulo);
@@ -1029,7 +1179,8 @@
           reply = (data.resposta || reply).trim();
         }
       } catch (e) {
-        reply = `Falha na conexão: ${e.message}`;
+        clearTimeout(timer);
+        reply = e.name === "AbortError" ? "O servidor demorou para responder. Tente de novo." : `Falha na conexão: ${e.message}`;
       }
 
       pushChat("ai", reply);
