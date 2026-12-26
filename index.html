@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notas + IA Local</title>
+  <title>Caderno Pessoal</title>
   <style>
     :root {
       --bg: #000000;
@@ -13,118 +13,198 @@
       --muted: #9ca3af;
       --accent: #f59e0b;
       --accent-text: #111827;
+      --ok: #34d399;
+      --bad: #f87171;
       --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 76px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 16px 86px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
     header {
-      position: sticky; top: 0; z-index: 10;
-      background: rgba(0,0,0,0.92); border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 14px; flex-wrap: wrap;
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
-    .view { display: none; }
-    .view.active { display: block; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     input, textarea, select {
       width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.95rem;
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-size: 0.94rem;
     }
     button {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 14px; font-weight: 600; cursor: pointer;
+      border-radius: 12px; padding: 9px 13px; font-weight: 600; cursor: pointer; font-size: 0.88rem;
     }
     button.primary { background: var(--accent); color: var(--accent-text); border: none; }
-    .row { display: flex; gap: 8px; margin-top: 10px; }
-    .row > input { flex: 1; }
-    .note-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-top: 10px; cursor: pointer;
-    }
-    .note-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-    .msg {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-top: 10px; white-space: pre-wrap; font-size: 0.92rem;
-    }
-    .msg.user { background: #1e293b; }
+    button.danger { color: var(--bad); }
     .panel {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
+    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 120px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .chip { padding: 6px 11px; font-size: 0.82rem; }
+    .chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; margin-top: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .badge {
+      font-size: 0.74rem; color: var(--accent); background: var(--surface-2);
+      padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .body-text { margin-top: 7px; color: #d1d5db; font-size: 0.92rem; white-space: pre-wrap; }
+    .meta { font-size: 0.76rem; color: var(--muted); margin-top: 7px; }
+    .status { font-size: 0.8rem; color: var(--accent); margin-top: 8px; min-height: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .kpi strong { font-size: 1.05rem; margin-top: 4px; display: block; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+    .cal-dow { font-size: 0.72rem; color: var(--muted); padding: 4px 0; }
+    .cal-day {
+      background: var(--surface-2); border: 1px solid transparent; border-radius: 10px;
+      padding: 8px 4px; font-size: 0.84rem; position: relative;
+    }
+    .cal-day.has-dot::after {
+      content: ""; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent); position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+    }
+    .cal-day.selected { border-color: var(--accent); color: var(--accent); }
+    .view { display: none; }
+    .view.active { display: block; }
     nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #000; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px; gap: 6px;
+      position: fixed; bottom: 0; left: 0; right: 0; background: #000;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px; gap: 6px;
     }
     nav button.active { background: var(--surface-2); color: var(--accent); }
-    .empty { text-align: center; color: var(--muted); padding: 48px 12px; }
+    .empty { text-align: center; color: var(--muted); padding: 36px 12px; }
+    @media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <header>
-    <strong>Bloco Local</strong>
-    <span style="font-size:0.78rem; color:var(--muted);">100% no aparelho</span>
-  </header>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 style="font-size:1.2rem;">Caderno Pessoal</h1>
+        <div style="font-size:0.76rem; color:var(--muted);">Offline · Backup em arquivo</div>
+      </div>
+      <div class="actions">
+        <button id="downloadBtn">Baixar backup</button>
+        <button id="copyBtn">Copiar JSON</button>
+        <button id="importBtn">Restaurar</button>
+        <input id="importFile" type="file" accept="application/json,.json,.txt" hidden />
+      </div>
+    </header>
+    <div class="status" id="status"></div>
 
-  <main class="wrap">
-    <!-- BLOCO DE NOTAS -->
+    <!-- NOTAS -->
     <section id="view-notes" class="view active">
-      <input id="searchInput" type="search" placeholder="Filtrar notas..." />
-      <div class="panel" style="margin-top:12px;">
-        <input id="noteTitle" type="text" placeholder="Título da nota (ex.: Redes TCP/IP, Japão)" style="margin-bottom:8px;" />
-        <textarea id="noteBody" rows="4" placeholder="Escreva sua anotação de estudo, cultura ou ideia..."></textarea>
+      <div class="panel">
+        <input id="noteTitle" type="text" placeholder="Título (ex.: Bio, Redes, Meta do mês)" style="margin-bottom:8px;" />
+        <div class="row" style="margin-top:0; margin-bottom:8px;">
+          <select id="noteCat">
+            <option value="Estudo">Estudo</option>
+            <option value="Vida pessoal">Vida pessoal</option>
+            <option value="Trabalho">Trabalho</option>
+            <option value="Geral">Geral</option>
+          </select>
+          <input id="noteDate" type="date" />
+        </div>
+        <textarea id="noteBody" rows="5" placeholder="Escreva sua bio, anotações ou ideias..."></textarea>
         <div class="row">
           <button class="primary" id="saveNoteBtn">Salvar nota</button>
-          <button id="clearEditorBtn">Limpar</button>
+          <button id="clearNoteBtn">Limpar</button>
         </div>
       </div>
+
+      <input id="searchNotes" type="search" placeholder="Buscar nas notas..." />
+      <div class="chips" id="catChips"></div>
       <div id="notesList"></div>
     </section>
 
-    <!-- PESQUISA + IA LOCAL -->
-    <section id="view-ai" class="view">
-      <div class="panel" style="font-size:0.84rem; color:var(--muted);">
-        Pesquisa primeiro nas suas notas salvas. Se você ativar um runtime local em <strong>Ajustes</strong>, ela também responde perguntas abertas de estudo e cultura.
+    <!-- FINANÇAS -->
+    <section id="view-finance" class="view">
+      <div class="grid-3">
+        <div class="kpi"><span>Entradas</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
+        <div class="kpi"><span>Gastos</span><strong class="bad" id="kpiOut">R$ 0,00</strong></div>
+        <div class="kpi"><span>Saldo</span><strong id="kpiBal">R$ 0,00</strong></div>
       </div>
-      <div id="chatBox"></div>
-      <div class="row" style="position:sticky; bottom:74px; background:var(--bg); padding-top:8px;">
-        <input id="aiInput" type="text" placeholder="Pesquisar nas notas ou perguntar..." />
-        <button class="primary" id="sendAiBtn">Perguntar</button>
+      <div class="panel">
+        <input id="txDesc" type="text" placeholder="Descrição (ex.: Internet, Mercado, Freela)" style="margin-bottom:8px;" />
+        <div class="row" style="margin-top:0;">
+          <select id="txType">
+            <option value="expense">Gasto</option>
+            <option value="income">Entrada</option>
+          </select>
+          <input id="txAmount" type="number" step="0.01" placeholder="Valor (ex.: 120.50)" />
+          <input id="txDate" type="date" />
+        </div>
+        <div class="row">
+          <button class="primary" id="saveTxBtn">Adicionar lançamento</button>
+        </div>
+      </div>
+      <div id="txList"></div>
+    </section>
+
+    <!-- CALENDÁRIO -->
+    <section id="view-calendar" class="view">
+      <div class="panel">
+        <div class="cal-head">
+          <button id="prevMonth">‹</button>
+          <strong id="monthLabel"></strong>
+          <button id="nextMonth">›</button>
+        </div>
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calDays" style="margin-top:6px;"></div>
+      </div>
+      <div class="panel">
+        <strong id="selectedDateLabel">Dia selecionado</strong>
+        <div id="daySummary" style="margin-top:8px;"></div>
       </div>
     </section>
 
-    <!-- AJUSTES LOCAIS -->
-    <section id="view-settings" class="view">
-      <div class="panel">
-        <div style="font-weight:700; margin-bottom:8px;">Motor local (opcional)</div>
-        <select id="modeSelect" style="margin-bottom:8px;">
-          <option value="notes_only">Apenas busca local nas notas (zero rede)</option>
-          <option value="local_llm">Notas + runtime local (127.0.0.1 / localhost)</option>
-        </select>
-        <input id="endpointInput" type="url" placeholder="http://127.0.0.1:11434/v1/chat/completions" style="margin-bottom:8px;" />
-        <input id="modelInput" type="text" placeholder="Modelo (ex.: qwen2.5:1.5b)" style="margin-bottom:8px;" />
-        <button class="primary" id="saveCfgBtn">Salvar</button>
-        <div id="cfgStatus" class="note-meta"></div>
-      </div>
+    <!-- INSIGHTS -->
+    <section id="view-insights" class="view">
+      <div id="insightsBox"></div>
     </section>
-  </main>
+  </div>
 
   <nav>
     <button class="active" data-view="view-notes">Notas</button>
-    <button data-view="view-ai">IA Local</button>
-    <button data-view="view-settings">Ajustes</button>
+    <button data-view="view-finance">Contas</button>
+    <button data-view="view-calendar">Agenda</button>
+    <button data-view="view-insights">Insights</button>
   </nav>
 
   <script>
-    const KEY_NOTES = "bloco_local_notas_v1";
-    const KEY_CFG = "bloco_local_cfg_v1";
+    const KEY = "caderno_pessoal_v1";
+    const CATS = ["Tudo", "Estudo", "Vida pessoal", "Trabalho", "Geral"];
+    const todayStr = () => new Date().toISOString().slice(0, 10);
 
-    let notes = JSON.parse(localStorage.getItem(KEY_NOTES) || "[]");
-    let cfg = JSON.parse(localStorage.getItem(KEY_CFG) || '{"mode":"notes_only","endpoint":"","model":""}');
-    let editingId = null;
-    const history = [];
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || { notes: [], txs: [] };
+    let editingNoteId = null;
+    let activeCat = "Tudo";
+    let calRef = new Date();
+    let selectedDay = todayStr();
 
-    function saveNotes() { localStorage.setItem(KEY_NOTES, JSON.stringify(notes)); }
-    function esc(s) { return String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c])); }
+    const $ = id => document.getElementById(id);
+    const fmtBRL = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
+
+    function setStatus(msg) {
+      $("status").textContent = msg;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 3000);
+    }
+
+    function saveDB() {
+      localStorage.setItem(KEY, JSON.stringify(db));
+    }
 
     // Navegação
     document.querySelectorAll("nav button").forEach(btn => {
@@ -132,156 +212,237 @@
         document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-        document.getElementById(btn.dataset.view).classList.add("active");
+        $(btn.dataset.view).classList.add("active");
+        if (btn.dataset.view === "view-finance") renderFinance();
+        if (btn.dataset.view === "view-calendar") renderCalendar();
+        if (btn.dataset.view === "view-insights") renderInsights();
       });
     });
 
     // Notas
-    const noteTitle = document.getElementById("noteTitle");
-    const noteBody = document.getElementById("noteBody");
-    const searchInput = document.getElementById("searchInput");
+    $("noteDate").value = todayStr();
+    $("txDate").value = todayStr();
+
+    function renderChips() {
+      $("catChips").innerHTML = CATS.map(c =>
+        `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      $("catChips").querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => { activeCat = b.dataset.cat; renderChips(); renderNotes(); });
+      });
+    }
 
     function renderNotes() {
-      const q = searchInput.value.trim().toLowerCase();
-      const list = notes.filter(n => !q || (n.title + " " + n.body).toLowerCase().includes(q));
-      const box = document.getElementById("notesList");
-      if (!list.length) { box.innerHTML = '<div class="empty">Nenhuma nota salva ainda.</div>'; return; }
-      box.innerHTML = list.map(n => `
-        <div class="note-card" onclick="editNote('${n.id}')">
-          <strong>${esc(n.title || "Sem título")}</strong>
-          <div style="margin-top:6px; color:#d1d5db; font-size:0.9rem;">${esc(n.body.slice(0, 180))}</div>
-          <div class="note-meta">${new Date(n.updatedAt).toLocaleString("pt-BR")}</div>
+      const q = $("searchNotes").value.trim().toLowerCase();
+      const items = db.notes.filter(n => {
+        const okCat = activeCat === "Tudo" || n.cat === activeCat;
+        const okQ = !q || (n.title + " " + n.body + " " + n.cat).toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+      if (!items.length) { $("notesList").innerHTML = '<div class="empty">Nenhuma nota por aqui.</div>'; return; }
+      $("notesList").innerHTML = items.map(n => `
+        <article class="card">
+          <div class="card-top">
+            <strong>${esc(n.title || "Sem título")}</strong>
+            <span class="badge">${esc(n.cat || "Geral")}</span>
+          </div>
+          <div class="body-text">${esc(n.body)}</div>
+          <div class="meta">${esc(n.date || "")}</div>
+          <div class="row">
+            <button onclick="editNote('${n.id}')">Editar</button>
+            <button class="danger" onclick="delNote('${n.id}')">Excluir</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.editNote = id => {
+      const n = db.notes.find(x => x.id === id);
+      if (!n) return;
+      editingNoteId = n.id;
+      $("noteTitle").value = n.title || "";
+      $("noteCat").value = n.cat || "Geral";
+      $("noteDate").value = n.date || todayStr();
+      $("noteBody").value = n.body || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.delNote = id => {
+      db.notes = db.notes.filter(x => x.id !== id);
+      if (editingNoteId === id) editingNoteId = null;
+      saveDB(); renderNotes(); setStatus("Nota excluída.");
+    };
+
+    $("saveNoteBtn").addEventListener("click", () => {
+      const title = $("noteTitle").value.trim();
+      const cat = $("noteCat").value;
+      const date = $("noteDate").value || todayStr();
+      const body = $("noteBody").value.trim();
+      if (!title && !body) return;
+      if (editingNoteId) {
+        const n = db.notes.find(x => x.id === editingNoteId);
+        if (n) Object.assign(n, { title, cat, date, body });
+        editingNoteId = null;
+        setStatus("Nota atualizada.");
+      } else {
+        db.notes.unshift({ id: String(Date.now()), title, cat, date, body });
+        setStatus("Nota salva.");
+      }
+      saveDB();
+      $("noteTitle").value = ""; $("noteBody").value = "";
+      renderNotes();
+    });
+
+    $("clearNoteBtn").addEventListener("click", () => {
+      editingNoteId = null; $("noteTitle").value = ""; $("noteBody").value = "";
+    });
+    $("searchNotes").addEventListener("input", renderNotes);
+
+    // Finanças
+    function renderFinance() {
+      const inc = db.txs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const exp = db.txs.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const bal = inc - exp;
+      $("kpiIn").textContent = fmtBRL(inc);
+      $("kpiOut").textContent = fmtBRL(exp);
+      $("kpiBal").textContent = fmtBRL(bal);
+      $("kpiBal").className = bal >= 0 ? "ok" : "bad";
+
+      if (!db.txs.length) { $("txList").innerHTML = '<div class="empty">Nenhum lançamento ainda.</div>'; return; }
+      $("txList").innerHTML = db.txs.map(t => `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <strong>${esc(t.desc || "Lançamento")}</strong>
+              <div class="meta">${esc(t.date)}</div>
+            </div>
+            <strong class="${t.type === "income" ? "ok" : "bad"}">
+              ${t.type === "income" ? "+" : "-"} ${fmtBRL(t.amount)}
+            </strong>
+          </div>
+          <div class="row"><button class="danger" onclick="delTx('${t.id}')">Remover</button></div>
         </div>
       `).join("");
     }
 
-    window.editNote = function(id) {
-      const n = notes.find(x => x.id === id);
-      if (!n) return;
-      editingId = n.id;
-      noteTitle.value = n.title;
-      noteBody.value = n.body;
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    window.delTx = id => {
+      db.txs = db.txs.filter(x => x.id !== id);
+      saveDB(); renderFinance(); setStatus("Lançamento removido.");
     };
 
-    document.getElementById("saveNoteBtn").addEventListener("click", () => {
-      const title = noteTitle.value.trim();
-      const body = noteBody.value.trim();
-      if (!title && !body) return;
-      if (editingId) {
-        const n = notes.find(x => x.id === editingId);
-        if (n) { n.title = title; n.body = body; n.updatedAt = Date.now(); }
-        editingId = null;
-      } else {
-        notes.unshift({ id: String(Date.now()), title, body, updatedAt: Date.now() });
+    $("saveTxBtn").addEventListener("click", () => {
+      const desc = $("txDesc").value.trim();
+      const type = $("txType").value;
+      const amount = parseFloat($("txAmount").value);
+      const date = $("txDate").value || todayStr();
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      db.txs.unshift({ id: String(Date.now()), desc, type, amount, date });
+      saveDB();
+      $("txDesc").value = ""; $("txAmount").value = "";
+      renderFinance(); setStatus("Lançamento salvo.");
+    });
+
+    // Calendário
+    function renderCalendar() {
+      const y = calRef.getFullYear(), m = calRef.getMonth();
+      $("monthLabel").textContent = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      $("calDow").innerHTML = ["D","S","T","Q","Q","S","S"].map(d => `<div class="cal-dow">${d}</div>`).join("");
+
+      const firstDow = new Date(y, m, 1).getDay();
+      const totalDays = new Date(y, m + 1, 0).getDate();
+      const activeDates = new Set([
+        ...db.notes.map(n => n.date),
+        ...db.txs.map(t => t.date)
+      ]);
+
+      let cells = Array(firstDow).fill("<div></div>");
+      for (let d = 1; d <= totalDays; d++) {
+        const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        const cls = [
+          "cal-day",
+          activeDates.has(iso) ? "has-dot" : "",
+          iso === selectedDay ? "selected" : ""
+        ].filter(Boolean).join(" ");
+        cells.push(`<button class="${cls}" onclick="pickDay('${iso}')">${d}</button>`);
       }
-      saveNotes();
-      noteTitle.value = "";
-      noteBody.value = "";
-      renderNotes();
-    });
-
-    document.getElementById("clearEditorBtn").addEventListener("click", () => {
-      editingId = null;
-      noteTitle.value = "";
-      noteBody.value = "";
-    });
-    searchInput.addEventListener("input", renderNotes);
-
-    // Ajustes
-    const modeSelect = document.getElementById("modeSelect");
-    const endpointInput = document.getElementById("endpointInput");
-    const modelInput = document.getElementById("modelInput");
-    modeSelect.value = cfg.mode || "notes_only";
-    endpointInput.value = cfg.endpoint || "";
-    modelInput.value = cfg.model || "";
-
-    document.getElementById("saveCfgBtn").addEventListener("click", () => {
-      cfg = {
-        mode: modeSelect.value,
-        endpoint: endpointInput.value.trim(),
-        model: modelInput.value.trim()
-      };
-      localStorage.setItem(KEY_CFG, JSON.stringify(cfg));
-      document.getElementById("cfgStatus").textContent = "Salvo no aparelho.";
-    });
-
-    // Pesquisa + IA local
-    function searchNotes(query) {
-      const terms = query.toLowerCase().split(/\W+/).filter(t => t.length > 2);
-      if (!terms.length) return [];
-      return notes
-        .map(n => {
-          const hay = (n.title + " " + n.body).toLowerCase();
-          const score = terms.reduce((acc, t) => acc + (hay.includes(t) ? 1 : 0), 0);
-          return { n, score };
-        })
-        .filter(x => x.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3)
-        .map(x => x.n);
+      $("calDays").innerHTML = cells.join("");
+      renderDaySummary();
     }
 
-    function renderChat() {
-      const box = document.getElementById("chatBox");
-      box.innerHTML = history.map(m => `<div class="msg ${m.role}">${esc(m.text)}</div>`).join("");
-      box.scrollTop = box.scrollHeight;
+    window.pickDay = iso => { selectedDay = iso; renderCalendar(); };
+    $("prevMonth").addEventListener("click", () => { calRef.setMonth(calRef.getMonth() - 1); renderCalendar(); });
+    $("nextMonth").addEventListener("click", () => { calRef.setMonth(calRef.getMonth() + 1); renderCalendar(); });
+
+    function renderDaySummary() {
+      $("selectedDateLabel").textContent = `Dia ${selectedDay}`;
+      const dayNotes = db.notes.filter(n => n.date === selectedDay);
+      const dayTxs = db.txs.filter(t => t.date === selectedDay);
+      const lines = [
+        ...dayNotes.map(n => `• Nota [${n.cat}]: ${n.title || "Sem título"}`),
+        ...dayTxs.map(t => `• ${t.type === "income" ? "Entrada" : "Gasto"}: ${t.desc || "Item"} (${fmtBRL(t.amount)})`)
+      ];
+      $("daySummary").innerHTML = lines.length
+        ? `<div class="body-text">${esc(lines.join("\n"))}</div>`
+        : '<div class="meta">Nada registrado nesse dia.</div>';
     }
 
-    function isLoopback(url) {
+    // Insights locais
+    function renderInsights() {
+      const byCat = {};
+      db.notes.forEach(n => { byCat[n.cat || "Geral"] = (byCat[n.cat || "Geral"] || 0) + 1; });
+      const topCat = Object.entries(byCat).sort((a,b) => b[1]-a[1])[0];
+
+      const inc = db.txs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const exp = db.txs.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const topExp = [...db.txs].filter(t => t.type === "expense").sort((a,b) => b.amount-a.amount)[0];
+
+      const tips = [
+        `Você tem ${db.notes.length} nota(s) salva(s).${topCat ? ` Foco principal: ${topCat[0]} (${topCat[1]}).` : ""}`,
+        `Balanço atual: ${fmtBRL(inc - exp)} (${fmtBRL(inc)} entradas / ${fmtBRL(exp)} gastos).`,
+        topExp ? `Maior gasto registrado: ${topExp.desc || "Item"} (${fmtBRL(topExp.amount)}).` : "Sem gastos lançados ainda para comparar.",
+        "Dica de estudo: registre uma nota curta ao fim do dia e baixe o backup .json toda semana."
+      ];
+
+      $("insightsBox").innerHTML = tips.map(t => `<div class="card"><div class="body-text">${esc(t)}</div></div>`).join("");
+    }
+
+    // Backup
+    $("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `caderno-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("Backup baixado.");
+    });
+
+    $("copyBtn").addEventListener("click", async () => {
       try {
-        const u = new URL(url);
-        return u.hostname === "127.0.0.1" || u.hostname === "localhost";
-      } catch (_) { return false; }
-    }
+        await navigator.clipboard.writeText(JSON.stringify(db, null, 2));
+        setStatus("JSON copiado.");
+      } catch (_) { setStatus("Não deu pra copiar aqui."); }
+    });
 
-    async function askLocalAI(prompt) {
-      const hits = searchNotes(prompt);
-      const contextNotes = hits.map(h => `- ${h.title}: ${h.body}`).join("\n");
+    const importFile = $("importFile");
+    $("importBtn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.txs)) {
+          db = parsed;
+          saveDB();
+          renderNotes(); renderFinance(); renderCalendar(); renderInsights();
+          setStatus("Backup restaurado.");
+        }
+      } catch (_) { setStatus("Arquivo inválido."); }
+      importFile.value = "";
+    });
 
-      if (cfg.mode === "local_llm" && isLoopback(cfg.endpoint)) {
-        try {
-          const res = await fetch(cfg.endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              model: cfg.model || "local-model",
-              messages: [
-                { role: "system", content: "Responda em português, claro e direto, sobre estudos, cultura e temas gerais. Use as notas do usuário como contexto quando fizer sentido." },
-                ...(contextNotes ? [{ role: "system", content: "Notas relevantes:\n" + contextNotes }] : []),
-                { role: "user", content: prompt }
-              ]
-            })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const reply = data?.choices?.[0]?.message?.content?.trim();
-            if (reply) return reply;
-          }
-        } catch (_) {}
-      }
-
-      if (hits.length) {
-        return "Encontrei nas suas notas:\n" + hits.map(h => `• ${h.title || "Sem título"}: ${h.body}`).join("\n");
-      }
-      return "Não achei nada disso nas suas notas. Salve um resumo na aba Notas ou ligue um runtime local em Ajustes para respostas abertas.";
-    }
-
-    async function sendQuery() {
-      const input = document.getElementById("aiInput");
-      const q = input.value.trim();
-      if (!q) return;
-      input.value = "";
-      history.push({ role: "user", text: q });
-      renderChat();
-      const ans = await askLocalAI(q);
-      history.push({ role: "ai", text: ans });
-      renderChat();
-    }
-
-    document.getElementById("sendAiBtn").addEventListener("click", sendQuery);
-    document.getElementById("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") sendQuery(); });
-
+    renderChips();
     renderNotes();
   </script>
 </body>
