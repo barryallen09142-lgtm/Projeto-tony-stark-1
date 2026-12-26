@@ -1,6 +1,6 @@
 {
-  "name": "Caderno",
-  "short_name": "Caderno",
+  "name": "EasyNotes",
+  "short_name": "EasyNotes",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#09090b",
