@@ -2,151 +2,219 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
   <title>Caderno Pessoal</title>
   <style>
     :root {
-      --bg: #000000;
-      --surface: #121214;
-      --surface-2: #1c1c20;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #09090b;
+      --surface: #141418;
+      --surface-2: #1f1f26;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
       --accent: #f59e0b;
       --accent-text: #111827;
       --ok: #34d399;
       --bad: #f87171;
-      --border: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.1);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 10px 78px; }
-    .wrap { max-width: 720px; margin: 0 auto; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 12px; }
 
+    /* Topo */
     .top-fixed {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(0, 0, 0, 0.96);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 0 6px;
-      margin-bottom: 10px;
+      background: rgba(9, 9, 11, 0.94); backdrop-filter: blur(8px);
+      padding: 12px 12px 8px; border-bottom: 1px solid var(--border);
     }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .hdr-left { display: flex; align-items: center; gap: 8px; }
-    .menu-btn { width: 36px; height: 36px; display: grid; place-items: center; font-size: 1.05rem; padding: 0; }
-    .status { font-size: 0.75rem; color: var(--accent); margin-top: 4px; min-height: 15px; text-align: center; }
-
-    /* Drawer */
-    .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 40; display: none; }
-    .backdrop.open { display: block; }
-    aside.drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 285px; max-width: 86vw;
-      background: var(--surface); border-right: 1px solid var(--border);
-      z-index: 50; padding: 14px 12px; overflow-y: auto;
-      transform: translateX(-100%); transition: transform 0.2s ease;
-    }
-    aside.drawer.open { transform: translateX(0); }
-    .drawer-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .drawer-sec { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 0 5px; display: flex; justify-content: space-between; align-items: center; }
-    .drawer-item {
-      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-      border-radius: 9px; padding: 8px 10px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
-    }
-    .drawer-item.active { background: var(--surface-2); border-color: var(--border); color: var(--accent); }
-    .drawer-help { font-size: 0.72rem; color: var(--muted); line-height: 1.35; margin-top: 8px; }
+    header { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hdr-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hdr-sub { font-size: 0.72rem; color: var(--muted); }
+    .status { font-size: 0.74rem; color: var(--accent); text-align: center; min-height: 14px; margin-top: 4px; }
 
     input, textarea, select {
       width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.86rem;
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font-size: 0.88rem; outline: none;
     }
     button {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 7px 10px; font-weight: 600; cursor: pointer; font-size: 0.82rem;
+      border-radius: 12px; padding: 8px 12px; font-weight: 600; cursor: pointer; font-size: 0.82rem;
     }
     button.primary { background: var(--accent); color: var(--accent-text); border: none; }
     button.danger { color: var(--bad); }
     button.ok-btn { color: var(--ok); }
     button.chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin: 0 auto 8px; }
-    .center-box { max-width: 680px; margin: 0 auto; }
-    .row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
+    .view { display: none; padding-top: 10px; }
+    .view.active { display: block; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+    .row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
     .row > * { flex: 1; min-width: 0; }
-    .tx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-    .tx-full { grid-column: 1 / -1; }
-    .scroll-feed { max-height: 66vh; overflow-y: auto; padding-right: 2px; margin-top: 6px; }
+    .empty { text-align: center; color: var(--muted); padding: 36px 12px; font-size: 0.86rem; grid-column: 1 / -1; }
 
-    /* Cartões de notas com cor */
+    /* Grade 2 colunas de Notas (Estilo Mind Notes) */
+    .search-bar { margin-bottom: 10px; }
+    .notes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
     .note-card {
-      border-radius: 11px; padding: 10px 12px; margin-top: 7px;
-      color: #111827; border: 1px solid rgba(0,0,0,0.12); cursor: pointer;
+      border-radius: 16px; padding: 12px; color: #18181b;
+      border: 1px solid rgba(255,255,255,0.14); cursor: pointer;
+      display: flex; flex-direction: column; gap: 6px; position: relative;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
     }
-    .note-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .note-title { font-weight: 700; font-size: 0.92rem; }
-    .note-icons { display: flex; gap: 6px; font-size: 0.82rem; opacity: 0.85; }
-    .note-preview { margin-top: 4px; font-size: 0.82rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .note-date { margin-top: 6px; font-size: 0.7rem; text-align: right; opacity: 0.75; }
+    .note-card.dark-theme { color: #f4f4f5; border-color: rgba(255,255,255,0.18); }
+    .note-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+    .note-card-title { font-weight: 800; font-size: 0.92rem; line-height: 1.2; word-break: break-word; }
+    .note-pin { font-size: 0.85rem; }
+    .note-card-body {
+      font-size: 0.78rem; opacity: 0.85; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+      word-break: break-word;
+    }
+    .note-card-thumb { width: 100%; border-radius: 8px; max-height: 90px; object-fit: contain; background: rgba(255,255,255,0.5); }
+    .note-card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; opacity: 0.7; margin-top: 2px; }
+    .chk-preview { display: flex; align-items: center; gap: 4px; font-size: 0.74rem; }
 
-    /* Botão flutuante + */
-    .fab {
-      position: fixed; right: 18px; bottom: 18px; z-index: 25;
-      width: 54px; height: 54px; border-radius: 50%;
-      background: var(--accent); color: var(--accent-text); border: none;
-      font-size: 1.6rem; display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    /* Grade de Categorias (Cadernos com capa) */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+    .cat-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .cat-cover {
+      width: 100%; aspect-ratio: 3 / 4; border-radius: 8px 14px 14px 8px;
+      border-left: 7px solid rgba(0,0,0,0.35);
+      display: grid; place-items: center; position: relative;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+      color: #fff; font-weight: 700; font-size: 0.8rem;
+    }
+    .cat-cover.add-cover {
+      background: var(--surface-2); border: 2px dashed var(--border);
+      color: var(--accent); font-size: 1.8rem; box-shadow: none;
+    }
+    .cat-count {
+      position: absolute; bottom: 6px; right: 7px; font-size: 0.65rem;
+      background: rgba(0,0,0,0.5); color: #fff; padding: 1px 6px; border-radius: 999px;
+    }
+    .cat-label { font-size: 0.78rem; color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    /* Barra de navegação inferior */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(18, 18, 22, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      height: 64px; display: grid; grid-template-columns: 1fr 1fr 68px 1fr 1fr;
+      align-items: center; padding: 0 6px;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.68rem; font-weight: 600; padding: 4px 0;
+    }
+    .nav-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-fab {
+      width: 50px; height: 50px; border-radius: 50%; margin: -18px auto 0;
+      background: var(--accent); color: var(--accent-text); border: 4px solid var(--bg);
+      font-size: 1.65rem; display: grid; place-items: center; padding: 0;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
     }
 
-    /* Editor em tela cheia */
+    /* Editor de Texto Rico + Checklist + Desenho */
     .editor-modal {
-      position: fixed; inset: 0; z-index: 60; background: #ffffff; color: #111827;
+      position: fixed; inset: 0; z-index: 70; background: #fffbeb; color: #18181b;
       display: none; flex-direction: column;
     }
     .editor-modal.open { display: flex; }
+    .editor-modal.dark-theme { color: #f4f4f5; }
     .ed-bar {
-      background: #1f2937; color: #f9fafb; padding: 8px 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative;
+      padding: 10px 10px 8px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(0,0,0,0.08); background: rgba(0,0,0,0.04);
     }
-    .ed-bar button { background: transparent; border: none; color: #f9fafb; font-size: 0.95rem; padding: 6px 8px; }
-    .ed-meta-sub { font-size: 0.7rem; color: #cbd5e1; }
-    .ed-body-wrap { flex: 1; display: flex; overflow: hidden; }
-    .ed-main { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .ed-bar button { background: transparent; border: none; color: inherit; font-size: 1.05rem; padding: 6px 8px; }
+    .ed-meta-row {
+      padding: 6px 14px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.74rem; opacity: 0.75;
+    }
+    .ed-meta-row select {
+      width: auto; padding: 3px 8px; font-size: 0.74rem; border-radius: 8px;
+      background: rgba(0,0,0,0.08); color: inherit; border: none;
+    }
+    .ed-scroll { flex: 1; overflow-y: auto; padding: 6px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
     .ed-title {
-      width: 100%; border: 1px solid rgba(0,0,0,0.18); border-radius: 8px;
-      padding: 8px 10px; font-size: 1rem; font-weight: 700; background: rgba(255,255,255,0.78); color: #111827;
+      width: 100%; border: none; background: transparent; color: inherit;
+      font-size: 1.25rem; font-weight: 800; padding: 4px 0;
     }
-    .ed-text {
-      flex: 1; width: 100%; border: none; background: transparent; color: #111827;
-      resize: none; outline: none; line-height: 1.45;
+    .ed-rich {
+      min-height: 180px; outline: none; font-size: 15px; line-height: 1.55;
+      color: inherit; word-break: break-word;
     }
-    .palette-rail {
-      width: 34px; display: flex; flex-direction: column; gap: 4px; padding: 6px 4px;
-      background: rgba(0,0,0,0.08);
+    .ed-rich:empty::before { content: attr(data-placeholder); opacity: 0.45; }
+
+    /* Checklist */
+    .ed-checks { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .chk-row { display: flex; align-items: center; gap: 8px; }
+    .chk-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+    .chk-row input[type="text"] {
+      flex: 1; border: none; border-bottom: 1px dashed rgba(128,128,128,0.35);
+      border-radius: 0; background: transparent; color: inherit; padding: 4px 2px;
     }
-    .swatch { flex: 1; border-radius: 4px; border: 1px solid rgba(0,0,0,0.25); cursor: pointer; padding: 0; }
+    .chk-row.done input[type="text"] { text-decoration: line-through; opacity: 0.55; }
+    .chk-del { background: transparent; border: none; color: inherit; opacity: 0.5; padding: 2px 6px; }
+
+    /* Desenho */
+    .draw-box {
+      border: 1px dashed rgba(128,128,128,0.45); border-radius: 12px;
+      background: #ffffff; overflow: hidden; margin-top: 6px; display: none;
+    }
+    .draw-box.open { display: block; }
+    canvas#drawCanvas { width: 100%; height: 220px; touch-action: none; display: block; }
+    .draw-tools { display: flex; gap: 6px; padding: 6px; background: #f4f4f5; align-items: center; }
+    .draw-tools button { padding: 4px 8px; font-size: 0.74rem; color: #18181b; background: #e4e4e7; border: none; }
+
+    /* Barra de formatação inferior do editor */
+    .ed-toolbar {
+      background: rgba(20, 20, 24, 0.96); color: #f4f4f5;
+      padding: 8px 10px; display: flex; align-items: center; justify-content: space-around; gap: 4px;
+    }
+    .ed-toolbar button {
+      background: transparent; border: none; color: #f4f4f5; font-size: 0.95rem;
+      padding: 6px 8px; border-radius: 8px;
+    }
+    .ed-toolbar button.active { background: rgba(245, 158, 11, 0.25); color: var(--accent); }
+    .ed-subpanel {
+      background: #18181b; color: #f4f4f5; padding: 10px 12px;
+      display: none; flex-direction: column; gap: 8px; border-top: 1px solid var(--border);
+    }
+    .ed-subpanel.open { display: flex; }
+    .swatch-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .swatch {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.25); cursor: pointer; padding: 0;
+    }
+
     .ed-menu {
-      position: fixed; top: 52px; right: 10px; z-index: 70; width: 215px;
-      background: #1f2937; color: #f9fafb; border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.35); display: none; overflow: hidden;
+      position: fixed; top: 52px; right: 12px; z-index: 80; width: 210px;
+      background: #18181b; color: #f4f4f5; border-radius: 12px;
+      border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: none; overflow: hidden;
     }
     .ed-menu.open { display: block; }
     .ed-menu button {
       width: 100%; text-align: left; background: transparent; border: none;
-      border-bottom: 1px solid rgba(255,255,255,0.08); border-radius: 0; padding: 10px 12px; color: #f9fafb;
-    }
-    .ed-save-fab {
-      position: fixed; right: 48px; bottom: 18px; z-index: 65;
-      width: 50px; height: 50px; border-radius: 50%; background: #1f2937; color: #fff;
-      border: none; font-size: 1.2rem; display: grid; place-items: center;
+      border-bottom: 1px solid var(--border); border-radius: 0; padding: 11px 14px; color: #f4f4f5;
     }
 
     /* Contas & Calendário */
     .month-bar { display: grid; grid-template-columns: 40px 1fr 40px; gap: 6px; align-items: center; }
-    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; text-align: center; }
-    .kpi span { display: block; font-size: 0.69rem; color: var(--muted); }
-    .kpi strong { font-size: 0.92rem; margin-top: 2px; display: block; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .kpi span { display: block; font-size: 0.7rem; color: var(--muted); }
+    .kpi strong { font-size: 0.95rem; margin-top: 2px; display: block; }
     .ok { color: var(--ok); } .bad { color: var(--bad); }
+    .tx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tx-full { grid-column: 1 / -1; }
     .donut-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .donut-legend { flex: 1; display: grid; gap: 5px; font-size: 0.8rem; }
     .legend-item { display: flex; justify-content: space-between; align-items: center; }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 7px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 8px; }
     .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
     .badge { font-size: 0.68rem; color: var(--accent); background: var(--surface-2); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     .badge.paid { color: var(--ok); } .badge.pending { color: var(--accent); }
@@ -155,197 +223,249 @@
     .cal-nav { display: flex; gap: 4px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .cal-dow { font-size: 0.68rem; color: var(--muted); padding: 2px 0; }
-    .cal-day { background: var(--surface-2); border: 1px solid transparent; border-radius: 8px; padding: 6px 2px; font-size: 0.78rem; position: relative; }
+    .cal-day { background: var(--surface-2); border: 1px solid transparent; border-radius: 8px; padding: 7px 2px; font-size: 0.8rem; position: relative; }
     .cal-day.holiday { color: var(--accent); }
     .cal-day.has-dot::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ok); position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); }
     .cal-day.selected { border-color: var(--accent); background: #261e0d; }
-    .view { display: none; } .view.active { display: block; }
-    .empty { text-align: center; color: var(--muted); padding: 22px 10px; font-size: 0.84rem; }
+    .menu-tile {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 14px; margin-bottom: 8px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border); font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
-  <div class="backdrop" id="backdrop"></div>
-  <aside class="drawer" id="drawer">
-    <div class="drawer-title">
-      <span>Pastas</span>
-      <button id="closeDrawer">✕</button>
-    </div>
-
-    <button class="drawer-item active" data-folder="__all"><span>Início</span><span>⌂</span></button>
-    <button class="drawer-item" data-folder="__fav"><span>Meus Favoritos</span><span>★</span></button>
-
-    <div class="drawer-sec">
-      <span>Pastas</span>
-      <button id="addFolderBtn" style="padding:2px 8px; font-size:0.74rem;">+ Nova pasta</button>
-    </div>
-    <div id="drawerFolders"></div>
-
-    <button class="drawer-item" data-folder="__trash"><span>Lixeira</span><span>🗑</span></button>
-
-    <div class="drawer-sec">Ferramentas</div>
-    <button class="drawer-item" data-view="view-finance"><span>Contas</span><span>R$</span></button>
-    <button class="drawer-item" data-view="view-calendar"><span>Calendário</span><span>▦</span></button>
-    <button class="drawer-item" data-view="view-insights"><span>Insights</span><span>✦</span></button>
-
-    <div class="drawer-sec">Backup local</div>
-    <button class="drawer-item" id="downloadBtn"><span>Baixar backup (.json)</span><span>↓</span></button>
-    <button class="drawer-item" id="importBtn"><span>Restaurar backup</span><span>↑</span></button>
-    <input id="importFile" type="file" accept="application/json,.json" hidden />
-    <p class="drawer-help"><strong>Restaurar</strong> recupera um backup <code>.json</code> salvo antes no aparelho.</p>
-  </aside>
+  <div class="top-fixed">
+    <header>
+      <div>
+        <div class="hdr-title" id="pageTitle">Caderno</div>
+        <div class="hdr-sub" id="pageSub"></div>
+      </div>
+      <button id="hdrAction" style="display:none; font-size:0.76rem;"></button>
+    </header>
+    <div class="status" id="status"></div>
+  </div>
 
   <div class="wrap">
-    <div class="top-fixed">
-      <header>
-        <div class="hdr-left">
-          <button class="menu-btn" id="openDrawer" aria-label="Abrir menu">☰</button>
-          <div>
-            <h1 id="pageTitle" style="font-size:1.05rem;">Início</h1>
-            <div id="pageSub" style="font-size:0.7rem; color:var(--muted);">Offline · localStorage</div>
-          </div>
-        </div>
-        <button id="emptyTrashBtn" style="display:none; color:var(--bad);">Esvaziar</button>
-      </header>
-      <div class="status" id="status"></div>
-    </div>
-
+    <!-- NOTAS -->
     <section id="view-notes" class="view active">
-      <div class="center-box">
+      <div class="search-bar">
         <input id="searchNotes" type="search" placeholder="Pesquisar notas..." />
-        <div id="notesList" class="scroll-feed"></div>
       </div>
-      <button class="fab" id="fabNewNote" title="Nova nota">+</button>
+      <div class="notes-grid" id="notesGrid"></div>
     </section>
 
-    <section id="view-finance" class="view">
-      <div class="center-box">
-        <div class="panel">
-          <div class="month-bar">
-            <button id="prevFinMonth">‹</button>
-            <input id="finMonth" type="month" />
-            <button id="nextFinMonth">›</button>
-          </div>
-          <div class="meta" id="finMonthInfo" style="text-align:center;">Apenas lançamentos deste mês entram no cálculo.</div>
-        </div>
-        <div class="grid-4">
-          <div class="kpi"><span>Entradas (mês)</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
-          <div class="kpi"><span>Gastos pagos</span><strong class="bad" id="kpiPaidOut">R$ 0,00</strong></div>
-          <div class="kpi"><span>Saldo (pagos)</span><strong id="kpiBal">R$ 0,00</strong></div>
-          <div class="kpi"><span>Saldo previsto</span><strong id="kpiForecast">R$ 0,00</strong></div>
-        </div>
-        <div class="panel">
-          <strong style="display:block; margin-bottom:6px; font-size:0.86rem;">Estatística</strong>
-          <div class="donut-wrap">
-            <svg width="92" height="92" viewBox="0 0 126 126" style="flex-shrink:0;">
-              <circle cx="63" cy="63" r="46" fill="none" stroke="#27272a" stroke-width="16" />
-              <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
-              <circle id="donutPending" cx="63" cy="63" r="46" fill="none" stroke="#f59e0b" stroke-width="16" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
-              <text id="donutCenter" x="63" y="68" text-anchor="middle" fill="#f3f4f6" font-size="16" font-weight="700">0%</text>
-            </svg>
-            <div class="donut-legend">
-              <div class="legend-item"><span><i class="dot" style="background:#f87171;"></i>Pagos</span><strong id="legPaid">R$ 0,00</strong></div>
-              <div class="legend-item"><span><i class="dot" style="background:#f59e0b;"></i>Pendentes</span><strong id="legPending">R$ 0,00</strong></div>
-              <div class="legend-item"><span style="color:var(--muted);">Total</span><strong id="legTotal">R$ 0,00</strong></div>
-            </div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="tx-grid" style="margin-top:0;">
-            <input id="txDesc" class="tx-full" type="text" placeholder="Descrição (ex.: Internet, Mercado)" />
-            <select id="txType"><option value="expense">Gasto / Conta</option><option value="income">Entrada</option></select>
-            <select id="txStatus"><option value="pending">Pendente</option><option value="paid">Pago</option></select>
-            <input id="txAmount" type="number" step="0.01" placeholder="Valor" />
-            <input id="txDate" type="date" />
-          </div>
-          <div class="row"><button class="primary" id="saveTxBtn">Adicionar lançamento</button></div>
-        </div>
-        <div class="row" style="margin-bottom:6px;">
-          <button class="chip active" data-txfilter="all">Histórico</button>
-          <button class="chip" data-txfilter="pending">Pendentes</button>
-          <button class="chip" data-txfilter="paid">Pagos</button>
-        </div>
-        <div id="txList" class="scroll-feed"></div>
+    <!-- CATEGORIA -->
+    <section id="view-categories" class="view">
+      <div class="cat-grid" id="catGrid"></div>
+      <div class="panel" style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;" onclick="openCategory('__all')">
+        <span>Todas as notas</span>
+        <strong id="allNotesCount">0</strong>
+      </div>
+      <div class="panel" style="display:flex; justify-content:space-between; align-items:center;" onclick="openCategory('__trash')">
+        <span>Lixeira</span>
+        <strong id="trashNotesCount">0</strong>
       </div>
     </section>
 
+    <!-- CALENDÁRIO -->
     <section id="view-calendar" class="view">
-      <div class="center-box">
-        <div class="panel">
-          <div class="cal-head">
-            <div class="cal-nav"><button id="prevYear">«</button><button id="prevMonth">‹</button></div>
-            <strong id="monthLabel" style="font-size:0.9rem;"></strong>
-            <div class="cal-nav"><button id="nextMonth">›</button><button id="nextYear">»</button></div>
-          </div>
-          <div class="cal-grid" id="calDow"></div>
-          <div class="cal-grid" id="calDays" style="margin-top:4px;"></div>
+      <div class="panel">
+        <div class="cal-head">
+          <div class="cal-nav"><button id="prevYear">«</button><button id="prevMonth">‹</button></div>
+          <strong id="monthLabel" style="font-size:0.9rem;"></strong>
+          <div class="cal-nav"><button id="nextMonth">›</button><button id="nextYear">»</button></div>
         </div>
-        <div class="panel">
-          <strong id="selectedDateLabel" style="display:block; text-align:center; font-size:0.9rem;">Dia selecionado</strong>
-          <div id="holidayBox" class="meta" style="text-align:center;"></div>
-          <div id="dayFinanceBox" class="meta" style="text-align:center;"></div>
-          <div id="daySummary" style="margin-top:6px;"></div>
-          <div class="row" style="margin-top:8px;">
-            <input id="customHolidayInput" type="text" placeholder="Feriado ou evento neste dia" />
-            <button id="saveHolidayBtn">Salvar</button>
-          </div>
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calDays" style="margin-top:4px;"></div>
+      </div>
+      <div class="panel">
+        <strong id="selectedDateLabel" style="display:block; text-align:center; font-size:0.9rem;">Dia selecionado</strong>
+        <div id="holidayBox" class="meta" style="text-align:center;"></div>
+        <div id="dayFinanceBox" class="meta" style="text-align:center;"></div>
+        <div id="daySummary" style="margin-top:6px;"></div>
+        <div class="row">
+          <input id="customHolidayInput" type="text" placeholder="Feriado ou evento neste dia" />
+          <button id="saveHolidayBtn">Salvar</button>
         </div>
       </div>
     </section>
 
+    <!-- MEU (CONTAS + INSIGHTS + BACKUP) -->
+    <section id="view-me" class="view">
+      <button class="menu-tile" onclick="showView('view-finance')"><span>Contas e Finanças</span><span>R$ ›</span></button>
+      <button class="menu-tile" onclick="showView('view-insights')"><span>Resumo e Estatísticas</span><span>✦ ›</span></button>
+      <button class="menu-tile" id="downloadBtn"><span>Baixar backup (.json)</span><span>↓</span></button>
+      <button class="menu-tile" id="importBtn"><span>Restaurar backup (.json)</span><span>↑</span></button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden />
+      <div class="meta" style="text-align:center; margin-top:8px;">
+        <strong>Restaurar</strong> recupera um arquivo <code>.json</code> salvo antes neste aparelho.
+      </div>
+    </section>
+
+    <!-- CONTAS -->
+    <section id="view-finance" class="view">
+      <div class="panel">
+        <div class="month-bar">
+          <button id="prevFinMonth">‹</button>
+          <input id="finMonth" type="month" />
+          <button id="nextFinMonth">›</button>
+        </div>
+        <div class="meta" id="finMonthInfo" style="text-align:center;">Apenas lançamentos deste mês entram no cálculo.</div>
+      </div>
+      <div class="grid-4">
+        <div class="kpi"><span>Entradas (mês)</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
+        <div class="kpi"><span>Gastos pagos</span><strong class="bad" id="kpiPaidOut">R$ 0,00</strong></div>
+        <div class="kpi"><span>Saldo (pagos)</span><strong id="kpiBal">R$ 0,00</strong></div>
+        <div class="kpi"><span>Saldo previsto</span><strong id="kpiForecast">R$ 0,00</strong></div>
+      </div>
+      <div class="panel">
+        <strong style="display:block; margin-bottom:6px; font-size:0.86rem;">Estatística</strong>
+        <div class="donut-wrap">
+          <svg width="92" height="92" viewBox="0 0 126 126" style="flex-shrink:0;">
+            <circle cx="63" cy="63" r="46" fill="none" stroke="#27272a" stroke-width="16" />
+            <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+            <circle id="donutPending" cx="63" cy="63" r="46" fill="none" stroke="#f59e0b" stroke-width="16" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+            <text id="donutCenter" x="63" y="68" text-anchor="middle" fill="#f3f4f6" font-size="16" font-weight="700">0%</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><span><i class="dot" style="background:#f87171;"></i>Pagos</span><strong id="legPaid">R$ 0,00</strong></div>
+            <div class="legend-item"><span><i class="dot" style="background:#f59e0b;"></i>Pendentes</span><strong id="legPending">R$ 0,00</strong></div>
+            <div class="legend-item"><span style="color:var(--muted);">Total</span><strong id="legTotal">R$ 0,00</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="tx-grid">
+          <input id="txDesc" class="tx-full" type="text" placeholder="Descrição (ex.: Internet, Mercado)" />
+          <select id="txType"><option value="expense">Gasto / Conta</option><option value="income">Entrada</option></select>
+          <select id="txStatus"><option value="pending">Pendente</option><option value="paid">Pago</option></select>
+          <input id="txAmount" type="number" step="0.01" placeholder="Valor" />
+          <input id="txDate" type="date" />
+        </div>
+        <div class="row"><button class="primary" id="saveTxBtn">Adicionar lançamento</button></div>
+      </div>
+      <div class="row" style="margin-bottom:6px;">
+        <button class="chip active" data-txfilter="all">Histórico</button>
+        <button class="chip" data-txfilter="pending">Pendentes</button>
+        <button class="chip" data-txfilter="paid">Pagos</button>
+      </div>
+      <div id="txList"></div>
+    </section>
+
+    <!-- INSIGHTS -->
     <section id="view-insights" class="view">
-      <div class="center-box" id="insightsBox"></div>
+      <div id="insightsBox"></div>
     </section>
   </div>
 
+  <!-- Navegação inferior -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-nav="view-notes"><span class="ico">▤</span><span>Notas</span></button>
+    <button class="nav-btn" data-nav="view-categories"><span class="ico">◫</span><span>Categoria</span></button>
+    <button class="nav-fab" id="fabNewNote" title="Nova nota">+</button>
+    <button class="nav-btn" data-nav="view-calendar"><span class="ico">▦</span><span>Calendário</span></button>
+    <button class="nav-btn" data-nav="view-me"><span class="ico">☺</span><span>Meu</span></button>
+  </nav>
+
+  <!-- Editor em tela cheia -->
   <div class="editor-modal" id="editorModal">
     <div class="ed-bar">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button id="edBack" aria-label="Voltar">←</button>
-        <div>
-          <div id="edDateLabel" style="font-size:0.86rem; font-weight:700;">Data e hora</div>
-          <div class="ed-meta-sub" id="edFolderLabel">Pasta: Geral</div>
-        </div>
+      <div style="display:flex; align-items:center; gap:2px;">
+        <button id="edBack" title="Salvar e voltar">←</button>
+        <button id="edUndo" title="Desfazer">↶</button>
+        <button id="edRedo" title="Refazer">↷</button>
       </div>
-      <div style="display:flex; align-items:center; gap:4px;">
-        <button id="edFavBtn" title="Favorito">☆</button>
-        <button id="edFontBtn" title="Tamanho da letra">A↕</button>
+      <div style="display:flex; align-items:center; gap:2px;">
+        <button id="edPinTop" title="Fixar nota">📌</button>
+        <button id="edSaveTop" title="Salvar">✓</button>
         <button id="edMenuBtn" title="Mais opções">⋮</button>
       </div>
     </div>
 
-    <div class="ed-menu" id="edMenu">
-      <button id="actUndo">Desfazer</button>
-      <button id="actRedo">Refazer</button>
-      <button id="actShare">Compartilhar</button>
-      <button id="actDuplicate">Duplicar</button>
-      <button id="actExport">Exportar para arquivo</button>
-      <button id="actPin">Definir senha</button>
-      <button id="actTrash" style="color:#fca5a5;">Excluir</button>
+    <div class="ed-meta-row">
+      <span id="edDateLabel">Hoje</span>
+      <select id="edFolderSelect"></select>
     </div>
 
-    <div class="ed-body-wrap" id="edSurface">
-      <div class="ed-main">
-        <input class="ed-title" id="edTitle" type="text" placeholder="Título da nota" />
-        <select id="edFolderSelect" style="background:rgba(255,255,255,0.82); color:#111827;"></select>
-        <textarea class="ed-text" id="edText" placeholder="Escreva aqui..."></textarea>
-      </div>
-      <div class="palette-rail" id="paletteRail"></div>
+    <div class="ed-menu" id="edMenu">
+      <button id="actShare">Compartilhar</button>
+      <button id="actDuplicate">Duplicar</button>
+      <button id="actExport">Exportar (.txt)</button>
+      <button id="actLock">Definir / remover senha</button>
+      <button id="actTrash" style="color:#fca5a5;">Mover para lixeira</button>
     </div>
-    <button class="ed-save-fab" id="edSaveBtn" title="Salvar">✓</button>
+
+    <div class="ed-scroll">
+      <input class="ed-title" id="edTitle" type="text" placeholder="Título" />
+      <div id="edRich" class="ed-rich" contenteditable="true" data-placeholder="Escreva sua nota aqui..."></div>
+
+      <div class="ed-checks" id="edChecks"></div>
+
+      <div class="draw-box" id="drawBox">
+        <canvas id="drawCanvas" width="600" height="220"></canvas>
+        <div class="draw-tools">
+          <button type="button" onclick="setPen('#18181b', 3)">Caneta</button>
+          <button type="button" onclick="setPen('#ef4444', 3)">Vermelha</button>
+          <button type="button" onclick="setPen('#2563eb', 3)">Azul</button>
+          <button type="button" onclick="setPen('#facc15', 10)">Marca-texto</button>
+          <button type="button" onclick="setPen('#ffffff', 16)">Borracha</button>
+          <button type="button" onclick="clearCanvas()" style="margin-left:auto;">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Painel de Estilo / Cor / Fundo -->
+    <div class="ed-subpanel" id="panelFont">
+      <div class="row" style="margin-top:0;">
+        <button type="button" onclick="fmt('bold')"><strong>B</strong> Negrito</button>
+        <button type="button" onclick="fmt('italic')"><em>I</em> Itálico</button>
+        <button type="button" onclick="fmt('underline')"><u>U</u> Subl.</button>
+      </div>
+      <div class="swatch-row" id="textColors"></div>
+      <div class="swatch-row" id="hiliteColors"></div>
+    </div>
+    <div class="ed-subpanel" id="panelBg">
+      <span style="font-size:0.74rem; color:var(--muted);">Plano de fundo da nota</span>
+      <div class="swatch-row" id="bgSwatches"></div>
+    </div>
+
+    <div class="ed-toolbar">
+      <button type="button" id="tbFont" title="Texto e cores">Aa</button>
+      <button type="button" onclick="fmt('insertUnorderedList')" title="Lista">•≡</button>
+      <button type="button" onclick="fmt('insertOrderedList')" title="Numerada">1≡</button>
+      <button type="button" id="tbCheck" title="Lista de verificação">☑</button>
+      <button type="button" id="tbDraw" title="Desenhar">✎</button>
+      <button type="button" id="tbBg" title="Plano de fundo">▦</button>
+    </div>
   </div>
 
   <script>
-    const KEY = "caderno_pessoal_v5";
-    const COLORS = ["#ffffff","#e5e7eb","#bfdbfe","#ddd6fe","#fde68a","#bbf7d0","#fed7aa","#fecdd3"];
+    const KEY = "caderno_pessoal_v6";
+    const BG_PALETTE = [
+      { bg: "#fffbeb", dark: false },
+      { bg: "#ffffff", dark: false },
+      { bg: "#e0f2fe", dark: false },
+      { bg: "#ede9fe", dark: false },
+      { bg: "#dcfce7", dark: false },
+      { bg: "#ffe4e6", dark: false },
+      { bg: "linear-gradient(135deg,#1e3a8a,#4c1d95)", dark: true },
+      { bg: "#18181b", dark: true }
+    ];
+    const COVER_COLORS = ["#1f2937", "#c4b5fd", "#fde68a", "#374151", "#0d9488", "#1e1b4b", "#93c5fd", "#fda4af"];
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const currentMonthStr = () => todayStr().slice(0, 7);
 
     let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
-      folders: ["Geral", "Compras", "Trabalho", "Estudo"],
+      folders: ["Trabalhar", "Pessoal", "Escola", "Geral", "Diário"],
       notes: [],
       txs: [],
       customHolidays: {}
     };
+    if (!Array.isArray(db.folders) || !db.folders.length) db.folders = ["Trabalhar", "Pessoal", "Escola", "Geral", "Diário"];
+    if (!Array.isArray(db.notes)) db.notes = [];
+    if (!Array.isArray(db.txs)) db.txs = [];
+    if (!db.customHolidays) db.customHolidays = {};
 
     let activeFolder = "__all";
     let txFilter = "all";
@@ -353,118 +473,291 @@
     let calRef = new Date();
     let selectedDay = todayStr();
 
-    let editingId = null, edColor = COLORS[2], edFav = false, edPin = "", edFontSize = 15;
-    let undoStack = [], redoStack = [];
-
+    // Estado do editor
+    let editingId = null, edBg = BG_PALETTE[0], edPinned = false, edPin = "", edChecks = [], edDrawing = "";
     const $ = id => document.getElementById(id);
     const fmtBRL = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
 
     function saveDB() { localStorage.setItem(KEY, JSON.stringify(db)); }
-    function setStatus(msg) { $("status").textContent = msg; clearTimeout(setStatus._t); setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 3000); }
+    function setStatus(msg) { $("status").textContent = msg; clearTimeout(setStatus._t); setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 2800); }
     function shiftMonth(ym, delta) { const [y,m]=ym.split("-").map(Number); const dt=new Date(y,(m-1)+delta,1); return dt.getFullYear()<2000?"2000-01":`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`; }
 
-    function openMenu() { $("drawer").classList.add("open"); $("backdrop").classList.add("open"); }
-    function closeMenu() { $("drawer").classList.remove("open"); $("backdrop").classList.remove("open"); }
-    $("openDrawer").onclick = openMenu; $("closeDrawer").onclick = closeMenu; $("backdrop").onclick = closeMenu;
-
-    function renderDrawerFolders() {
-      $("drawerFolders").innerHTML = db.folders.map(f => `<button class="drawer-item ${activeFolder===f?"active":""}" data-folder="${esc(f)}"><span>${esc(f)}</span><span>📁</span></button>`).join("");
-      document.querySelectorAll("[data-folder]").forEach(btn => {
-        btn.onclick = () => { activeFolder = btn.dataset.folder; showSection("view-notes"); renderDrawerFolders(); renderNotes(); closeMenu(); };
-      });
-    }
-
-    function showSection(viewId) {
+    function showView(viewId) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       $(viewId).classList.add("active");
-      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
-      $("emptyTrashBtn").style.display = (viewId === "view-notes" && activeFolder === "__trash") ? "inline-block" : "none";
+      document.querySelectorAll("[data-nav]").forEach(b => {
+        const isMeChild = (viewId === "view-finance" || viewId === "view-insights") && b.dataset.nav === "view-me";
+        b.classList.toggle("active", b.dataset.nav === viewId || isMeChild);
+      });
+
+      $("hdrAction").style.display = "none";
       if (viewId === "view-notes") {
-        const names = { __all: "Início", __fav: "Meus Favoritos", __trash: "Lixeira" };
+        const names = { __all: "Caderno", __trash: "Lixeira" };
         $("pageTitle").textContent = names[activeFolder] || activeFolder;
-        $("pageSub").textContent = "Notas · Offline";
-      } else if (viewId === "view-finance") { $("pageTitle").textContent = "Contas"; renderFinance(); }
-      else if (viewId === "view-calendar") { $("pageTitle").textContent = "Calendário"; $("pageSub").textContent = "2000+ · Feriados"; renderCalendar(); }
-      else if (viewId === "view-insights") { $("pageTitle").textContent = "Insights"; $("pageSub").textContent = "Resumo local"; renderInsights(); }
-      closeMenu();
+        $("pageSub").textContent = "";
+        if (activeFolder === "__trash") {
+          $("hdrAction").style.display = "inline-block";
+          $("hdrAction").textContent = "Esvaziar";
+          $("hdrAction").onclick = () => { db.notes = db.notes.filter(n => !n.trashed); saveDB(); renderNotes(); setStatus("Lixeira esvaziada."); };
+        }
+        renderNotes();
+      } else if (viewId === "view-categories") {
+        $("pageTitle").textContent = "Categoria";
+        $("pageSub").textContent = "";
+        renderCategories();
+      } else if (viewId === "view-calendar") {
+        $("pageTitle").textContent = "Calendário";
+        $("pageSub").textContent = "2000+ · Feriados";
+        renderCalendar();
+      } else if (viewId === "view-me") {
+        $("pageTitle").textContent = "Meu";
+        $("pageSub").textContent = "Contas, resumo e backup";
+      } else if (viewId === "view-finance") {
+        $("pageTitle").textContent = "Contas";
+        $("pageSub").textContent = `Mês ${activeFinMonth}`;
+        renderFinance();
+      } else if (viewId === "view-insights") {
+        $("pageTitle").textContent = "Insights";
+        $("pageSub").textContent = "Resumo local";
+        renderInsights();
+      }
     }
-    document.querySelectorAll("[data-view]").forEach(btn => btn.onclick = () => showSection(btn.dataset.view));
+    document.querySelectorAll("[data-nav]").forEach(btn => btn.onclick = () => showView(btn.dataset.nav));
 
-    $("addFolderBtn").onclick = () => {
-      const name = (prompt("Nome da nova pasta:") || "").trim();
-      if (name && !db.folders.includes(name)) { db.folders.push(name); saveDB(); renderDrawerFolders(); setStatus("Pasta criada."); }
-    };
-
+    // Notas em grade de 2 colunas
+    function stripHtml(html) { const d = document.createElement("div"); d.innerHTML = html || ""; return d.textContent || ""; }
     function renderNotes() {
       const q = $("searchNotes").value.trim().toLowerCase();
-      const list = db.notes.filter(n => {
-        if (activeFolder === "__trash") return !!n.trashed;
-        if (n.trashed) return false;
-        if (activeFolder === "__fav" && !n.fav) return false;
-        if (!activeFolder.startsWith("__") && n.folder !== activeFolder) return false;
-        return !q || (n.title + " " + n.body + " " + n.folder).toLowerCase().includes(q);
-      });
-      if (!list.length) { $("notesList").innerHTML = '<div class="empty">Nenhuma nota por aqui.</div>'; return; }
-      $("notesList").innerHTML = list.map(n => `
-        <article class="note-card" style="background:${n.color||COLORS[0]};" onclick="openNote('${n.id}')">
-          <div class="note-top"><div class="note-title">${esc(n.title||"Sem título")}</div><div class="note-icons">${n.pin?"🔒":""}${n.fav?"★":""}</div></div>
-          <div class="note-preview">${n.pin?"Nota protegida por senha":esc(n.body||"")}</div>
-          <div class="note-date">${esc(n.updatedLabel||"")}</div>
-        </article>
+      const list = db.notes
+        .filter(n => {
+          if (activeFolder === "__trash") return !!n.trashed;
+          if (n.trashed) return false;
+          if (activeFolder !== "__all" && (n.folder || "Geral") !== activeFolder) return false;
+          const plain = stripHtml(n.bodyHtml);
+          return !q || ((n.title||"") + " " + plain + " " + (n.folder||"")).toLowerCase().includes(q);
+        })
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      if (!list.length) {
+        $("notesGrid").innerHTML = '<div class="empty">Nenhuma nota aqui. Toque em <strong>+</strong> para criar.</div>';
+        return;
+      }
+
+      $("notesGrid").innerHTML = list.map(n => {
+        const bgObj = n.bgObj || BG_PALETTE[0];
+        const plain = stripHtml(n.bodyHtml);
+        const chkHtml = (n.checks || []).slice(0, 3).map(c =>
+          `<div class="chk-preview">${c.done ? "☑" : "☐"} <span>${esc(c.text || "Item")}</span></div>`
+        ).join("");
+        return `
+          <article class="note-card ${bgObj.dark ? "dark-theme" : ""}" style="background:${bgObj.bg};" onclick="openNote('${n.id}')">
+            <div class="note-card-top">
+              <div class="note-card-title">${esc(n.title || "Sem título")}</div>
+              <div class="note-pin">${n.pinned ? "📌" : ""}${n.pin ? "🔒" : ""}</div>
+            </div>
+            ${n.pin ? '<div class="note-card-body">Protegida por senha</div>' : `
+              ${n.drawing ? `<img class="note-card-thumb" src="${n.drawing}" alt="Desenho" />` : ""}
+              ${plain ? `<div class="note-card-body">${esc(plain)}</div>` : ""}
+              ${chkHtml}
+            `}
+            <div class="note-card-foot">
+              <span>${esc(n.dateShort || "")}</span>
+              <span>${esc(n.folder || "Geral")}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+    $("searchNotes").oninput = renderNotes;
+
+    // Categorias (Cadernos com capa)
+    window.openCategory = folder => { activeFolder = folder; showView("view-notes"); };
+    function renderCategories() {
+      const activeNotes = db.notes.filter(n => !n.trashed);
+      $("allNotesCount").textContent = activeNotes.length;
+      $("trashNotesCount").textContent = db.notes.filter(n => n.trashed).length;
+
+      const addTile = `<div class="cat-item" onclick="addCategory()"><div class="cat-cover add-cover">+</div><div class="cat-label">Nova</div></div>`;
+      const items = db.folders.map((f, i) => {
+        const count = activeNotes.filter(n => (n.folder || "Geral") === f).length;
+        const color = COVER_COLORS[i % COVER_COLORS.length];
+        return `
+          <div class="cat-item" onclick="openCategory('${esc(f)}')">
+            <div class="cat-cover" style="background:${color};">
+              <span>${esc(f.slice(0,2).toUpperCase())}</span>
+              <span class="cat-count">${count}</span>
+            </div>
+            <div class="cat-label">${esc(f)}</div>
+          </div>
+        `;
+      }).join("");
+      $("catGrid").innerHTML = addTile + items;
+    }
+    window.addCategory = () => {
+      const name = (prompt("Nome da nova categoria:") || "").trim();
+      if (name && !db.folders.includes(name)) {
+        db.folders.push(name); saveDB(); renderCategories(); setStatus(`Categoria "${name}" criada.`);
+      }
+    };
+
+    // Editor Rico + Checklist + Canvas
+    function renderSwatches() {
+      const tColors = ["#18181b", "#ef4444", "#2563eb", "#16a34a", "#9333ea", "#f4f4f5"];
+      const hColors = ["#fef08a", "#bbf7d0", "#bae6fd", "#fecaca", "#ddd6fe", "transparent"];
+      $("textColors").innerHTML = '<span style="font-size:0.74rem;align-self:center;margin-right:4px;">A</span>' +
+        tColors.map(c => `<button type="button" class="swatch" style="background:${c};" onclick="fmt('foreColor','${c}')"></button>`).join("");
+      $("hiliteColors").innerHTML = '<span style="font-size:0.74rem;align-self:center;margin-right:4px;">✎</span>' +
+        hColors.map(c => `<button type="button" class="swatch" style="background:${c==='transparent'?'#27272a':c};" onclick="fmt('hiliteColor','${c}')"></button>`).join("");
+      $("bgSwatches").innerHTML = BG_PALETTE.map((obj, idx) =>
+        `<button type="button" class="swatch" style="background:${obj.bg};" onclick="setEditorBg(${idx})"></button>`
+      ).join("");
+    }
+    window.fmt = (cmd, val) => { document.execCommand(cmd, false, val || null); $("edRich").focus(); };
+    window.setEditorBg = idx => {
+      edBg = BG_PALETTE[idx];
+      $("editorModal").style.background = edBg.bg;
+      $("editorModal").classList.toggle("dark-theme", edBg.dark);
+    };
+
+    function renderEdChecks() {
+      $("edChecks").innerHTML = edChecks.map((c, idx) => `
+        <div class="chk-row ${c.done ? "done" : ""}">
+          <input type="checkbox" ${c.done ? "checked" : ""} onchange="edChecks[${idx}].done=this.checked;renderEdChecks();" />
+          <input type="text" value="${esc(c.text)}" oninput="edChecks[${idx}].text=this.value;" placeholder="Item da lista..." />
+          <button type="button" class="chk-del" onclick="edChecks.splice(${idx},1);renderEdChecks();">✕</button>
+        </div>
       `).join("");
     }
 
-    function renderPalette() { $("paletteRail").innerHTML = COLORS.map(c => `<button class="swatch" style="background:${c};" onclick="setEditorColor('${c}')"></button>`).join(""); }
-    window.setEditorColor = c => { edColor = c; $("edSurface").style.background = c; };
+    // Canvas de desenho
+    const canvas = $("drawCanvas"), ctx = canvas.getContext("2d");
+    let drawing = false, penColor = "#18181b", penSize = 3;
+    window.setPen = (c, s) => { penColor = c; penSize = s; };
+    window.clearCanvas = () => { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); edDrawing = ""; };
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: (pt.clientX - r.left) * (canvas.width / r.width), y: (pt.clientY - r.top) * (canvas.height / r.height) };
+    }
+    const startDraw = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+    const moveDraw = e => {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.strokeStyle = penColor; ctx.lineWidth = penSize; ctx.lineCap = "round";
+      ctx.lineTo(p.x, p.y); ctx.stroke();
+      e.preventDefault();
+    };
+    const endDraw = () => { if (!drawing) return; drawing = false; edDrawing = canvas.toDataURL("image/png"); };
+    canvas.addEventListener("mousedown", startDraw); canvas.addEventListener("mousemove", moveDraw); window.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("touchstart", startDraw, { passive: false }); canvas.addEventListener("touchmove", moveDraw, { passive: false }); canvas.addEventListener("touchend", endDraw);
 
     function openEditor(note) {
       editingId = note ? note.id : null;
-      const folder = note ? note.folder : (activeFolder.startsWith("__") ? (db.folders[0]||"Geral") : activeFolder);
-      edColor = note?.color || COLORS[2]; edFav = !!note?.fav; edPin = note?.pin || ""; edFontSize = 15;
-      undoStack = [note?.body || ""]; redoStack = [];
-      $("edTitle").value = note?.title || ""; $("edText").value = note?.body || "";
-      $("edText").style.fontSize = edFontSize + "px"; $("edSurface").style.background = edColor;
-      $("edFavBtn").textContent = edFav ? "★" : "☆";
+      const folder = note ? (note.folder || "Geral") : (activeFolder.startsWith("__") ? (db.folders[0] || "Geral") : activeFolder);
+      edBg = note?.bgObj || BG_PALETTE[0];
+      edPinned = !!note?.pinned;
+      edPin = note?.pin || "";
+      edChecks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
+      edDrawing = note?.drawing || "";
+
+      $("edTitle").value = note?.title || "";
+      $("edRich").innerHTML = note?.bodyHtml || "";
       $("edDateLabel").textContent = note?.updatedLabel || new Date().toLocaleString("pt-BR");
-      $("edFolderLabel").textContent = `Pasta: ${folder}`;
+      $("edPinTop").style.opacity = edPinned ? "1" : "0.4";
       $("edFolderSelect").innerHTML = db.folders.map(f => `<option value="${esc(f)}" ${f===folder?"selected":""}>${esc(f)}</option>`).join("");
-      renderPalette(); $("edMenu").classList.remove("open"); $("editorModal").classList.add("open");
+      $("editorModal").style.background = edBg.bg;
+      $("editorModal").classList.toggle("dark-theme", edBg.dark);
+      renderEdChecks();
+      renderSwatches();
+
+      clearCanvas();
+      if (edDrawing) {
+        $("drawBox").classList.add("open");
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0);
+        img.src = edDrawing;
+      } else {
+        $("drawBox").classList.remove("open");
+      }
+
+      $("panelFont").classList.remove("open");
+      $("panelBg").classList.remove("open");
+      $("edMenu").classList.remove("open");
+      $("editorModal").classList.add("open");
     }
 
     window.openNote = id => {
-      const n = db.notes.find(x => x.id === id); if (!n) return;
+      const n = db.notes.find(x => x.id === id);
+      if (!n) return;
       if (n.pin && prompt("Senha da nota:") !== n.pin) { setStatus("Senha incorreta."); return; }
       openEditor(n);
     };
 
-    $("fabNewNote").onclick = () => openEditor(null);
-    $("edBack").onclick = () => $("editorModal").classList.remove("open");
-    $("edFavBtn").onclick = () => { edFav = !edFav; $("edFavBtn").textContent = edFav ? "★" : "☆"; };
-    $("edFontBtn").onclick = () => { edFontSize = edFontSize >= 20 ? 14 : edFontSize + 2; $("edText").style.fontSize = edFontSize + "px"; };
-    $("edMenuBtn").onclick = () => $("edMenu").classList.toggle("open");
-    $("edText").oninput = () => { undoStack.push($("edText").value); if (undoStack.length > 40) undoStack.shift(); redoStack = []; };
-    $("actUndo").onclick = () => { if (undoStack.length > 1) { redoStack.push(undoStack.pop()); $("edText").value = undoStack[undoStack.length-1]; } };
-    $("actRedo").onclick = () => { if (redoStack.length) { const v = redoStack.pop(); undoStack.push(v); $("edText").value = v; } };
-
     function saveCurrentNote() {
-      const title = $("edTitle").value.trim(), body = $("edText").value, folder = $("edFolderSelect").value || "Geral";
-      const updatedLabel = new Date().toLocaleString("pt-BR");
-      if (!title && !body.trim()) return;
-      if (editingId) { const n = db.notes.find(x => x.id === editingId); if (n) Object.assign(n, { title, body, folder, color: edColor, fav: edFav, pin: edPin, trashed: false, updatedLabel, date: todayStr() }); }
-      else { const id = String(Date.now()); db.notes.unshift({ id, title, body, folder, color: edColor, fav: edFav, pin: edPin, trashed: false, updatedLabel, date: todayStr() }); editingId = id; }
+      const title = $("edTitle").value.trim();
+      const bodyHtml = $("edRich").innerHTML;
+      const folder = $("edFolderSelect").value || "Geral";
+      const now = new Date();
+      const dateShort = `${String(now.getDate()).padStart(2,"0")}.${String(now.getMonth()+1).padStart(2,"0")}`;
+      const updatedLabel = now.toLocaleString("pt-BR");
+      if (!title && !stripHtml(bodyHtml).trim() && !edChecks.length && !edDrawing) return;
+
+      const payload = { title, bodyHtml, folder, bgObj: edBg, pinned: edPinned, pin: edPin, checks: edChecks, drawing: edDrawing, trashed: false, dateShort, updatedLabel, date: todayStr() };
+      if (editingId) {
+        const n = db.notes.find(x => x.id === editingId);
+        if (n) Object.assign(n, payload);
+      } else {
+        const id = String(Date.now());
+        db.notes.unshift({ id, ...payload });
+        editingId = id;
+      }
       saveDB(); renderNotes(); setStatus("Nota salva.");
     }
-    $("edSaveBtn").onclick = () => { saveCurrentNote(); $("editorModal").classList.remove("open"); };
-    $("actShare").onclick = async () => { const txt = `${$("edTitle").value}\n\n${$("edText").value}`; if (navigator.share) { try { await navigator.share({ title: $("edTitle").value || "Nota", text: txt }); return; } catch (_) {} } try { await navigator.clipboard.writeText(txt); setStatus("Copiado."); } catch (_) {} };
-    $("actDuplicate").onclick = () => { saveCurrentNote(); const n = db.notes.find(x => x.id === editingId); if (n) { db.notes.unshift({ ...n, id: String(Date.now()), title: (n.title||"Nota")+" (cópia)", updatedLabel: new Date().toLocaleString("pt-BR") }); saveDB(); renderNotes(); setStatus("Duplicada."); } };
-    $("actExport").onclick = () => { const blob = new Blob([`${$("edTitle").value}\n\n${$("edText").value}`], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${($("edTitle").value||"nota").toLowerCase().replace(/\s+/g,"-")}.txt`; a.click(); URL.revokeObjectURL(url); };
-    $("actPin").onclick = () => { const p = prompt("Senha da nota (vazio remove):"); if (p !== null) { edPin = p.trim(); setStatus(edPin ? "Senha definida." : "Senha removida."); } };
-    $("actTrash").onclick = () => { if (editingId) { const n = db.notes.find(x => x.id === editingId); if (n) n.trashed = true; saveDB(); renderNotes(); setStatus("Movida para a lixeira."); } $("editorModal").classList.remove("open"); };
-    $("emptyTrashBtn").onclick = () => { db.notes = db.notes.filter(n => !n.trashed); saveDB(); renderNotes(); setStatus("Lixeira esvaziada."); };
-    $("searchNotes").oninput = renderNotes;
 
-    // Finanças por mês
+    $("fabNewNote").onclick = () => openEditor(null);
+    $("edBack").onclick = () => { saveCurrentNote(); $("editorModal").classList.remove("open"); };
+    $("edSaveTop").onclick = () => { saveCurrentNote(); $("editorModal").classList.remove("open"); };
+    $("edUndo").onclick = () => fmt("undo");
+    $("edRedo").onclick = () => fmt("redo");
+    $("edPinTop").onclick = () => { edPinned = !edPinned; $("edPinTop").style.opacity = edPinned ? "1" : "0.4"; };
+    $("edMenuBtn").onclick = () => $("edMenu").classList.toggle("open");
+
+    $("tbFont").onclick = () => { $("panelFont").classList.toggle("open"); $("panelBg").classList.remove("open"); };
+    $("tbBg").onclick = () => { $("panelBg").classList.toggle("open"); $("panelFont").classList.remove("open"); };
+    $("tbCheck").onclick = () => { edChecks.push({ text: "", done: false }); renderEdChecks(); };
+    $("tbDraw").onclick = () => { $("drawBox").classList.toggle("open"); };
+
+    $("actShare").onclick = async () => {
+      const txt = `${$("edTitle").value}\n\n${stripHtml($("edRich").innerHTML)}`;
+      if (navigator.share) { try { await navigator.share({ title: $("edTitle").value || "Nota", text: txt }); return; } catch (_) {} }
+      try { await navigator.clipboard.writeText(txt); setStatus("Copiado."); } catch (_) {}
+      $("edMenu").classList.remove("open");
+    };
+    $("actDuplicate").onclick = () => {
+      saveCurrentNote();
+      const n = db.notes.find(x => x.id === editingId);
+      if (n) { db.notes.unshift({ ...JSON.parse(JSON.stringify(n)), id: String(Date.now()), title: (n.title||"Nota")+" (cópia)" }); saveDB(); renderNotes(); setStatus("Duplicada."); }
+      $("edMenu").classList.remove("open");
+    };
+    $("actExport").onclick = () => {
+      const txt = `${$("edTitle").value}\n\n${stripHtml($("edRich").innerHTML)}`;
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `${($("edTitle").value||"nota").toLowerCase().replace(/\s+/g,"-")}.txt`; a.click();
+      URL.revokeObjectURL(url); $("edMenu").classList.remove("open");
+    };
+    $("actLock").onclick = () => {
+      const p = prompt("Senha da nota (deixe vazio para remover):");
+      if (p !== null) { edPin = p.trim(); setStatus(edPin ? "Senha definida." : "Senha removida."); }
+      $("edMenu").classList.remove("open");
+    };
+    $("actTrash").onclick = () => {
+      if (editingId) { const n = db.notes.find(x => x.id === editingId); if (n) n.trashed = true; saveDB(); renderNotes(); setStatus("Movida para a lixeira."); }
+      $("edMenu").classList.remove("open"); $("editorModal").classList.remove("open");
+    };
+
+    // Contas por mês
     $("txDate").value = todayStr(); $("finMonth").value = activeFinMonth;
     function renderDonut(paidExp, pendingExp) {
       const total = paidExp + pendingExp, circ = 2 * Math.PI * 46;
@@ -473,7 +766,7 @@
       $("legPaid").textContent = fmtBRL(paidExp); $("legPending").textContent = fmtBRL(pendingExp); $("legTotal").textContent = fmtBRL(total);
     }
     function renderFinance() {
-      $("finMonth").value = activeFinMonth; $("pageSub").textContent = `Mês ${activeFinMonth} · Separação mensal`;
+      $("finMonth").value = activeFinMonth; $("pageSub").textContent = `Mês ${activeFinMonth}`;
       const monthTxs = db.txs.filter(t => (t.date||"").slice(0,7) === activeFinMonth);
       const inc = monthTxs.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
       const paidExp = monthTxs.filter(t=>t.type==="expense"&&t.status==="paid").reduce((s,t)=>s+t.amount,0);
@@ -503,7 +796,7 @@
     function easterDate(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
     const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     function getHolidays(y){const map={[`${y}-01-01`]:"Ano Novo",[`${y}-04-21`]:"Tiradentes",[`${y}-05-01`]:"Dia do Trabalhador",[`${y}-09-07`]:"Independência",[`${y}-10-12`]:"Aparecida",[`${y}-11-02`]:"Finados",[`${y}-11-15`]:"República",[`${y}-11-20`]:"Consciência Negra",[`${y}-12-25`]:"Natal"};const e=easterDate(y);[[-47,"Carnaval"],[-2,"Sexta-feira Santa"],[0,"Páscoa"],[60,"Corpus Christi"]].forEach(([o,n])=>{const dt=new Date(e);dt.setDate(dt.getDate()+o);map[isoDate(dt)]=n;});Object.entries(db.customHolidays||{}).forEach(([iso,n])=>{if(iso.startsWith(`${y}-`)&&n)map[iso]=map[iso]?`${map[iso]} · ${n}`:n;});return map;}
-    function renderCalendar(){if(calRef.getFullYear()<2000)calRef.setFullYear(2000);const y=calRef.getFullYear(),m=calRef.getMonth();$("monthLabel").textContent=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});$("calDow").innerHTML=["D","S","T","Q","Q","S","S"].map(d=>`<div class="cal-dow">${d}</div>`).join("");const hol=getHolidays(y),first=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();const active=new Set([...db.notes.filter(n=>!n.trashed).map(n=>n.date),...db.txs.map(t=>t.date)]);const cells=Array(first).fill("<div></div>");for(let d=1;d<=total;d++){const iso=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;cells.push(`<button class="cal-day ${hol[iso]?"holiday":""} ${active.has(iso)?"has-dot":""} ${iso===selectedDay?"selected":""}" onclick="pickDay('${iso}')">${d}</button>`);}$("calDays").innerHTML=cells.join("");const[yy,mm,dd]=selectedDay.split("-");$("selectedDateLabel").textContent=`Dia ${dd}/${mm}/${yy}`;$("holidayBox").innerHTML=hol[selectedDay]?`<span class="badge">${esc(hol[selectedDay])}</span>`:"Sem feriado registrado.";const dayTxs=db.txs.filter(t=>t.date===selectedDay);$("dayFinanceBox").textContent=dayTxs.length?`${dayTxs.length} lançamento(s) neste dia.`:"Sem movimentos.";const lines=[...db.notes.filter(n=>!n.trashed&&n.date===selectedDay).map(n=>`• [${n.folder}] ${n.title||"Sem título"}`),...dayTxs.map(t=>`• ${t.desc||"Item"}: ${fmtBRL(t.amount)}`)];$("daySummary").innerHTML=lines.length?`<div class="meta">${esc(lines.join(" · "))}</div>`:"";$("customHolidayInput").value=db.customHolidays[selectedDay]||"";}
+    function renderCalendar(){if(calRef.getFullYear()<2000)calRef.setFullYear(2000);const y=calRef.getFullYear(),m=calRef.getMonth();$("monthLabel").textContent=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});$("calDow").innerHTML=["D","S","T","Q","Q","S","S"].map(d=>`<div class="cal-dow">${d}</div>`).join("");const hol=getHolidays(y),first=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();const active=new Set([...db.notes.filter(n=>!n.trashed).map(n=>n.date),...db.txs.map(t=>t.date)]);const cells=Array(first).fill("<div></div>");for(let d=1;d<=total;d++){const iso=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;cells.push(`<button class="cal-day ${hol[iso]?"holiday":""} ${active.has(iso)?"has-dot":""} ${iso===selectedDay?"selected":""}" onclick="pickDay('${iso}')">${d}</button>`);}$("calDays").innerHTML=cells.join("");const[yy,mm,dd]=selectedDay.split("-");$("selectedDateLabel").textContent=`Dia ${dd}/${mm}/${yy}`;$("holidayBox").innerHTML=hol[selectedDay]?`<span class="badge">${esc(hol[selectedDay])}</span>`:"Sem feriado registrado.";const dayTxs=db.txs.filter(t=>t.date===selectedDay);$("dayFinanceBox").textContent=dayTxs.length?`${dayTxs.length} lançamento(s) neste dia.`:"Sem movimentos.";const lines=[...db.notes.filter(n=>!n.trashed&&n.date===selectedDay).map(n=>`• [${n.folder||"Geral"}] ${n.title||"Sem título"}`),...dayTxs.map(t=>`• ${t.desc||"Item"}: ${fmtBRL(t.amount)}`)];$("daySummary").innerHTML=lines.length?`<div class="meta">${esc(lines.join(" · "))}</div>`:"";$("customHolidayInput").value=db.customHolidays[selectedDay]||"";}
     window.pickDay=iso=>{selectedDay=iso;renderCalendar();};
     $("prevMonth").onclick=()=>{calRef.setMonth(calRef.getMonth()-1);if(calRef.getFullYear()<2000)calRef.setFullYear(2000,0,1);renderCalendar();};
     $("nextMonth").onclick=()=>{calRef.setMonth(calRef.getMonth()+1);renderCalendar();};
@@ -511,13 +804,35 @@
     $("nextYear").onclick=()=>{calRef.setFullYear(calRef.getFullYear()+1);renderCalendar();};
     $("saveHolidayBtn").onclick=()=>{const v=$("customHolidayInput").value.trim();if(v)db.customHolidays[selectedDay]=v;else delete db.customHolidays[selectedDay];saveDB();renderCalendar();setStatus("Salvo no dia.");};
 
-    function renderInsights(){const activeNotes=db.notes.filter(n=>!n.trashed);$("insightsBox").innerHTML=[`Notas ativas: ${activeNotes.length} · Na lixeira: ${db.notes.length-activeNotes.length}.`,`Pastas: ${db.folders.join(", ")}.`,"Dica: baixe o backup .json antes de limpar o navegador."].map(t=>`<div class="card"><div class="meta" style="font-size:0.86rem;color:var(--text);">${esc(t)}</div></div>`).join("");}
+    function renderInsights(){
+      const activeNotes = db.notes.filter(n => !n.trashed);
+      $("insightsBox").innerHTML = [
+        `Notas ativas: ${activeNotes.length} · Na lixeira: ${db.notes.length - activeNotes.length}.`,
+        `Categorias: ${db.folders.join(", ")}.`,
+        `Lançamentos financeiros: ${db.txs.length}.`
+      ].map(t => `<div class="card"><div class="meta" style="font-size:0.86rem;color:var(--text);">${esc(t)}</div></div>`).join("");
+    }
 
-    $("downloadBtn").onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`caderno-backup-${todayStr()}.json`;a.click();URL.revokeObjectURL(url);closeMenu();setStatus("Backup baixado.");};
-    $("importBtn").onclick=()=>$("importFile").click();
-    $("importFile").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const p=JSON.parse(await f.text());if(p&&Array.isArray(p.notes)&&Array.isArray(p.txs)){db={folders:p.folders||db.folders,notes:p.notes,txs:p.txs,customHolidays:p.customHolidays||{}};saveDB();renderDrawerFolders();renderNotes();closeMenu();setStatus("Backup restaurado.");}}catch(_){setStatus("Arquivo inválido.");}e.target.value="";};
+    // Backup (.json)
+    $("downloadBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `caderno-backup-${todayStr()}.json`; a.click();
+      URL.revokeObjectURL(url); setStatus("Backup baixado.");
+    };
+    $("importBtn").onclick = () => $("importFile").click();
+    $("importFile").onchange = async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const p = JSON.parse(await f.text());
+        if (p && Array.isArray(p.notes) && Array.isArray(p.txs)) {
+          db = { folders: p.folders || db.folders, notes: p.notes, txs: p.txs, customHolidays: p.customHolidays || {} };
+          saveDB(); renderNotes(); renderCategories(); setStatus("Backup restaurado.");
+        }
+      } catch (_) { setStatus("Arquivo inválido."); }
+      e.target.value = "";
+    };
 
-    renderDrawerFolders();
     renderNotes();
   </script>
 </body>
