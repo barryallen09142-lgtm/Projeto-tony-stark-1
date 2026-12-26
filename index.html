@@ -18,17 +18,24 @@
       --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 16px 48px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 14px 48px; }
     .wrap { max-width: 760px; margin: 0 auto; }
 
+    /* Topo fixo e centralizado */
+    .top-fixed {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(0, 0, 0, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0 8px;
+      margin-bottom: 14px;
+    }
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(0, 0, 0, 0.94); border-bottom: 1px solid var(--border);
-      padding: 12px 4px; margin-bottom: 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .hdr-left { display: flex; align-items: center; gap: 10px; }
-    .menu-btn { width: 42px; height: 42px; display: grid; place-items: center; font-size: 1.2rem; }
+    .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hdr-titles { text-align: left; }
+    .menu-btn { width: 42px; height: 42px; display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
+    .status { font-size: 0.8rem; color: var(--accent); margin-top: 6px; min-height: 18px; text-align: center; }
 
     /* Drawer */
     .backdrop {
@@ -67,10 +74,20 @@
 
     .panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      border-radius: 14px; padding: 14px; margin: 0 auto 12px;
     }
-    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+    .center-box { max-width: 680px; margin: 0 auto; }
+    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
     .row > * { flex: 1; min-width: 120px; }
+
+    /* Área de rolagem inferior para notas e histórico de contas */
+    .scroll-feed {
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-top: 8px;
+    }
+
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 13px; margin-top: 10px;
@@ -84,17 +101,17 @@
     .badge.pending { color: var(--accent); }
     .badge.rollover { color: #93c5fd; }
     .body-text { margin-top: 7px; color: #d1d5db; font-size: 0.92rem; white-space: pre-wrap; }
-    .meta { font-size: 0.76rem; color: var(--muted); margin-top: 7px; }
-    .status { font-size: 0.82rem; color: var(--accent); margin-bottom: 10px; min-height: 18px; }
+    .meta { font-size: 0.76rem; color: var(--muted); margin-top: 7px; text-align: center; }
+    .card .meta { text-align: left; }
 
     .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
     .kpi span { display: block; font-size: 0.74rem; color: var(--muted); }
     .kpi strong { font-size: 1rem; margin-top: 4px; display: block; }
     .ok { color: var(--ok); }
     .bad { color: var(--bad); }
 
-    .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
     .donut-legend { flex: 1; min-width: 180px; display: grid; gap: 8px; font-size: 0.86rem; }
     .legend-item { display: flex; justify-content: space-between; align-items: center; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
@@ -146,139 +163,146 @@
   </aside>
 
   <div class="wrap">
-    <header>
-      <div class="hdr-left">
-        <button class="menu-btn" id="openDrawer" aria-label="Abrir menu">☰</button>
-        <div>
-          <h1 id="pageTitle" style="font-size:1.15rem;">Notas</h1>
-          <div id="pageSub" style="font-size:0.74rem; color:var(--muted);">Tudo · Offline</div>
+    <div class="top-fixed">
+      <header>
+        <div class="hdr-left">
+          <button class="menu-btn" id="openDrawer" aria-label="Abrir menu">☰</button>
+          <div class="hdr-titles">
+            <h1 id="pageTitle" style="font-size:1.15rem;">Notas</h1>
+            <div id="pageSub" style="font-size:0.74rem; color:var(--muted);">Tudo · Offline</div>
+          </div>
         </div>
-      </div>
-    </header>
-
-    <div class="status" id="status"></div>
+      </header>
+      <div class="status" id="status"></div>
+    </div>
 
     <!-- NOTAS -->
     <section id="view-notes" class="view active">
-      <div class="panel">
-        <input id="noteTitle" type="text" placeholder="Título (ex.: Bio, Ensaio, Projeto)" style="margin-bottom:8px;" />
-        <div class="row" style="margin-top:0; margin-bottom:8px;">
-          <select id="noteCat">
-            <option value="Estudo">Estudo</option>
-            <option value="Vida pessoal">Vida pessoal</option>
-            <option value="Trabalho">Trabalho</option>
-            <option value="Geral">Geral</option>
-          </select>
-          <input id="noteDate" type="date" />
+      <div class="center-box">
+        <div class="panel">
+          <input id="noteTitle" type="text" placeholder="Título (ex.: Bio, Ensaio, Projeto)" style="margin-bottom:8px;" />
+          <div class="row" style="margin-top:0; margin-bottom:8px;">
+            <select id="noteCat">
+              <option value="Estudo">Estudo</option>
+              <option value="Vida pessoal">Vida pessoal</option>
+              <option value="Trabalho">Trabalho</option>
+              <option value="Geral">Geral</option>
+            </select>
+            <input id="noteDate" type="date" />
+          </div>
+          <textarea id="noteBody" rows="5" placeholder="Escreva sua bio, anotações ou ideias..."></textarea>
+          <div class="row">
+            <button class="primary" id="saveNoteBtn">Salvar nota</button>
+            <button id="clearNoteBtn">Limpar</button>
+          </div>
         </div>
-        <textarea id="noteBody" rows="5" placeholder="Escreva sua bio, anotações ou ideias..."></textarea>
-        <div class="row">
-          <button class="primary" id="saveNoteBtn">Salvar nota</button>
-          <button id="clearNoteBtn">Limpar</button>
-        </div>
-      </div>
 
-      <input id="searchNotes" type="search" placeholder="Buscar nas notas..." />
-      <div id="notesList"></div>
+        <input id="searchNotes" type="search" placeholder="Buscar nas notas..." />
+        <div id="notesList" class="scroll-feed"></div>
+      </div>
     </section>
 
     <!-- CONTAS -->
     <section id="view-finance" class="view">
-      <div class="panel">
-        <div class="row" style="margin-top:0;">
-          <button id="prevFinMonth" title="Mês anterior">‹</button>
-          <input id="finMonth" type="month" aria-label="Mês das contas" />
-          <button id="nextFinMonth" title="Próximo mês">›</button>
+      <div class="center-box">
+        <div class="panel">
+          <div class="row" style="margin-top:0;">
+            <button id="prevFinMonth" title="Mês anterior">‹</button>
+            <input id="finMonth" type="month" aria-label="Mês das contas" />
+            <button id="nextFinMonth" title="Próximo mês">›</button>
+          </div>
+          <div class="meta" id="finMonthInfo">Apenas lançamentos deste mês entram no cálculo.</div>
         </div>
-        <div class="meta" id="finMonthInfo">Apenas lançamentos deste mês entram no cálculo.</div>
-      </div>
 
-      <div class="grid-4">
-        <div class="kpi"><span>Entradas (mês)</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
-        <div class="kpi"><span>Gastos pagos</span><strong class="bad" id="kpiPaidOut">R$ 0,00</strong></div>
-        <div class="kpi"><span>Saldo (pagos)</span><strong id="kpiBal">R$ 0,00</strong></div>
-        <div class="kpi"><span>Saldo previsto</span><strong id="kpiForecast">R$ 0,00</strong></div>
-      </div>
+        <div class="grid-4">
+          <div class="kpi"><span>Entradas (mês)</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
+          <div class="kpi"><span>Gastos pagos</span><strong class="bad" id="kpiPaidOut">R$ 0,00</strong></div>
+          <div class="kpi"><span>Saldo (pagos)</span><strong id="kpiBal">R$ 0,00</strong></div>
+          <div class="kpi"><span>Saldo previsto</span><strong id="kpiForecast">R$ 0,00</strong></div>
+        </div>
 
-      <div class="panel">
-        <strong style="display:block; margin-bottom:10px; font-size:0.95rem;">Estatística</strong>
-        <div class="donut-wrap">
-          <svg id="donutSvg" width="126" height="126" viewBox="0 0 126 126" aria-label="Estatística de gastos">
-            <circle cx="63" cy="63" r="46" fill="none" stroke="#27272a" stroke-width="16" />
-            <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16"
-              stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
-            <circle id="donutPending" cx="63" cy="63" r="46" fill="none" stroke="#f59e0b" stroke-width="16"
-              stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
-            <text id="donutCenter" x="63" y="67" text-anchor="middle" fill="#f3f4f6" font-size="13" font-weight="700">0%</text>
-          </svg>
-          <div class="donut-legend">
-            <div class="legend-item"><span><i class="dot" style="background:#f87171;"></i>Pagos</span><strong id="legPaid">R$ 0,00</strong></div>
-            <div class="legend-item"><span><i class="dot" style="background:#f59e0b;"></i>Pendentes</span><strong id="legPending">R$ 0,00</strong></div>
-            <div class="legend-item"><span style="color:var(--muted);">Total de contas</span><strong id="legTotal">R$ 0,00</strong></div>
+        <div class="panel">
+          <strong style="display:block; margin-bottom:10px; font-size:0.95rem; text-align:center;">Estatística</strong>
+          <div class="donut-wrap">
+            <svg id="donutSvg" width="126" height="126" viewBox="0 0 126 126" aria-label="Estatística de gastos">
+              <circle cx="63" cy="63" r="46" fill="none" stroke="#27272a" stroke-width="16" />
+              <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16"
+                stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+              <circle id="donutPending" cx="63" cy="63" r="46" fill="none" stroke="#f59e0b" stroke-width="16"
+                stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+              <text id="donutCenter" x="63" y="67" text-anchor="middle" fill="#f3f4f6" font-size="13" font-weight="700">0%</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-item"><span><i class="dot" style="background:#f87171;"></i>Pagos</span><strong id="legPaid">R$ 0,00</strong></div>
+              <div class="legend-item"><span><i class="dot" style="background:#f59e0b;"></i>Pendentes</span><strong id="legPending">R$ 0,00</strong></div>
+              <div class="legend-item"><span style="color:var(--muted);">Total de contas</span><strong id="legTotal">R$ 0,00</strong></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="panel">
-        <input id="txDesc" type="text" placeholder="Descrição (ex.: Internet, Mercado, Freela)" style="margin-bottom:8px;" />
-        <div class="row" style="margin-top:0;">
-          <select id="txType">
-            <option value="expense">Gasto / Conta</option>
-            <option value="income">Entrada</option>
-          </select>
-          <select id="txStatus">
-            <option value="pending">Pendente (a pagar)</option>
-            <option value="paid">Pago</option>
-          </select>
-          <input id="txAmount" type="number" step="0.01" placeholder="Valor (ex.: 120.50)" />
-          <input id="txDate" type="date" />
+        <div class="panel">
+          <input id="txDesc" type="text" placeholder="Descrição (ex.: Internet, Mercado, Freela)" style="margin-bottom:8px;" />
+          <div class="row" style="margin-top:0;">
+            <select id="txType">
+              <option value="expense">Gasto / Conta</option>
+              <option value="income">Entrada</option>
+            </select>
+            <select id="txStatus">
+              <option value="pending">Pendente (a pagar)</option>
+              <option value="paid">Pago</option>
+            </select>
+            <input id="txAmount" type="number" step="0.01" placeholder="Valor (ex.: 120.50)" />
+            <input id="txDate" type="date" />
+          </div>
+          <div class="row">
+            <button class="primary" id="saveTxBtn">Adicionar lançamento</button>
+          </div>
         </div>
-        <div class="row">
-          <button class="primary" id="saveTxBtn">Adicionar lançamento</button>
-        </div>
-      </div>
 
-      <div class="row" style="margin-bottom:8px;">
-        <button class="chip active" data-txfilter="all">Histórico (mês)</button>
-        <button class="chip" data-txfilter="pending">Pendentes</button>
-        <button class="chip" data-txfilter="paid">Pagos</button>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="chip active" data-txfilter="all">Histórico (mês)</button>
+          <button class="chip" data-txfilter="pending">Pendentes</button>
+          <button class="chip" data-txfilter="paid">Pagos</button>
+        </div>
+        <div id="txList" class="scroll-feed"></div>
       </div>
-      <div id="txList"></div>
     </section>
 
     <!-- CALENDÁRIO -->
     <section id="view-calendar" class="view">
-      <div class="panel">
-        <div class="cal-head">
-          <div class="cal-nav">
-            <button id="prevYear" title="Ano anterior">«</button>
-            <button id="prevMonth" title="Mês anterior">‹</button>
+      <div class="center-box">
+        <div class="panel">
+          <div class="cal-head">
+            <div class="cal-nav">
+              <button id="prevYear" title="Ano anterior">«</button>
+              <button id="prevMonth" title="Mês anterior">‹</button>
+            </div>
+            <strong id="monthLabel"></strong>
+            <div class="cal-nav">
+              <button id="nextMonth" title="Próximo mês">›</button>
+              <button id="nextYear" title="Próximo ano">»</button>
+            </div>
           </div>
-          <strong id="monthLabel"></strong>
-          <div class="cal-nav">
-            <button id="nextMonth" title="Próximo mês">›</button>
-            <button id="nextYear" title="Próximo ano">»</button>
-          </div>
+          <div class="cal-grid" id="calDow"></div>
+          <div class="cal-grid" id="calDays" style="margin-top:6px;"></div>
         </div>
-        <div class="cal-grid" id="calDow"></div>
-        <div class="cal-grid" id="calDays" style="margin-top:6px;"></div>
-      </div>
 
-      <div class="panel">
-        <strong id="selectedDateLabel">Dia selecionado</strong>
-        <div id="holidayBox" class="meta" style="margin-top:6px;"></div>
-        <div id="dayFinanceBox" class="meta" style="margin-top:6px;"></div>
-        <div id="daySummary" style="margin-top:8px;"></div>
-        <div class="row" style="margin-top:12px;">
-          <input id="customHolidayInput" type="text" placeholder="Marcar feriado ou evento neste dia (ex.: Feriado local)" />
-          <button id="saveHolidayBtn">Salvar no dia</button>
+        <div class="panel">
+          <strong id="selectedDateLabel" style="display:block; text-align:center;">Dia selecionado</strong>
+          <div id="holidayBox" class="meta" style="margin-top:6px;"></div>
+          <div id="dayFinanceBox" class="meta" style="margin-top:6px;"></div>
+          <div id="daySummary" style="margin-top:8px;"></div>
+          <div class="row" style="margin-top:12px;">
+            <input id="customHolidayInput" type="text" placeholder="Marcar feriado ou evento neste dia (ex.: Feriado local)" />
+            <button id="saveHolidayBtn">Salvar no dia</button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- INSIGHTS -->
     <section id="view-insights" class="view">
-      <div id="insightsBox"></div>
+      <div class="center-box" id="insightsBox"></div>
     </section>
   </div>
 
