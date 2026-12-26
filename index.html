@@ -63,6 +63,7 @@
     button.primary { background: var(--accent); color: var(--accent-text); border: none; }
     button.danger { color: var(--bad); }
     button.ok-btn { color: var(--ok); }
+    button.chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 
     .panel {
       background: var(--surface); border: 1px solid var(--border);
@@ -85,12 +86,18 @@
     .meta { font-size: 0.76rem; color: var(--muted); margin-top: 7px; }
     .status { font-size: 0.82rem; color: var(--accent); margin-bottom: 10px; min-height: 18px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .kpi span { display: block; font-size: 0.75rem; color: var(--muted); }
-    .kpi strong { font-size: 1.02rem; margin-top: 4px; display: block; }
+    .kpi span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .kpi strong { font-size: 1rem; margin-top: 4px; display: block; }
     .ok { color: var(--ok); }
     .bad { color: var(--bad); }
+
+    /* Estatística redonda (rosca SVG) */
+    .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .donut-legend { flex: 1; min-width: 180px; display: grid; gap: 8px; font-size: 0.86rem; }
+    .legend-item { display: flex; justify-content: space-between; align-items: center; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
 
     .cal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .cal-nav { display: flex; align-items: center; gap: 6px; }
@@ -109,8 +116,7 @@
 
     .view { display: none; }
     .view.active { display: block; }
-    .empty { text-align: center; color: var(--muted); padding: 36px 12px; }
-    @media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr; } }
+    .empty { text-align: center; color: var(--muted); padding: 28px 12px; }
   </style>
 </head>
 <body>
@@ -135,7 +141,7 @@
     <button class="drawer-item" id="importBtn"><span>Restaurar backup</span><span>↑</span></button>
     <input id="importFile" type="file" accept="application/json,.json" hidden />
     <p class="drawer-help">
-      <strong>Restaurar</strong> abre um backup <code>.json</code> que você baixou antes e junta/recupera suas notas, contas e eventos no aparelho.
+      <strong>Restaurar</strong> abre um backup <code>.json</code> que você baixou antes e recupera suas notas, contas e eventos no aparelho.
     </p>
   </aside>
 
@@ -178,11 +184,32 @@
 
     <!-- CONTAS -->
     <section id="view-finance" class="view">
-      <div class="grid-3">
+      <div class="grid-4">
         <div class="kpi"><span>Entradas</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
         <div class="kpi"><span>Gastos pagos</span><strong class="bad" id="kpiPaidOut">R$ 0,00</strong></div>
         <div class="kpi"><span>Saldo (pagos)</span><strong id="kpiBal">R$ 0,00</strong></div>
+        <div class="kpi"><span>Saldo previsto</span><strong id="kpiForecast">R$ 0,00</strong></div>
       </div>
+
+      <div class="panel">
+        <strong style="display:block; margin-bottom:10px; font-size:0.95rem;">Estatística redonda (gastos)</strong>
+        <div class="donut-wrap">
+          <svg id="donutSvg" width="126" height="126" viewBox="0 0 126 126" aria-label="Gráfico de gastos">
+            <circle cx="63" cy="63" r="46" fill="none" stroke="#27272a" stroke-width="16" />
+            <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16"
+              stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+            <circle id="donutPending" cx="63" cy="63" r="46" fill="none" stroke="#f59e0b" stroke-width="16"
+              stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+            <text id="donutCenter" x="63" y="67" text-anchor="middle" fill="#f3f4f6" font-size="13" font-weight="700">0%</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><span><i class="dot" style="background:#f87171;"></i>Pagos</span><strong id="legPaid">R$ 0,00</strong></div>
+            <div class="legend-item"><span><i class="dot" style="background:#f59e0b;"></i>Pendentes</span><strong id="legPending">R$ 0,00</strong></div>
+            <div class="legend-item"><span style="color:var(--muted);">Total de contas</span><strong id="legTotal">R$ 0,00</strong></div>
+          </div>
+        </div>
+      </div>
+
       <div class="panel">
         <input id="txDesc" type="text" placeholder="Descrição (ex.: Internet, Mercado, Freela)" style="margin-bottom:8px;" />
         <div class="row" style="margin-top:0;">
@@ -200,7 +227,12 @@
         <div class="row">
           <button class="primary" id="saveTxBtn">Adicionar lançamento</button>
         </div>
-        <div class="meta" id="pendingHint"></div>
+      </div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <button class="chip active" data-txfilter="all">Histórico (todos)</button>
+        <button class="chip" data-txfilter="pending">Pendentes</button>
+        <button class="chip" data-txfilter="paid">Pagos</button>
       </div>
       <div id="txList"></div>
     </section>
@@ -226,6 +258,7 @@
       <div class="panel">
         <strong id="selectedDateLabel">Dia selecionado</strong>
         <div id="holidayBox" class="meta" style="margin-top:6px;"></div>
+        <div id="dayFinanceBox" class="meta" style="margin-top:6px;"></div>
         <div id="daySummary" style="margin-top:8px;"></div>
         <div class="row" style="margin-top:12px;">
           <input id="customHolidayInput" type="text" placeholder="Marcar feriado ou evento neste dia (ex.: Feriado local)" />
@@ -241,7 +274,7 @@
   </div>
 
   <script>
-    const KEY = "caderno_pessoal_v2";
+    const KEY = "caderno_pessoal_v3";
     const CATS = ["Tudo", "Estudo", "Vida pessoal", "Trabalho", "Geral"];
     const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -254,6 +287,7 @@
 
     let editingNoteId = null;
     let activeCat = "Tudo";
+    let txFilter = "all";
     let calRef = new Date();
     let selectedDay = todayStr();
 
@@ -261,9 +295,7 @@
     const fmtBRL = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
 
-    function saveDB() {
-      localStorage.setItem(KEY, JSON.stringify(db));
-    }
+    function saveDB() { localStorage.setItem(KEY, JSON.stringify(db)); }
     function setStatus(msg) {
       $("status").textContent = msg;
       clearTimeout(setStatus._t);
@@ -285,7 +317,7 @@
       });
       const titles = {
         "view-notes": ["Notas", `${activeCat} · Offline`],
-        "view-finance": ["Contas", "Entradas, gastos e saldo"],
+        "view-finance": ["Contas", "Saldo, previsto, histórico e rosca"],
         "view-calendar": ["Calendário", "2000+ · Feriados e agenda"],
         "view-insights": ["Insights", "Resumo local"]
       };
@@ -386,23 +418,52 @@
     });
     $("searchNotes").addEventListener("input", renderNotes);
 
-    // Finanças (saldo considera entradas e gastos PAGOS)
+    // Finanças + Rosca SVG
+    function renderDonut(paidExp, pendingExp) {
+      const total = paidExp + pendingExp;
+      const circ = 2 * Math.PI * 46; // ~289.03
+      if (total <= 0) {
+        $("donutPaid").setAttribute("stroke-dasharray", `0 ${circ}`);
+        $("donutPending").setAttribute("stroke-dasharray", `0 ${circ}`);
+        $("donutCenter").textContent = "R$ 0";
+      } else {
+        const paidLen = (paidExp / total) * circ;
+        const pendLen = (pendingExp / total) * circ;
+        $("donutPaid").setAttribute("stroke-dasharray", `${paidLen} ${circ}`);
+        $("donutPaid").setAttribute("stroke-dashoffset", "0");
+        $("donutPending").setAttribute("stroke-dasharray", `${pendLen} ${circ}`);
+        $("donutPending").setAttribute("stroke-dashoffset", String(-paidLen));
+        $("donutCenter").textContent = `${Math.round((paidExp / total) * 100)}% pago`;
+      }
+      $("legPaid").textContent = fmtBRL(paidExp);
+      $("legPending").textContent = fmtBRL(pendingExp);
+      $("legTotal").textContent = fmtBRL(total);
+    }
+
     function renderFinance() {
       const inc = db.txs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
       const paidExp = db.txs.filter(t => t.type === "expense" && t.status === "paid").reduce((s, t) => s + t.amount, 0);
       const pendingExp = db.txs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
       const bal = inc - paidExp;
+      const forecast = inc - paidExp - pendingExp;
 
       $("kpiIn").textContent = fmtBRL(inc);
       $("kpiPaidOut").textContent = fmtBRL(paidExp);
       $("kpiBal").textContent = fmtBRL(bal);
       $("kpiBal").className = bal >= 0 ? "ok" : "bad";
-      $("pendingHint").textContent = pendingExp > 0
-        ? `Pendentes (não descontados ainda): ${fmtBRL(pendingExp)}`
-        : "Nenhuma conta pendente.";
+      $("kpiForecast").textContent = fmtBRL(forecast);
+      $("kpiForecast").className = forecast >= 0 ? "ok" : "bad";
 
-      if (!db.txs.length) { $("txList").innerHTML = '<div class="empty">Nenhum lançamento ainda.</div>'; return; }
-      $("txList").innerHTML = db.txs.map(t => {
+      renderDonut(paidExp, pendingExp);
+
+      const filtered = db.txs.filter(t => {
+        if (txFilter === "pending") return t.type === "expense" && t.status !== "paid";
+        if (txFilter === "paid") return t.type === "income" || t.status === "paid";
+        return true;
+      });
+
+      if (!filtered.length) { $("txList").innerHTML = '<div class="empty">Nenhum lançamento nesse filtro.</div>'; return; }
+      $("txList").innerHTML = filtered.map(t => {
         const isExp = t.type === "expense";
         const isPaid = !isExp || t.status === "paid";
         return `
@@ -410,7 +471,7 @@
             <div class="card-top">
               <div>
                 <strong>${esc(t.desc || "Lançamento")}</strong>
-                <div class="meta">${esc(t.date)}</div>
+                <div class="meta">${esc(t.date)} · ${isExp ? "Gasto" : "Entrada"}</div>
               </div>
               <div style="text-align:right;">
                 <strong class="${isExp ? "bad" : "ok"}">${isExp ? "-" : "+"} ${fmtBRL(t.amount)}</strong>
@@ -426,12 +487,20 @@
       }).join("");
     }
 
+    document.querySelectorAll("button[data-txfilter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        txFilter = btn.dataset.txfilter;
+        document.querySelectorAll("button[data-txfilter]").forEach(b => b.classList.toggle("active", b === btn));
+        renderFinance();
+      });
+    });
+
     window.togglePaid = id => {
       const t = db.txs.find(x => x.id === id);
       if (!t || t.type !== "expense") return;
       t.status = t.status === "paid" ? "pending" : "paid";
       saveDB(); renderFinance();
-      setStatus(t.status === "paid" ? "Conta marcada como paga (saldo atualizado)." : "Conta marcada como pendente.");
+      setStatus(t.status === "paid" ? "Conta marcada como paga." : "Conta marcada como pendente.");
     };
 
     window.delTx = id => {
@@ -456,19 +525,12 @@
       renderFinance(); setStatus("Lançamento salvo.");
     });
 
-    // Feriados Brasil (fixos + cálculo de Páscoa)
+    // Feriados Brasil (fixos + Páscoa)
     function easterDate(year) {
-      const a = year % 19;
-      const b = Math.floor(year / 100);
-      const c = year % 100;
-      const d = Math.floor(b / 4);
-      const e = b % 4;
-      const f = Math.floor((b + 8) / 25);
-      const g = Math.floor((b - f + 1) / 3);
-      const h = (19 * a + b - d - g + 15) % 30;
-      const i = Math.floor(c / 4);
-      const k = c % 4;
-      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
       const m = Math.floor((a + 11 * h + 22 * l) / 451);
       const month = Math.floor((h + l - 7 * m + 114) / 31);
       const day = ((h + l - 7 * m + 114) % 31) + 1;
@@ -491,15 +553,11 @@
       };
       const easter = easterDate(year);
       const addDays = (days, name) => {
-        const dt = new Date(easter);
-        dt.setDate(dt.getDate() + days);
+        const dt = new Date(easter); dt.setDate(dt.getDate() + days);
         map[isoFromDate(dt)] = name;
       };
-      addDays(-47, "Carnaval");
-      addDays(-2, "Sexta-feira Santa");
-      addDays(0, "Páscoa");
-      addDays(60, "Corpus Christi");
-
+      addDays(-47, "Carnaval"); addDays(-2, "Sexta-feira Santa");
+      addDays(0, "Páscoa"); addDays(60, "Corpus Christi");
       Object.entries(db.customHolidays || {}).forEach(([iso, name]) => {
         if (iso.startsWith(`${year}-`) && name) {
           map[iso] = map[iso] ? `${map[iso]} · ${name}` : name;
@@ -550,6 +608,13 @@
 
       const dayNotes = db.notes.filter(n => n.date === selectedDay);
       const dayTxs = db.txs.filter(t => t.date === selectedDay);
+      const dayExpPaid = dayTxs.filter(t => t.type === "expense" && t.status === "paid").reduce((s,t)=>s+t.amount,0);
+      const dayExpPend = dayTxs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s,t)=>s+t.amount,0);
+      const dayInc = dayTxs.filter(t => t.type === "income").reduce((s,t)=>s+t.amount,0);
+      $("dayFinanceBox").textContent = dayTxs.length
+        ? `No dia: +${fmtBRL(dayInc)} · Pago: ${fmtBRL(dayExpPaid)} · Pendente: ${fmtBRL(dayExpPend)}`
+        : "Sem movimentação financeira nesse dia.";
+
       const lines = [
         ...dayNotes.map(n => `• Nota [${n.cat}]: ${n.title || "Sem título"}`),
         ...dayTxs.map(t => `• ${t.type === "income" ? "Entrada" : "Gasto"} (${t.status === "paid" ? "Pago" : "Pendente"}): ${t.desc || "Item"} (${fmtBRL(t.amount)})`)
@@ -578,9 +643,9 @@
       const pendingExp = db.txs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
 
       const tips = [
-        `Você tem ${db.notes.length} nota(s) salva(s).${topCat ? ` Categoria mais ativa: ${topCat[0]} (${topCat[1]}).` : ""}`,
-        `Saldo atual (considerando só gastos pagos): ${fmtBRL(inc - paidExp)}.`,
-        `Contas pendentes em aberto: ${fmtBRL(pendingExp)}.`,
+        `Notas salvas: ${db.notes.length}.${topCat ? ` Foco atual: ${topCat[0]} (${topCat[1]}).` : ""}`,
+        `Saldo real (pagos): ${fmtBRL(inc - paidExp)} · Saldo previsto: ${fmtBRL(inc - paidExp - pendingExp)}.`,
+        `Pendências em aberto: ${fmtBRL(pendingExp)}.`,
         "Dica: baixe o backup .json no menu lateral antes de limpar o navegador ou trocar de aparelho."
       ];
       $("insightsBox").innerHTML = tips.map(t => `<div class="card"><div class="body-text">${esc(t)}</div></div>`).join("");
@@ -607,11 +672,7 @@
       try {
         const parsed = JSON.parse(await file.text());
         if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.txs)) {
-          db = {
-            notes: parsed.notes,
-            txs: parsed.txs,
-            customHolidays: parsed.customHolidays || {}
-          };
+          db = { notes: parsed.notes, txs: parsed.txs, customHolidays: parsed.customHolidays || {} };
           saveDB();
           renderNotes(); renderFinance(); renderCalendar(); renderInsights();
           closeMenu();
