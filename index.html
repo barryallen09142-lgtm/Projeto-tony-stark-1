@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bella · Anotações e Tarefas</title>
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Bella · Pocket IA & Anotações</title>
   <style>
     :root {
       --bg: #000000;
@@ -53,10 +55,7 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
+    .brand { font-weight: 700; font-size: 0.98rem; }
 
     .weather-pill {
       font-size: 0.75rem;
@@ -89,11 +88,7 @@
       border-radius: 999px;
     }
 
-    .call-chip.active {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .call-chip.active { display: inline-flex; align-items: center; gap: 4px; }
 
     .drawer-backdrop {
       display: none;
@@ -102,7 +97,6 @@
       background: rgba(0, 0, 0, 0.68);
       z-index: 45;
     }
-
     .drawer-backdrop.open { display: block; }
 
     .drawer {
@@ -119,16 +113,9 @@
       overflow-y: auto;
       transition: left 0.2s ease;
     }
-
     .drawer.open { left: 0; }
 
-    .drawer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
+    .drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .drawer-section {
       font-size: 0.74rem;
       color: var(--muted);
@@ -150,11 +137,7 @@
       margin-bottom: 4px;
       cursor: pointer;
     }
-
-    .drawer-item.active, .drawer-item:hover {
-      background: var(--surface-2);
-      border-color: var(--border);
-    }
+    .drawer-item.active, .drawer-item:hover { background: var(--surface-2); border-color: var(--border); }
 
     .voice-guide-box {
       background: var(--surface-2);
@@ -165,27 +148,13 @@
       line-height: 1.5;
       color: #d1d5db;
     }
+    .voice-guide-box li { margin-left: 16px; margin-bottom: 4px; }
 
-    .voice-guide-box li {
-      margin-left: 16px;
-      margin-bottom: 4px;
-    }
-
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px 14px;
-    }
-
+    .container { max-width: 720px; margin: 0 auto; padding: 16px 14px; }
     .view { display: none; }
     .view.active { display: block; }
 
-    h1.screen-title {
-      font-size: 2rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      letter-spacing: -0.02em;
-    }
+    h1.screen-title { font-size: 2rem; font-weight: 700; margin-bottom: 14px; letter-spacing: -0.02em; }
 
     .search-input, input, textarea, select {
       width: 100%;
@@ -197,14 +166,7 @@
       font-size: 0.95rem;
     }
 
-    .chips-row {
-      display: flex;
-      gap: 8px;
-      margin: 12px 0 18px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
+    .chips-row { display: flex; gap: 8px; margin: 12px 0 18px; overflow-x: auto; padding-bottom: 4px; }
     .chip {
       background: var(--surface);
       color: var(--muted);
@@ -215,19 +177,9 @@
       white-space: nowrap;
       cursor: pointer;
     }
+    .chip.active { background: var(--surface-2); color: var(--text); border-color: rgba(255, 255, 255, 0.28); }
 
-    .chip.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 72px 16px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
+    .empty-state { text-align: center; padding: 72px 16px; color: var(--muted); font-size: 0.95rem; }
 
     .note-card {
       background: var(--surface);
@@ -237,7 +189,6 @@
       margin-bottom: 10px;
       cursor: pointer;
     }
-
     .note-card-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
     .note-card-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
     .note-card-preview { font-size: 0.88rem; color: #d1d5db; }
@@ -262,64 +213,15 @@
       cursor: pointer;
     }
 
-    .editor-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
+    .editor-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .editor-title-input { background: transparent; border: none; font-size: 1.55rem; font-weight: 700; padding: 6px 0; margin-bottom: 6px; }
+    .editor-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+    .editor-body-input { background: transparent; border: none; min-height: 220px; resize: vertical; padding: 4px 0; line-height: 1.55; }
 
-    .editor-title-input {
-      background: transparent;
-      border: none;
-      font-size: 1.55rem;
-      font-weight: 700;
-      padding: 6px 0;
-      margin-bottom: 6px;
-    }
-
-    .editor-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .editor-body-input {
-      background: transparent;
-      border: none;
-      min-height: 220px;
-      resize: vertical;
-      padding: 4px 0;
-      line-height: 1.55;
-    }
-
-    .comments-section {
-      margin-top: 22px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    .comments-heading {
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: #e5e7eb;
-    }
-
-    .comment-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-    }
-
-    .comment-time {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .comments-section { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .comments-heading { font-size: 0.92rem; font-weight: 700; margin-bottom: 10px; color: #e5e7eb; }
+    .comment-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.88rem; }
+    .comment-time { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
 
     button {
       background: var(--surface-2);
@@ -331,7 +233,6 @@
       font-size: 0.88rem;
       cursor: pointer;
     }
-
     button.primary { background: var(--accent); color: var(--accent-text); border: none; }
     button.call-on { background: var(--call); color: #052e16; border: none; }
     button.danger { background: var(--danger); color: #fff; border: none; }
@@ -351,51 +252,41 @@
       padding: 12px;
       margin-top: 10px;
     }
-
     .task-done { text-decoration: line-through; color: var(--muted); }
 
-    .chat-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 12px 0;
-      max-height: 56vh;
-      overflow-y: auto;
-    }
-
-    .msg {
-      border-radius: 14px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      font-size: 0.92rem;
-      white-space: pre-wrap;
-    }
-
+    .chat-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; max-height: 56vh; overflow-y: auto; }
+    .msg { border-radius: 14px; padding: 12px; border: 1px solid var(--border); font-size: 0.92rem; white-space: pre-wrap; }
     .msg.user { background: #1e293b; align-self: flex-end; max-width: 85%; }
     .msg.ai { background: var(--surface); align-self: stretch; }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .weather-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 0.84rem;
-    }
-
-    .weather-box {
-      background: var(--surface-2);
+    .code-block {
+      margin-top: 8px;
+      background: #09090b;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      overflow: hidden;
     }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--surface-2);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .code-block pre {
+      padding: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #e5e7eb;
+    }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .weather-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; font-size: 0.84rem; }
+    .weather-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
 
     .bottom-nav {
       position: fixed;
@@ -410,7 +301,6 @@
       gap: 4px;
       z-index: 30;
     }
-
     .nav-btn {
       background: transparent;
       border: none;
@@ -422,7 +312,6 @@
       align-items: center;
       gap: 2px;
     }
-
     .nav-btn.active { color: var(--text); background: var(--surface-2); }
   </style>
 </head>
@@ -449,7 +338,7 @@
 
     <button class="drawer-item active" data-view="view-notes">📝 Anotações</button>
     <button class="drawer-item" data-view="view-tasks">✓ Tarefas / Programado</button>
-    <button class="drawer-item" data-view="view-chat">💬 Chat com Bella</button>
+    <button class="drawer-item" data-view="view-chat">💬 Chat & Código</button>
     <button class="drawer-item" data-view="view-settings">⚙️ Ajustes & Senha</button>
 
     <div class="drawer-section">Comandos de voz</div>
@@ -473,6 +362,7 @@
       <div class="chips-row" id="categoryChips">
         <button class="chip active" data-cat="Tudo">Tudo</button>
         <button class="chip" data-cat="coisas da vida">coisas da vida</button>
+        <button class="chip" data-cat="código">código</button>
       </div>
       <div id="notesList"></div>
       <button class="fab" id="newNoteFab" aria-label="Nova anotação">+</button>
@@ -485,6 +375,7 @@
           <select id="editorCategory" style="width:auto; padding:6px 10px; font-size:0.82rem;">
             <option value="Tudo">Tudo</option>
             <option value="coisas da vida">coisas da vida</option>
+            <option value="código">código</option>
           </select>
           <button class="danger small" id="deleteNoteBtn">Excluir</button>
         </div>
@@ -516,20 +407,24 @@
     <section id="view-chat" class="view">
       <h1 class="screen-title">Bella</h1>
       <div class="panel">
-        <div class="row" style="justify-content:space-between; flex-wrap:wrap;">
+        <div class="row" style="justify-content:space-between; flex-wrap:wrap; margin-bottom:8px;">
           <label class="row" style="font-size:0.84rem; cursor:pointer;">
             <input type="checkbox" id="keepMicCheck" checked style="width:16px;height:16px;" />
             <span>Manter microfone conectado na ligação</span>
           </label>
-          <select id="modelSelect" style="width:auto; padding:7px 10px; font-size:0.82rem;">
-            <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
-            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
-          </select>
+          <label class="row" style="font-size:0.84rem; cursor:pointer;">
+            <input type="checkbox" id="codeModeCheck" style="width:16px;height:16px;" />
+            <span>Modo código (multi-linguagem)</span>
+          </label>
         </div>
+        <select id="modelSelect" style="width:100%; padding:7px 10px; font-size:0.82rem;">
+          <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+        </select>
       </div>
       <div id="chatList" class="chat-list"></div>
       <div class="row">
-        <input id="chatInput" type="text" placeholder="Mensagem..." />
+        <input id="chatInput" type="text" placeholder="Mensagem ou pedido de código..." />
         <button id="micBtn">🎙️</button>
         <button class="primary" id="sendChatBtn">Enviar</button>
       </div>
@@ -548,9 +443,10 @@
         </div>
       </div>
       <div class="panel">
-        <div style="font-weight:700; margin-bottom:8px;">Senha do backend (x-senha)</div>
-        <input id="senhaInput" type="password" placeholder="Digite sua MINHA_SENHA" />
-        <button class="primary small" id="saveSenhaBtn">Salvar senha</button>
+        <div style="font-weight:700; margin-bottom:8px;">Backend Render & Senha</div>
+        <input id="apiBaseInput" type="url" placeholder="[https://projeto-tony-stark-1-6.onrender.com](https://projeto-tony-stark-1-6.onrender.com)" style="margin-bottom:8px;" />
+        <input id="senhaInput" type="password" placeholder="Digite sua MINHA_SENHA" style="margin-bottom:8px;" />
+        <button class="primary small" id="saveSenhaBtn">Salvar configuração</button>
         <p id="senhaStatus" style="font-size:0.8rem; color:var(--muted); margin-top:8px;"></p>
       </div>
     </section>
@@ -564,11 +460,13 @@
   </nav>
 
   <script>
-    const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
+    const DEFAULT_API_BASE = "[https://projeto-tony-stark-1-6.onrender.com](https://projeto-tony-stark-1-6.onrender.com)";
+    const API_KEY_STORAGE = "bella_api_base";
     const NOTES_KEY = "bella_notes_v4";
     const TASKS_KEY = "bella_tasks_v4";
     const MODEL_KEY = "bella_model";
     const KEEP_MIC_KEY = "bella_keep_mic";
+    const CODE_MODE_KEY = "bella_code_mode";
     const COORDS_KEY = "bella_weather_coords";
 
     let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
@@ -577,20 +475,25 @@
     let pendingBodyEditNoteId = null;
     let activeCategory = "Tudo";
     let searchQuery = "";
-
     let weatherData = null;
 
     let chatHistory = [];
     let callModeActive = false;
     let keepMicConnected = localStorage.getItem(KEEP_MIC_KEY) !== "false";
+    let codeModeEnabled = localStorage.getItem(CODE_MODE_KEY) === "true";
     let standbyWakeActive = true;
     let isSpeaking = false;
     let isListening = false;
     let recognition = null;
     let reconnectTimer = null;
 
+    function getApiBase() {
+      return (localStorage.getItem(API_KEY_STORAGE) || DEFAULT_API_BASE).replace(/\/+$/, "");
+    }
+
     function cleanSpeechText(text) {
       return String(text || "")
+        .replace(/```[\s\S]*?```/g, " Código exibido na tela. ")
         .replace(/\*\*/g, "")
         .replace(/^\s*[-*•]+\s*/gm, "")
         .replace(/[*_`#]+/g, "")
@@ -605,9 +508,8 @@
 
     function updateClock() {
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      document.getElementById("clockBadge").textContent = `${hh}:${mm}`;
+      document.getElementById("clockBadge").textContent =
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     }
     updateClock();
     setInterval(updateClock, 10000);
@@ -635,23 +537,14 @@
     }
 
     function renderWeatherUI() {
+      if (!weatherData) return;
+      const { city, temp, feelsLike, humidity, wind, code, precipProb, precipMm, maxToday, minToday, maxRainToday } = weatherData;
+      const desc = describeWeatherCode(code);
       const badge = document.getElementById("weatherBadge");
       const details = document.getElementById("weatherDetails");
       const grid = document.getElementById("weatherGrid");
-      if (!weatherData) return;
-
-      const { city, temp, feelsLike, humidity, wind, code, precipProb, precipMm, maxToday, minToday, maxRainToday } = weatherData;
-      const desc = describeWeatherCode(code);
-
-      if (badge) {
-        const rainText = Number.isFinite(precipProb) ? `☔ ${precipProb}%` : desc.icon;
-        badge.textContent = `${Math.round(temp)}°C · ${rainText} · ${city}`;
-      }
-
-      if (details) {
-        details.textContent = `${city}: ${desc.icon} ${desc.label} · Sensação ${Math.round(feelsLike)}°C · Máx/Mín ${Math.round(maxToday)}°/${Math.round(minToday)}°`;
-      }
-
+      if (badge) badge.textContent = `${Math.round(temp)}°C · ☔ ${precipProb ?? 0}% · ${city}`;
+      if (details) details.textContent = `${city}: ${desc.icon} ${desc.label} · Sensação ${Math.round(feelsLike)}°C · Máx/Mín ${Math.round(maxToday)}°/${Math.round(minToday)}°`;
       if (grid) {
         grid.innerHTML = `
           <div class="weather-box"><strong>Chance de chuva</strong><br/>${precipProb ?? 0}% (hoje até ${maxRainToday ?? 0}%)</div>
@@ -666,25 +559,22 @@
       const coords = overrideCoords || getSavedCoords();
       try {
         const url =
-          `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(coords.lat)}` +
+          `[https://api.open-meteo.com/v1/forecast?latitude=$](https://api.open-meteo.com/v1/forecast?latitude=$){encodeURIComponent(coords.lat)}` +
           `&longitude=${encodeURIComponent(coords.lon)}` +
           `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m` +
           `&hourly=precipitation_probability,precipitation,weather_code` +
           `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
           `&timezone=auto&forecast_days=2`;
-
         const res = await fetch(url);
         if (!res.ok) return;
         const data = await res.json();
         const cur = data.current || {};
         const hourly = data.hourly || {};
         const daily = data.daily || {};
-
         const nowIso = cur.time || "";
         const times = hourly.time || [];
         let startIdx = times.findIndex(t => t >= nowIso);
         if (startIdx < 0) startIdx = 0;
-
         const nextHours = [];
         for (let i = startIdx; i < Math.min(times.length, startIdx + 6); i++) {
           nextHours.push({
@@ -694,9 +584,6 @@
             code: hourly.weather_code?.[i] ?? 0
           });
         }
-
-        const currentProb = nextHours[0]?.prob ?? daily.precipitation_probability_max?.[0] ?? 0;
-
         weatherData = {
           city: coords.label,
           temp: cur.temperature_2m,
@@ -705,7 +592,7 @@
           precipMm: cur.precipitation,
           wind: cur.wind_speed_10m,
           code: cur.weather_code,
-          precipProb: currentProb,
+          precipProb: nextHours[0]?.prob ?? daily.precipitation_probability_max?.[0] ?? 0,
           maxToday: daily.temperature_2m_max?.[0],
           minToday: daily.temperature_2m_min?.[0],
           maxRainToday: daily.precipitation_probability_max?.[0],
@@ -717,54 +604,22 @@
 
     function requestGpsWeather() {
       if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const coords = {
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-            label: "Seu local"
-          };
-          localStorage.setItem(COORDS_KEY, JSON.stringify(coords));
-          loadWeather(coords);
-        },
-        () => loadWeather()
-      );
+      navigator.geolocation.getCurrentPosition(pos => {
+        const coords = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "Seu local" };
+        localStorage.setItem(COORDS_KEY, JSON.stringify(coords));
+        loadWeather(coords);
+      }, () => loadWeather());
     }
 
     function buildWeatherSummaryForSpeech() {
-      if (!weatherData) return "Ainda não carreguei os dados de meteorologia. Tente atualizar o clima.";
+      if (!weatherData) return "Ainda não carreguei os dados de meteorologia.";
       const desc = describeWeatherCode(weatherData.code);
-      const nextRain = (weatherData.nextHours || [])
-        .filter(h => h.prob >= 40 || h.mm > 0)
-        .slice(0, 2);
-
-      let base = `Em ${weatherData.city}, está ${Math.round(weatherData.temp)} graus, ${desc.label.toLowerCase()}. ` +
-        `A chance de chuva agora é de ${weatherData.precipProb}% e a máxima de chuva hoje é ${weatherData.maxRainToday ?? weatherData.precipProb}%. ` +
-        `Umidade de ${weatherData.humidity}% e vento de ${Math.round(weatherData.wind)} km/h.`;
-
-      if (nextRain.length) {
-        const trechos = nextRain.map(h => `${h.time} com ${h.prob}%`).join(" e ");
-        base += ` Há previsão de chuva mais forte por volta de ${trechos}.`;
-      } else if (desc.rain) {
-        base += " Já está chovendo ou garoando no momento.";
-      } else {
-        base += " Não há indicativo forte de chuva nas próximas horas.";
-      }
-      return base;
+      return `Em ${weatherData.city}, está ${Math.round(weatherData.temp)} graus, ${desc.label.toLowerCase()}. Chance de chuva agora: ${weatherData.precipProb}%.`;
     }
 
     function buildWeatherContextForAI() {
-      if (!weatherData) return "Meteorologia: indisponível no momento.";
-      const desc = describeWeatherCode(weatherData.code);
-      const horas = (weatherData.nextHours || [])
-        .map(h => `${h.time}: ${h.prob}% (${h.mm}mm)`)
-        .join(" | ");
-      return (
-        `Local: ${weatherData.city} | Condição: ${desc.label} | Temp: ${weatherData.temp}°C ` +
-        `(sensação ${weatherData.feelsLike}°C) | Chuva agora: ${weatherData.precipProb}% ` +
-        `(precipitação ${weatherData.precipMm}mm, máx hoje ${weatherData.maxRainToday}%) | ` +
-        `Umidade: ${weatherData.humidity}% | Vento: ${weatherData.wind}km/h | Próximas horas: ${horas}`
-      );
+      if (!weatherData) return "Meteorologia: indisponível.";
+      return `Local: ${weatherData.city} | Temp: ${weatherData.temp}°C | Chuva: ${weatherData.precipProb}%`;
     }
 
     document.getElementById("weatherBadge").addEventListener("click", () => {
@@ -775,44 +630,28 @@
     });
     document.getElementById("refreshWeatherBtn").addEventListener("click", () => loadWeather());
     document.getElementById("useGpsWeatherBtn").addEventListener("click", requestGpsWeather);
-
     loadWeather();
 
     function openView(viewId) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      const el = document.getElementById(viewId);
-      if (el) el.classList.add("active");
-
+      document.getElementById(viewId)?.classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
       document.querySelectorAll(".drawer-item").forEach(d => d.classList.toggle("active", d.dataset.view === viewId));
-
-      if (shouldListenAutomatically() && !isSpeaking && !isListening) {
-        scheduleMicReconnect(200);
-      }
+      if (shouldListenAutomatically() && !isSpeaking && !isListening) scheduleMicReconnect(200);
     }
 
     document.querySelectorAll(".nav-btn, .drawer-item").forEach(btn => {
       if (btn.dataset.view) {
-        btn.addEventListener("click", () => {
-          openView(btn.dataset.view);
-          setDrawerOpen(false);
-        });
+        btn.addEventListener("click", () => { openView(btn.dataset.view); setDrawerOpen(false); });
       }
     });
 
     const drawer = document.getElementById("sideDrawer");
     const backdrop = document.getElementById("drawerBackdrop");
-    function setDrawerOpen(open) {
-      drawer.classList.toggle("open", open);
-      backdrop.classList.toggle("open", open);
-    }
+    function setDrawerOpen(open) { drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); }
     document.getElementById("openDrawerBtn").addEventListener("click", () => setDrawerOpen(true));
     document.getElementById("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
     backdrop.addEventListener("click", () => setDrawerOpen(false));
-
-    function formatDatePt(ts) {
-      return new Date(ts).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
-    }
 
     function renderNotes() {
       const box = document.getElementById("notesList");
@@ -822,12 +661,10 @@
         const matchQ = !q || (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q);
         return matchCat && matchQ;
       });
-
       if (!filtered.length) {
         box.innerHTML = `<div class="empty-state">Nenhuma anotação aqui ainda</div>`;
         return;
       }
-
       box.innerHTML = filtered.map(n => `
         <div class="note-card" onclick="openNoteEditor('${n.id}')">
           <div class="note-card-title">${escapeHtml(n.title || "Sem título")}</div>
@@ -837,12 +674,12 @@
       `).join("");
     }
 
-    function createAndOpenNote(title = "", body = "") {
+    function createAndOpenNote(title = "", body = "", category = null) {
       const note = {
         id: String(Date.now()),
         title: String(title || "").trim(),
         body: String(body || "").trim(),
-        category: activeCategory === "Tudo" ? "Tudo" : activeCategory,
+        category: category || (activeCategory === "Tudo" ? "Tudo" : activeCategory),
         createdAt: Date.now(),
         comments: []
       };
@@ -857,7 +694,7 @@
       const note = notes.find(n => n.id === noteId);
       if (!note) return;
       if (title) note.title = title.trim();
-      note.body = cleanSpeechText(body);
+      note.body = String(body || "").trim();
       saveData();
       renderNotes();
       openNoteEditor(note.id);
@@ -872,20 +709,15 @@
     function consumePendingBodyDictation(rawText) {
       if (!pendingBodyEditNoteId) return null;
       const text = String(rawText || "").trim();
-      const lower = text.toLowerCase();
       if (!text) return null;
-
-      if (/\b(cancelar|cancela|deixa pra lá|deixa para lá)\b/i.test(lower)) {
+      if (/\b(cancelar|cancela|deixa pra lá|deixa para lá)\b/i.test(text)) {
         pendingBodyEditNoteId = null;
         return { reply: "Edição do corpo cancelada." };
       }
-
       const note = notes.find(n => n.id === pendingBodyEditNoteId);
       pendingBodyEditNoteId = null;
       if (!note) return { reply: "Não encontrei a nota para editar o corpo." };
-
-      const cleaned = cleanSpeechText(text);
-      updateNoteContentAndOpen(note.id, note.title, cleaned);
+      updateNoteContentAndOpen(note.id, note.title, cleanSpeechText(text));
       return { reply: `Pronto, escrevi o texto no corpo da nota "${note.title || "Sem título"}".` };
     }
 
@@ -896,29 +728,17 @@
       document.getElementById("editorTitle").value = note.title || "";
       document.getElementById("editorBody").value = note.body || "";
       document.getElementById("editorCategory").value = note.category || "Tudo";
-      updateEditorMeta(note);
+      document.getElementById("editorMeta").textContent = `${(note.body || "").length} caracteres`;
       renderComments(note);
       openView("view-editor");
     };
 
-    function updateEditorMeta(note) {
-      const len = (note.body || "").length;
-      document.getElementById("editorMeta").textContent = `${formatDatePt(note.createdAt)}  |  ${len} caracteres`;
-    }
-
     function renderComments(note) {
       const box = document.getElementById("commentsList");
       const list = note.comments || [];
-      if (!list.length) {
-        box.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Sem comentários ainda.</div>`;
-        return;
-      }
-      box.innerHTML = list.map(c => `
-        <div class="comment-item">
-          <div>${escapeHtml(c.text)}</div>
-          <div class="comment-time">${escapeHtml(c.time || "")}</div>
-        </div>
-      `).join("");
+      box.innerHTML = list.length
+        ? list.map(c => `<div class="comment-item"><div>${escapeHtml(c.text)}</div><div class="comment-time">${escapeHtml(c.time || "")}</div></div>`).join("")
+        : `<div style="font-size:0.82rem; color:var(--muted);">Sem comentários ainda.</div>`;
     }
 
     document.getElementById("newNoteFab").addEventListener("click", () => createAndOpenNote());
@@ -935,10 +755,9 @@
       note.title = document.getElementById("editorTitle").value;
       note.body = document.getElementById("editorBody").value;
       note.category = document.getElementById("editorCategory").value;
-      updateEditorMeta(note);
+      document.getElementById("editorMeta").textContent = `${(note.body || "").length} caracteres`;
       saveData();
     }
-
     document.getElementById("editorTitle").addEventListener("input", syncActiveNote);
     document.getElementById("editorBody").addEventListener("input", syncActiveNote);
     document.getElementById("editorCategory").addEventListener("change", syncActiveNote);
@@ -947,10 +766,7 @@
       const clean = String(text || "").trim();
       if (!note || !clean) return;
       note.comments = note.comments || [];
-      note.comments.push({
-        text: clean,
-        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-      });
+      note.comments.push({ text: clean, time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
       saveData();
       if (activeNoteId === note.id) renderComments(note);
     }
@@ -973,11 +789,7 @@
       openView("view-notes");
     });
 
-    document.getElementById("noteSearch").addEventListener("input", e => {
-      searchQuery = e.target.value;
-      renderNotes();
-    });
-
+    document.getElementById("noteSearch").addEventListener("input", e => { searchQuery = e.target.value; renderNotes(); });
     document.querySelectorAll("#categoryChips .chip").forEach(chip => {
       chip.addEventListener("click", () => {
         document.querySelectorAll("#categoryChips .chip").forEach(c => c.classList.remove("active"));
@@ -989,10 +801,7 @@
 
     function renderTasks() {
       const box = document.getElementById("tasksList");
-      if (!tasks.length) {
-        box.innerHTML = `<div class="empty-state">Nenhuma tarefa programada</div>`;
-        return;
-      }
+      if (!tasks.length) { box.innerHTML = `<div class="empty-state">Nenhuma tarefa programada</div>`; return; }
       box.innerHTML = tasks.map((t, i) => `
         <div class="task-row">
           <label class="row" style="flex:1; cursor:pointer;">
@@ -1011,21 +820,22 @@
       saveData();
       renderTasks();
     }
-
     window.toggleTask = (i, done) => { tasks[i].done = done; saveData(); renderTasks(); };
     window.deleteTask = i => { tasks.splice(i, 1); saveData(); renderTasks(); };
-
     document.getElementById("addTaskBtn").addEventListener("click", () => {
       const input = document.getElementById("taskInput");
       addTaskDirect(input.value);
       input.value = "";
     });
 
+    const apiBaseInput = document.getElementById("apiBaseInput");
     const senhaInput = document.getElementById("senhaInput");
+    apiBaseInput.value = getApiBase();
     senhaInput.value = localStorage.getItem("notas_ia_senha") || "";
     document.getElementById("saveSenhaBtn").addEventListener("click", () => {
+      localStorage.setItem(API_KEY_STORAGE, apiBaseInput.value.trim() || DEFAULT_API_BASE);
       localStorage.setItem("notas_ia_senha", senhaInput.value.trim());
-      document.getElementById("senhaStatus").textContent = "Senha salva.";
+      document.getElementById("senhaStatus").textContent = "Configuração salva.";
     });
 
     const modelSelect = document.getElementById("modelSelect");
@@ -1040,162 +850,76 @@
       if (shouldListenAutomatically() && !isSpeaking && !isListening) scheduleMicReconnect(200);
     });
 
-    function findTargetNote(queryText) {
-      const q = String(queryText || "").toLowerCase();
-      if (activeNoteId) {
-        const current = notes.find(n => n.id === activeNoteId);
-        if (current) return current;
-      }
-      if (!notes.length) return null;
-      const byTitle = notes.find(n => n.title && q.includes(n.title.toLowerCase()));
-      return byTitle || notes[0];
-    }
-
-    function readNotesSummary(specificQuery = "") {
-      if (!notes.length) return "Você não tem nenhuma anotação salva ainda.";
-      const target = specificQuery ? notes.find(n => n.title && specificQuery.toLowerCase().includes(n.title.toLowerCase())) : null;
-      if (target) {
-        const body = (target.body || "").trim() || "sem texto no corpo";
-        const commentsCount = (target.comments || []).length;
-        return `Anotação "${target.title || "Sem título"}": ${body}. (${commentsCount} comentário(s)).`;
-      }
-      const top = notes.slice(0, 4).map((n, i) => {
-        const preview = (n.body || "").trim().slice(0, 90) || "sem texto";
-        return `${i + 1}. ${n.title || "Sem título"} — ${preview}`;
-      });
-      return `Tenho ${notes.length} anotação(ões):\n${top.join("\n")}`;
-    }
+    const codeModeCheck = document.getElementById("codeModeCheck");
+    codeModeCheck.checked = codeModeEnabled;
+    codeModeCheck.addEventListener("change", () => {
+      codeModeEnabled = codeModeCheck.checked;
+      localStorage.setItem(CODE_MODE_KEY, String(codeModeEnabled));
+    });
 
     function capitalizeTitle(str) {
       const clean = String(str || "").trim();
-      if (!clean) return "";
-      return clean.charAt(0).toUpperCase() + clean.slice(1);
+      return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : "";
     }
 
     function parseNoteCreationCommand(rawText) {
       const text = String(rawText || "").trim();
       const lower = text.toLowerCase();
-
+      if (/\b(tarefa|tarefas|programad[ao]|agenda)\b/i.test(lower)) return null;
       const mentionsNote = /\b(bloco de notas|anota[cç][aã]o|anota[cç][oõ]es|nota|notas)\b/i.test(lower);
-      const isTask = /\b(tarefa|tarefas|programad[ao]|agenda)\b/i.test(lower);
-      if (isTask) return null;
-
       const isCreateVerb = /\b(cria|criar|nova|novo|anota|anotar|salva|salvar|tira|tirar|coloca|colocar|p[oõ]e|por|escreve|escrever)\b/i.test(lower);
       if (!mentionsNote || !isCreateVerb) return null;
 
-      const fetchToNoteMatch = text.match(
-        /(?:tira|tirar|pega|pegar|busca|buscar|faz|fazer|gera|gerar)\s+(?:um|uma)?\s*(.+?)\s+(?:e\s+)?(?:coloca|colocar|p[oõ]e|por|salva|salvar|anota|anotar|manda|mandar)\s+(?:no|na|em)?\s*(?:bloco de notas|anota[cç][aã]o|nota)/i
-      );
-      if (fetchToNoteMatch) {
-        const topic = fetchToNoteMatch[1].trim();
-        return {
-          title: capitalizeTitle(topic),
-          body: "",
-          needsAIContent: true,
-          promptForAI: `Escreva em texto puro (sem asteriscos ou Markdown) o conteúdo completo para a nota "${capitalizeTitle(topic)}". Se for receita, inclua ingredientes e modo de preparo.`
-        };
+      const fetchToNote = text.match(/(?:tira|tirar|pega|pegar|busca|buscar|faz|fazer|gera|gerar)\s+(?:um|uma)?\s*(.+?)\s+(?:e\s+)?(?:coloca|colocar|p[oõ]e|por|salva|salvar|anota|anotar)\s+(?:no|na|em)?\s*(?:bloco de notas|anota[cç][aã]o|nota)/i);
+      if (fetchToNote) {
+        const title = capitalizeTitle(fetchToNote[1]);
+        return { title, body: "", needsAIContent: true, promptForAI: `Escreva o conteúdo completo para a nota "${title}" (ingredientes e preparo se for receita, ou código se for script).` };
       }
 
-      const nameMatch = text.match(
-        /(?:nome|t[ií]tulo|chamada?)\s+(?:de\s+)?["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+(?:escreva|coloque|conte[úu]do|corpo|texto|biografia|sobre|receita)|,|com\s+(?:texto|conte[úu]do|corpo|biografia|receita))|$)/i
-      );
+      const nameMatch = text.match(/(?:nome|t[ií]tulo|chamada?)\s+(?:de\s+)?["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+|,|$))/i);
       if (nameMatch) {
-        const title = capitalizeTitle(nameMatch[1].trim());
-        const afterTitle = text.slice(nameMatch.index + nameMatch[0].length).trim();
-        const bodyMatch = afterTitle.match(
-          /^(?:e\s+)?(?:escreva|coloque|escrever|com\s+(?:texto|conte[úu]do|corpo)|texto|conte[úu]do|corpo|:)?\s*(.+)$/i
-        );
-        const body = bodyMatch ? bodyMatch[1].trim() : "";
-        const shouldGenerate = Boolean(body) && /\b(receita|ingredientes|biografia|resumo|passo a passo|lista)\b/i.test(body) && body.split(/\s+/).length <= 4;
-        return {
-          title,
-          body: shouldGenerate ? "" : body,
-          needsAIContent: shouldGenerate,
-          promptForAI: shouldGenerate
-            ? `Escreva em texto puro (sem asteriscos ou Markdown) o conteúdo completo para a nota "${title}" (${body}). Inclua tópicos claros, ingredientes e modo de preparo se for receita.`
-            : ""
-        };
+        const title = capitalizeTitle(nameMatch[1]);
+        return { title, body: "", needsAIContent: false, promptForAI: "" };
       }
-
-      const genericMatch = text.match(
-        /^.*?\b(cria|criar|nova|novo|anota|anotar|salva|salvar)\b\s*(?:para mim\s+)?(?:um|uma)?\s*(?:bloco de notas|anota[cç][aã]o|nota)\s*(?:de|sobre|com)?\s*(.+)$/i
-      );
-      const rawTitle = (genericMatch?.[2] || "").trim();
-      const title = capitalizeTitle(rawTitle);
-      return {
-        title,
-        body: "",
-        needsAIContent: false,
-        promptForAI: ""
-      };
+      return { title: "", body: "", needsAIContent: false, promptForAI: "" };
     }
 
     async function generateNoteBodyWithAI(promptText) {
-      const fallback = "Conteúdo pendente: verifique sua conexão com o backend da Bella para gerar o texto completo.";
       try {
-        const res = await fetch(`${API_BASE}/ia`, {
+        const res = await fetch(`${getApiBase()}/ia`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-senha": localStorage.getItem("notas_ia_senha") || ""
-          },
-          body: JSON.stringify({
-            texto: promptText,
-            instrucao: "Identidade obrigatória: Bella. Nunca uses o nome Bellion. Responde em texto puro, sem asteriscos ou Markdown.",
-            contexto_notas: buildWeatherContextForAI(),
-            historico: [],
-            modelo: modelSelect.value
-          })
+          headers: { "Content-Type": "application/json", "x-senha": localStorage.getItem("notas_ia_senha") || "" },
+          body: JSON.stringify({ texto: promptText, modelo: modelSelect.value, modo_codigo: codeModeEnabled })
         });
         const data = await res.json();
-        if (!res.ok) return fallback;
-        return cleanSpeechText(data.resposta || fallback);
+        return res.ok ? (data.resposta || "").trim() : "Falha ao gerar conteúdo.";
       } catch (_) {
-        return fallback;
+        return "Sem conexão com o backend da Bella.";
       }
     }
 
     async function executeNoteCommand(noteCmd, fromCall = false) {
       const created = createAndOpenNote(noteCmd.title, noteCmd.body);
       if (noteCmd.needsAIContent && noteCmd.promptForAI) {
-        const statusMsg = `Criando a nota "${created.title || "Sem título"}" e preenchendo o conteúdo.`;
-        pushChat("ai", statusMsg);
+        pushChat("ai", `Criando "${created.title || "Sem título"}"...`);
         const generated = await generateNoteBodyWithAI(noteCmd.promptForAI);
         updateNoteContentAndOpen(created.id, created.title, generated);
-        const doneMsg = `Pronto, abri o bloco de notas com o título "${created.title || "Sem título"}" e o conteúdo preenchido.`;
-        pushChat("ai", doneMsg);
-        if (callModeActive || fromCall) speakText(doneMsg);
+        const done = `Pronto, preenchi a nota "${created.title || "Sem título"}".`;
+        pushChat("ai", done);
+        if (callModeActive || fromCall) speakText(done);
         return;
       }
-
-      if (created.body) {
-        const reply = `Criei a anotação "${created.title || "Sem título"}" com o conteúdo salvo.`;
-        pushChat("ai", reply);
-        if (callModeActive || fromCall) speakText(reply);
-        return;
-      }
-
       armBodyDictation(created);
-      const reply = created.title
-        ? `Criei a anotação "${created.title}". Pode editar o texto para o corpo.`
-        : "Abri um novo bloco de notas. Pode editar o texto para o corpo.";
+      const reply = created.title ? `Criei a anotação "${created.title}". Pode editar o texto para o corpo.` : "Abri um novo bloco de notas. Pode editar o texto para o corpo.";
       pushChat("ai", reply);
       if (callModeActive || fromCall) speakText(reply);
     }
 
-    function shouldListenAutomatically() {
-      return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive);
-    }
-
-    function clearReconnectTimer() {
-      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-    }
-
+    function shouldListenAutomatically() { return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive); }
+    function clearReconnectTimer() { if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; } }
     function scheduleMicReconnect(delay = 300) {
       clearReconnectTimer();
-      reconnectTimer = setTimeout(() => {
-        if (shouldListenAutomatically() && !isSpeaking && !isListening) startListeningSafe();
-      }, delay);
+      reconnectTimer = setTimeout(() => { if (shouldListenAutomatically() && !isSpeaking && !isListening) startListeningSafe(); }, delay);
     }
 
     function speakText(text, onDone = null) {
@@ -1209,230 +933,121 @@
         utter.lang = "pt-BR";
         utter.pitch = 0.85;
         isSpeaking = true;
-        const finish = () => {
-          isSpeaking = false;
-          if (onDone) onDone();
-          else if (shouldListenAutomatically()) scheduleMicReconnect(350);
-        };
+        const finish = () => { isSpeaking = false; if (onDone) onDone(); else if (shouldListenAutomatically()) scheduleMicReconnect(350); };
         utter.onend = finish;
         utter.onerror = finish;
         window.speechSynthesis.speak(utter);
-      } catch (_) {
-        isSpeaking = false;
-        if (onDone) onDone();
-      }
+      } catch (_) { isSpeaking = false; if (onDone) onDone(); }
     }
 
     function handleVoiceCommands(raw) {
       const text = String(raw || "").trim();
       const q = text.toLowerCase().replace(/[.,!?]+$/g, "").trim();
       if (!q) return null;
-
-      if (q.includes("desligo agora")) {
-        pendingBodyEditNoteId = null;
-        return { reply: "Tudo bem, desligo agora.", endCall: true };
-      }
-
+      if (q.includes("desligo agora")) { pendingBodyEditNoteId = null; return { reply: "Tudo bem, desligo agora.", endCall: true }; }
       const pendingEdit = consumePendingBodyDictation(text);
       if (pendingEdit) return pendingEdit;
-
-      if (!callModeActive && /\b(bella|bela)\b/i.test(q)) {
-        setCallMode(true);
-        return { reply: "Ligação iniciada.", startedCall: true };
-      }
-
+      if (!callModeActive && /\b(bella|bela)\b/i.test(q)) { setCallMode(true); return { reply: "Ligação iniciada.", startedCall: true }; }
       const noteCreation = parseNoteCreationCommand(text);
-      if (noteCreation) {
-        return { asyncNoteCommand: noteCreation };
-      }
-
-      if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) {
-        loadWeather();
-        return { reply: buildWeatherSummaryForSpeech() };
-      }
-
-      const delMatch = text.match(/(?:exclua|excluir|apague|remova)\s+(.+?)(?:\s+programad[ao])?$/i);
-      if (delMatch && /\b(exclua|excluir|apague|remova)\b/i.test(q)) {
-        const target = delMatch[1].toLowerCase().replace(/\b(a tarefa|tarefa|programada|programado)\b/g, "").trim();
-        const idx = tasks.findIndex(t => t.title.toLowerCase().includes(target));
-        if (idx === -1) return { reply: `Não encontrei "${target}" nas tarefas programadas.` };
-        const removed = tasks[idx].title;
-        tasks.splice(idx, 1);
-        saveData();
-        renderTasks();
-        return { reply: `Excluí "${removed}" do programado.` };
-      }
-
-      if (/(abrir\s+(menu|gaveta)|(menu|gaveta)\s+(abrir|acessar)|acessa\s+(menu|gaveta))/i.test(q)) {
-        setDrawerOpen(true);
-        return { reply: "Menu aberto." };
-      }
-      if (/(fechar\s+(menu|gaveta)|(menu|gaveta)\s+fechar)/i.test(q)) {
-        setDrawerOpen(false);
-        return { reply: "Menu fechado." };
-      }
-
-      if (/\b(reescreva|reescrever)\b/i.test(q)) {
-        const note = findTargetNote(q);
-        if (!note) return { reply: "Não há anotação para reescrever." };
-        const newContent = text.replace(/^.*?\b(reescreva|reescrever)\b\s*(a\s+anota[cç][aã]o|a\s+nota|nota|anota[cç][aã]o)?\s*(para|como|:)?\s*/i, "").trim();
-        if (!newContent) {
-          armBodyDictation(note);
-          return { reply: `Abri "${note.title || "Sem título"}". Pode editar o texto para o corpo.` };
-        }
-        note.body = cleanSpeechText(newContent);
-        saveData();
-        openNoteEditor(note.id);
-        return { reply: `Reescrevi a anotação "${note.title || "Sem título"}".` };
-      }
-
-      if (/\b(mexa|mexe|comente|comentar)\b/i.test(q)) {
-        const note = findTargetNote(q);
-        if (!note) return { reply: "Não há anotação para mexer." };
-        const commentText = text.replace(/^.*?\b(mexa|mexe|comente|comentar)\b\s*(na\s+anota[cç][aã]o|na\s+nota|nota|anota[cç][aã]o)?\s*(com|para|:)?\s*/i, "").trim();
-        openNoteEditor(note.id);
-        if (commentText) {
-          addCommentToNote(note, commentText);
-          return { reply: `Adicionei o comentário em "${note.title || "Sem título"}".` };
-        }
-        return { reply: `Abri "${note.title || "Sem título"}" para você mexer.` };
-      }
-
-      if (/\b(leia|ler|v[êe]|ver|acessa|acessar)\b/i.test(q) && /\b(anota[cç][oõ]es|anota[cç][aã]o|notas|nota)\b/i.test(q)) {
-        if (!notes.length) {
-          openView("view-notes");
-          return { reply: "Abri Anotações. Ainda não há nenhuma anotação salva." };
-        }
-        const target = notes.find(n => n.title && q.includes(n.title.toLowerCase())) || notes[0];
-        openNoteEditor(target.id);
-        return { reply: readNotesSummary(q) };
-      }
-
+      if (noteCreation) return { asyncNoteCommand: noteCreation };
+      if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) { loadWeather(); return { reply: buildWeatherSummaryForSpeech() }; }
       const placeMap = [
         { view: "view-notes", keys: ["anotacoes", "anotações", "notas", "nota"] },
         { view: "view-tasks", keys: ["tarefas", "programado", "agenda"] },
-        { view: "view-chat", keys: ["chat", "conversa"] },
-        { view: "view-settings", keys: ["ajustes", "configuracoes", "configurações", "personalizar", "senha"] }
+        { view: "view-chat", keys: ["chat", "conversa", "codigo", "código"] },
+        { view: "view-settings", keys: ["ajustes", "configuracoes", "configurações", "senha"] }
       ];
-
       for (const item of placeMap) {
         for (const k of item.keys) {
-          const pattern = new RegExp(`\\b(abrir|ver|mostrar|ir para|acessa|acessar|leia)\\s+${k}\\b|\\b${k}\\s+(abrir|acessar|ver)\\b`, "i");
-          if (pattern.test(q)) {
+          if (new RegExp(`\\b(abrir|ver|acessa|acessar)\\s+${k}\\b|\\b${k}\\s+(abrir|acessar)\\b`, "i").test(q)) {
             openView(item.view);
-            if (item.view === "view-notes") {
-              return { reply: `Abrindo anotações. ${readNotesSummary(q)}` };
-            }
             return { reply: `Abrindo ${k}.` };
           }
         }
       }
-
       return null;
     }
 
     function initSpeech() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        document.getElementById("micStatus").textContent = "Reconhecimento de voz não suportado neste navegador.";
-        return;
-      }
+      if (!SR) return;
       recognition = new SR();
       recognition.lang = "pt-BR";
       recognition.interimResults = false;
       try { recognition.continuous = true; } catch (_) {}
-
-      recognition.onstart = () => {
-        isListening = true;
-        document.getElementById("micBtn").classList.add("call-on");
-        document.getElementById("micStatus").textContent = callModeActive ? "Ligação online · ouvindo..." : "Em espera...";
-      };
-
-      recognition.onresult = (event) => {
-        const idx = event.results ? event.results.length - 1 : 0;
-        const transcript = (event.results?.[idx]?.[0]?.transcript || "").trim();
+      recognition.onstart = () => { isListening = true; document.getElementById("micBtn").classList.add("call-on"); document.getElementById("micStatus").textContent = callModeActive ? "Ligação online · ouvindo..." : "Em espera..."; };
+      recognition.onresult = event => {
+        const transcript = (event.results?.[event.results.length - 1]?.[0]?.transcript || "").trim();
         if (!transcript) return;
         const cmd = handleVoiceCommands(transcript);
         if (cmd) {
           pushChat("user", transcript);
-          if (cmd.asyncNoteCommand) {
-            executeNoteCommand(cmd.asyncNoteCommand, true);
-            return;
-          }
+          if (cmd.asyncNoteCommand) { executeNoteCommand(cmd.asyncNoteCommand, true); return; }
           pushChat("ai", cmd.reply);
-          speakText(cmd.reply, () => {
-            if (cmd.endCall) setCallMode(false);
-            else if (shouldListenAutomatically()) scheduleMicReconnect(300);
-          });
+          speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); else if (shouldListenAutomatically()) scheduleMicReconnect(300); });
           return;
         }
-        if (callModeActive) {
-          sendChat(transcript, true);
-        }
+        if (callModeActive) sendChat(transcript, true);
       };
-
-      recognition.onerror = (ev) => {
-        isListening = false;
-        document.getElementById("micBtn").classList.remove("call-on");
-        if (ev?.error === "not-allowed" || ev?.error === "service-not-allowed") {
-          standbyWakeActive = false;
-          setCallMode(false);
-          document.getElementById("micStatus").textContent = "Permissão de microfone bloqueada.";
-          return;
-        }
-        if (shouldListenAutomatically()) scheduleMicReconnect(700);
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        document.getElementById("micBtn").classList.remove("call-on");
-        if (shouldListenAutomatically() && !isSpeaking) scheduleMicReconnect(250);
-      };
+      recognition.onerror = () => { isListening = false; document.getElementById("micBtn").classList.remove("call-on"); if (shouldListenAutomatically()) scheduleMicReconnect(700); };
+      recognition.onend = () => { isListening = false; document.getElementById("micBtn").classList.remove("call-on"); if (shouldListenAutomatically() && !isSpeaking) scheduleMicReconnect(250); };
     }
 
-    function startListeningSafe() {
-      if (!recognition || isListening || isSpeaking) return;
-      try { window.speechSynthesis?.cancel(); recognition.start(); } catch (_) {}
-    }
-
-    function stopListeningSafe(cancelTimer = true) {
-      if (cancelTimer) clearReconnectTimer();
-      if (!recognition) return;
-      try { recognition.stop(); } catch (_) {}
-      isListening = false;
-    }
+    function startListeningSafe() { if (!recognition || isListening || isSpeaking) return; try { window.speechSynthesis?.cancel(); recognition.start(); } catch (_) {} }
+    function stopListeningSafe(cancelTimer = true) { if (cancelTimer) clearReconnectTimer(); if (!recognition) return; try { recognition.stop(); } catch (_) {} isListening = false; }
 
     function setCallMode(enabled) {
       callModeActive = enabled;
       const btn = document.getElementById("callToggleBtn");
       const chip = document.getElementById("callChip");
-      if (enabled) {
-        btn.textContent = "📞 On";
-        btn.classList.add("call-on");
-        chip.classList.add("active");
-        if (keepMicConnected && !isSpeaking && !isListening) scheduleMicReconnect(150);
-      } else {
-        btn.textContent = "📞 Off";
-        btn.classList.remove("call-on");
-        chip.classList.remove("active");
-        try { window.speechSynthesis?.cancel(); } catch (_) {}
-        isSpeaking = false;
-        if (standbyWakeActive && !isSpeaking && !isListening) scheduleMicReconnect(400);
-        else stopListeningSafe(true);
-      }
+      btn.textContent = enabled ? "📞 On" : "📞 Off";
+      btn.classList.toggle("call-on", enabled);
+      chip.classList.toggle("active", enabled);
+      if (enabled && keepMicConnected && !isSpeaking && !isListening) scheduleMicReconnect(150);
+      else if (!enabled) { window.speechSynthesis?.cancel(); isSpeaking = false; if (standbyWakeActive) scheduleMicReconnect(400); else stopListeningSafe(true); }
     }
 
     document.getElementById("callToggleBtn").addEventListener("click", () => setCallMode(!callModeActive));
-    document.getElementById("micBtn").addEventListener("click", () => {
-      if (isListening) { standbyWakeActive = false; stopListeningSafe(true); }
-      else { standbyWakeActive = true; startListeningSafe(); }
-    });
+    document.getElementById("micBtn").addEventListener("click", () => { if (isListening) { standbyWakeActive = false; stopListeningSafe(true); } else { standbyWakeActive = true; startListeningSafe(); } });
+
+    function renderMessageContent(role, rawText) {
+      if (role === "user") return escapeHtml(rawText);
+      const parts = String(rawText || "").split(/(```[\s\S]*?```)/g);
+      return parts.map(part => {
+        const match = part.match(/^```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```$/);
+        if (match) {
+          const lang = match[1] || "código";
+          const code = match[2].trim();
+          const encoded = encodeURIComponent(code);
+          return `
+            <div class="code-block">
+              <div class="code-header">
+                <span>${escapeHtml(lang)}</span>
+                <div class="row">
+                  <button class="small" onclick="copyCodeBlock('${encoded}')">Copiar</button>
+                  <button class="small" onclick="saveCodeToNote('${escapeHtml(lang)}', '${encoded}')">Salvar nota</button>
+                </div>
+              </div>
+              <pre>${escapeHtml(code)}</pre>
+            </div>
+          `;
+        }
+        return escapeHtml(cleanSpeechText(part));
+      }).join("");
+    }
+
+    window.copyCodeBlock = encoded => {
+      navigator.clipboard?.writeText(decodeURIComponent(encoded));
+    };
+
+    window.saveCodeToNote = (lang, encoded) => {
+      createAndOpenNote(`Código · ${lang}`, decodeURIComponent(encoded), "código");
+    };
 
     function pushChat(role, text) {
-      const cleanText = role === "ai" ? cleanSpeechText(text) : String(text || "");
-      chatHistory.push({ role, text: cleanText });
+      chatHistory.push({ role, text: String(text || "") });
       const box = document.getElementById("chatList");
-      box.innerHTML = chatHistory.map(m => `<div class="msg ${m.role}">${escapeHtml(m.text)}</div>`).join("");
+      box.innerHTML = chatHistory.map(m => `<div class="msg ${m.role}">${renderMessageContent(m.role, m.text)}</div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1445,50 +1060,27 @@
 
       const cmd = handleVoiceCommands(text);
       if (cmd) {
-        if (cmd.asyncNoteCommand) {
-          await executeNoteCommand(cmd.asyncNoteCommand, fromCall);
-          return;
-        }
+        if (cmd.asyncNoteCommand) { await executeNoteCommand(cmd.asyncNoteCommand, fromCall); return; }
         pushChat("ai", cmd.reply);
-        if (callModeActive || cmd.endCall || fromCall) {
-          speakText(cmd.reply, () => {
-            if (cmd.endCall) setCallMode(false);
-          });
-        }
+        if (callModeActive || cmd.endCall || fromCall) speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); });
         return;
       }
 
       let reply = "Sem resposta.";
       try {
-        const res = await fetch(`${API_BASE}/ia`, {
+        const res = await fetch(`${getApiBase()}/ia`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-senha": localStorage.getItem("notas_ia_senha") || ""
-          },
+          headers: { "Content-Type": "application/json", "x-senha": localStorage.getItem("notas_ia_senha") || "" },
           body: JSON.stringify({
             texto: text,
-            instrucao: "Identidade obrigatória: Bella. Nunca uses o nome Bellion. Responde em texto puro, sem asteriscos ou Markdown, de forma curta e direta.",
-            contexto_notas: [
-              buildWeatherContextForAI(),
-              ...notes.slice(0, 5).map(n => `Nota "${n.title}": ${n.body}`)
-            ].join("\n"),
-            historico: chatHistory.slice(-10).map(m => ({
-              role: m.role === "user" ? "user" : "assistant",
-              text: m.text
-            })),
-            modelo: modelSelect.value
+            contexto_notas: [buildWeatherContextForAI(), ...notes.slice(0, 4).map(n => `Nota "${n.title}": ${n.body.slice(0, 200)}`)].join("\n"),
+            historico: chatHistory.slice(-10).map(m => ({ role: m.role === "user" ? "user" : "assistant", text: m.text })),
+            modelo: modelSelect.value,
+            modo_codigo: codeModeEnabled
           })
         });
         const data = await res.json();
-        if (!res.ok) {
-          reply = data?.detail || `Erro ${res.status} no backend.`;
-        } else {
-          if (data.acao === "criar_tarefa" && data.tarefa_titulo && !parseNoteCreationCommand(text)) {
-            addTaskDirect(data.tarefa_titulo);
-          }
-          reply = (data.resposta || reply).trim();
-        }
+        reply = res.ok ? (data.resposta || reply).trim() : (data?.detail || `Erro ${res.status}`);
       } catch (e) {
         reply = `Falha na conexão: ${e.message}`;
       }
@@ -1502,6 +1094,10 @@
 
     function escapeHtml(s) {
       return String(s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
 
     renderNotes();
