@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Bella · Pocket IA & Anotações</title>
+  <title>Bella · Anotações e Tarefas</title>
   <style>
     :root {
       --bg: #000000;
@@ -87,7 +87,6 @@
       padding: 5px 9px;
       border-radius: 999px;
     }
-
     .call-chip.active { display: inline-flex; align-items: center; gap: 4px; }
 
     .drawer-backdrop {
@@ -259,31 +258,6 @@
     .msg.user { background: #1e293b; align-self: flex-end; max-width: 85%; }
     .msg.ai { background: var(--surface); align-self: stretch; }
 
-    .code-block {
-      margin-top: 8px;
-      background: #09090b;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .code-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 10px;
-      background: var(--surface-2);
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .code-block pre {
-      padding: 12px;
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      color: #e5e7eb;
-    }
-
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
     .weather-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; font-size: 0.84rem; }
     .weather-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
@@ -320,7 +294,7 @@
     <div class="topbar-left">
       <button class="small" id="openDrawerBtn" aria-label="Abrir menu">☰</button>
       <span class="brand">Bella</span>
-      <span class="weather-pill" id="weatherBadge" title="Atualizar meteorologia">25°C · ☔ --%</span>
+      <span class="weather-pill" id="weatherBadge" title="Atualizar meteorologia">Clima · --</span>
       <span class="call-chip" id="callChip">● Em ligação</span>
     </div>
     <div class="topbar-right">
@@ -338,7 +312,7 @@
 
     <button class="drawer-item active" data-view="view-notes">📝 Anotações</button>
     <button class="drawer-item" data-view="view-tasks">✓ Tarefas / Programado</button>
-    <button class="drawer-item" data-view="view-chat">💬 Chat & Código</button>
+    <button class="drawer-item" data-view="view-chat">💬 Chat com Bella</button>
     <button class="drawer-item" data-view="view-settings">⚙️ Ajustes & Senha</button>
 
     <div class="drawer-section">Comandos de voz</div>
@@ -347,8 +321,7 @@
         <li><strong>Bella</strong> — inicia a ligação</li>
         <li><strong>desligo agora</strong> — encerra a ligação</li>
         <li><strong>cria uma nota com o nome X</strong> — abre editor e aguarda o corpo</li>
-        <li><strong>tira receita de X e coloca nas notas</strong> — gera e salva na nota</li>
-        <li><strong>abrir [área]</strong> / <strong>leia / vê / mexa / reescreva</strong></li>
+        <li><strong>que horas são</strong> — lê o horário local</li>
         <li><strong>chuva / clima / previsão</strong> — consulta meteorologia</li>
         <li><strong>exclua [tarefa] programada</strong></li>
       </ul>
@@ -362,7 +335,6 @@
       <div class="chips-row" id="categoryChips">
         <button class="chip active" data-cat="Tudo">Tudo</button>
         <button class="chip" data-cat="coisas da vida">coisas da vida</button>
-        <button class="chip" data-cat="código">código</button>
       </div>
       <div id="notesList"></div>
       <button class="fab" id="newNoteFab" aria-label="Nova anotação">+</button>
@@ -375,7 +347,6 @@
           <select id="editorCategory" style="width:auto; padding:6px 10px; font-size:0.82rem;">
             <option value="Tudo">Tudo</option>
             <option value="coisas da vida">coisas da vida</option>
-            <option value="código">código</option>
           </select>
           <button class="danger small" id="deleteNoteBtn">Excluir</button>
         </div>
@@ -407,24 +378,20 @@
     <section id="view-chat" class="view">
       <h1 class="screen-title">Bella</h1>
       <div class="panel">
-        <div class="row" style="justify-content:space-between; flex-wrap:wrap; margin-bottom:8px;">
+        <div class="row" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
           <label class="row" style="font-size:0.84rem; cursor:pointer;">
             <input type="checkbox" id="keepMicCheck" checked style="width:16px;height:16px;" />
             <span>Manter microfone conectado na ligação</span>
           </label>
-          <label class="row" style="font-size:0.84rem; cursor:pointer;">
-            <input type="checkbox" id="codeModeCheck" style="width:16px;height:16px;" />
-            <span>Modo código (multi-linguagem)</span>
-          </label>
+          <select id="modelSelect" style="width:auto; padding:7px 10px; font-size:0.82rem;">
+            <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+          </select>
         </div>
-        <select id="modelSelect" style="width:100%; padding:7px 10px; font-size:0.82rem;">
-          <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
-        </select>
       </div>
       <div id="chatList" class="chat-list"></div>
       <div class="row">
-        <input id="chatInput" type="text" placeholder="Mensagem ou pedido de código..." />
+        <input id="chatInput" type="text" placeholder="Mensagem..." />
         <button id="micBtn">🎙️</button>
         <button class="primary" id="sendChatBtn">Enviar</button>
       </div>
@@ -443,10 +410,9 @@
         </div>
       </div>
       <div class="panel">
-        <div style="font-weight:700; margin-bottom:8px;">Backend Render & Senha</div>
-        <input id="apiBaseInput" type="url" placeholder="[https://projeto-tony-stark-1-6.onrender.com](https://projeto-tony-stark-1-6.onrender.com)" style="margin-bottom:8px;" />
-        <input id="senhaInput" type="password" placeholder="Digite sua MINHA_SENHA" style="margin-bottom:8px;" />
-        <button class="primary small" id="saveSenhaBtn">Salvar configuração</button>
+        <div style="font-weight:700; margin-bottom:8px;">Digite sua senha</div>
+        <input id="senhaInput" type="password" placeholder="Digite sua senha" style="margin-bottom:8px;" />
+        <button class="primary small" id="saveSenhaBtn">Salvar senha</button>
         <p id="senhaStatus" style="font-size:0.8rem; color:var(--muted); margin-top:8px;"></p>
       </div>
     </section>
@@ -460,14 +426,13 @@
   </nav>
 
   <script>
-    const DEFAULT_API_BASE = "[https://projeto-tony-stark-1-6.onrender.com](https://projeto-tony-stark-1-6.onrender.com)";
-    const API_KEY_STORAGE = "bella_api_base";
+    const API_BASE = "https://projeto-tony-stark-1-6.onrender.com";
     const NOTES_KEY = "bella_notes_v4";
     const TASKS_KEY = "bella_tasks_v4";
     const MODEL_KEY = "bella_model";
     const KEEP_MIC_KEY = "bella_keep_mic";
-    const CODE_MODE_KEY = "bella_code_mode";
     const COORDS_KEY = "bella_weather_coords";
+    const WEATHER_CACHE_KEY = "bella_weather_cache";
 
     let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
     let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || "[]");
@@ -480,20 +445,32 @@
     let chatHistory = [];
     let callModeActive = false;
     let keepMicConnected = localStorage.getItem(KEEP_MIC_KEY) !== "false";
-    let codeModeEnabled = localStorage.getItem(CODE_MODE_KEY) === "true";
     let standbyWakeActive = true;
     let isSpeaking = false;
     let isListening = false;
     let recognition = null;
     let reconnectTimer = null;
 
-    function getApiBase() {
-      return (localStorage.getItem(API_KEY_STORAGE) || DEFAULT_API_BASE).replace(/\/+$/, "");
+    function getLocalTimeInfo() {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Manaus";
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+      const dateStr = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: tz });
+      return { tz, timeStr, dateStr };
     }
+
+    function updateClock() {
+      const { timeStr, tz } = getLocalTimeInfo();
+      const el = document.getElementById("clockBadge");
+      el.textContent = timeStr;
+      el.title = `Fuso horário: ${tz}`;
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
 
     function cleanSpeechText(text) {
       return String(text || "")
-        .replace(/```[\s\S]*?```/g, " Código exibido na tela. ")
+        .replace(/```[\s\S]*?```/g, " ")
         .replace(/\*\*/g, "")
         .replace(/^\s*[-*•]+\s*/gm, "")
         .replace(/[*_`#]+/g, "")
@@ -506,14 +483,6 @@
       localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
     }
 
-    function updateClock() {
-      const now = new Date();
-      document.getElementById("clockBadge").textContent =
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    }
-    updateClock();
-    setInterval(updateClock, 10000);
-
     function describeWeatherCode(code) {
       if (code === 0) return { label: "Céu limpo", icon: "☀️", rain: false };
       if ([1, 2].includes(code)) return { label: "Parcialmente nublado", icon: "⛅", rain: false };
@@ -521,8 +490,7 @@
       if ([45, 48].includes(code)) return { label: "Neblina", icon: "🌫️", rain: false };
       if ([51, 53, 55, 56, 57].includes(code)) return { label: "Garoa", icon: "🌦️", rain: true };
       if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return { label: "Chuva", icon: "🌧️", rain: true };
-      if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: "Neve/gelo", icon: "❄️", rain: true };
-      if ([95, 96, 99].includes(code)) return { label: "Tempestade / trovoadas", icon: "⛈️", rain: true };
+      if ([95, 96, 99].includes(code)) return { label: "Tempestade", icon: "⛈️", rain: true };
       return { label: "Condição variável", icon: "🌡️", rain: false };
     }
 
@@ -536,15 +504,22 @@
       return { lat: -3.119, lon: -60.0217, label: "Manaus" };
     }
 
-    function renderWeatherUI() {
-      if (!weatherData) return;
-      const { city, temp, feelsLike, humidity, wind, code, precipProb, precipMm, maxToday, minToday, maxRainToday } = weatherData;
-      const desc = describeWeatherCode(code);
+    function renderWeatherUI(statusNote = "") {
       const badge = document.getElementById("weatherBadge");
       const details = document.getElementById("weatherDetails");
       const grid = document.getElementById("weatherGrid");
+      if (!weatherData) {
+        if (details) details.textContent = statusNote || "Sem dados meteorológicos no momento.";
+        return;
+      }
+      const { city, temp, feelsLike, humidity, wind, code, precipProb, precipMm, maxToday, minToday, maxRainToday } = weatherData;
+      const desc = describeWeatherCode(code);
       if (badge) badge.textContent = `${Math.round(temp)}°C · ☔ ${precipProb ?? 0}% · ${city}`;
-      if (details) details.textContent = `${city}: ${desc.icon} ${desc.label} · Sensação ${Math.round(feelsLike)}°C · Máx/Mín ${Math.round(maxToday)}°/${Math.round(minToday)}°`;
+      if (details) {
+        details.textContent =
+          `${city}: ${desc.icon} ${desc.label} · Sensação ${Math.round(feelsLike)}°C · Máx/Mín ${Math.round(maxToday)}°/${Math.round(minToday)}°` +
+          (statusNote ? ` (${statusNote})` : "");
+      }
       if (grid) {
         grid.innerHTML = `
           <div class="weather-box"><strong>Chance de chuva</strong><br/>${precipProb ?? 0}% (hoje até ${maxRainToday ?? 0}%)</div>
@@ -555,18 +530,36 @@
       }
     }
 
+    function restoreCachedWeather() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "null");
+        if (cached && Number.isFinite(cached.temp)) {
+          weatherData = cached;
+          renderWeatherUI("cache");
+        }
+      } catch (_) {}
+    }
+
     async function loadWeather(overrideCoords = null) {
       const coords = overrideCoords || getSavedCoords();
+      const details = document.getElementById("weatherDetails");
+      if (!weatherData && details) details.textContent = "Atualizando meteorologia...";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
       try {
         const url =
-          `[https://api.open-meteo.com/v1/forecast?latitude=$](https://api.open-meteo.com/v1/forecast?latitude=$){encodeURIComponent(coords.lat)}` +
+          `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(coords.lat)}` +
           `&longitude=${encodeURIComponent(coords.lon)}` +
           `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m` +
           `&hourly=precipitation_probability,precipitation,weather_code` +
           `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
           `&timezone=auto&forecast_days=2`;
-        const res = await fetch(url);
-        if (!res.ok) return;
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) {
+          renderWeatherUI(`falha HTTP ${res.status}`);
+          return;
+        }
         const data = await res.json();
         const cur = data.current || {};
         const hourly = data.hourly || {};
@@ -580,8 +573,7 @@
           nextHours.push({
             time: (times[i] || "").slice(11, 16),
             prob: hourly.precipitation_probability?.[i] ?? 0,
-            mm: hourly.precipitation?.[i] ?? 0,
-            code: hourly.weather_code?.[i] ?? 0
+            mm: hourly.precipitation?.[i] ?? 0
           });
         }
         weatherData = {
@@ -598,17 +590,33 @@
           maxRainToday: daily.precipitation_probability_max?.[0],
           nextHours
         };
+        localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(weatherData));
         renderWeatherUI();
-      } catch (_) {}
+      } catch (_) {
+        clearTimeout(timer);
+        renderWeatherUI("sem resposta da rede");
+      }
     }
 
     function requestGpsWeather() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(pos => {
-        const coords = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "Seu local" };
-        localStorage.setItem(COORDS_KEY, JSON.stringify(coords));
-        loadWeather(coords);
-      }, () => loadWeather());
+      const details = document.getElementById("weatherDetails");
+      if (!navigator.geolocation) {
+        if (details) details.textContent = "GPS não suportado neste navegador.";
+        return;
+      }
+      if (details) details.textContent = "Solicitando localização GPS...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const coords = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "GPS" };
+          localStorage.setItem(COORDS_KEY, JSON.stringify(coords));
+          loadWeather(coords);
+        },
+        err => {
+          const msg = err.code === 1 ? "Permissão de GPS negada." : "Não foi possível obter o GPS.";
+          renderWeatherUI(msg);
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
     }
 
     function buildWeatherSummaryForSpeech() {
@@ -618,8 +626,10 @@
     }
 
     function buildWeatherContextForAI() {
-      if (!weatherData) return "Meteorologia: indisponível.";
-      return `Local: ${weatherData.city} | Temp: ${weatherData.temp}°C | Chuva: ${weatherData.precipProb}%`;
+      const { tz, timeStr, dateStr } = getLocalTimeInfo();
+      const baseTime = `Data/Hora local: ${dateStr}, ${timeStr} (${tz})`;
+      if (!weatherData) return `${baseTime} | Meteorologia: indisponível.`;
+      return `${baseTime} | Local: ${weatherData.city} | Temp: ${weatherData.temp}°C | Chuva: ${weatherData.precipProb}%`;
     }
 
     document.getElementById("weatherBadge").addEventListener("click", () => {
@@ -630,6 +640,7 @@
     });
     document.getElementById("refreshWeatherBtn").addEventListener("click", () => loadWeather());
     document.getElementById("useGpsWeatherBtn").addEventListener("click", requestGpsWeather);
+    restoreCachedWeather();
     loadWeather();
 
     function openView(viewId) {
@@ -661,10 +672,7 @@
         const matchQ = !q || (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q);
         return matchCat && matchQ;
       });
-      if (!filtered.length) {
-        box.innerHTML = `<div class="empty-state">Nenhuma anotação aqui ainda</div>`;
-        return;
-      }
+      if (!filtered.length) { box.innerHTML = `<div class="empty-state">Nenhuma anotação aqui ainda</div>`; return; }
       box.innerHTML = filtered.map(n => `
         <div class="note-card" onclick="openNoteEditor('${n.id}')">
           <div class="note-card-title">${escapeHtml(n.title || "Sem título")}</div>
@@ -674,12 +682,12 @@
       `).join("");
     }
 
-    function createAndOpenNote(title = "", body = "", category = null) {
+    function createAndOpenNote(title = "", body = "") {
       const note = {
         id: String(Date.now()),
         title: String(title || "").trim(),
         body: String(body || "").trim(),
-        category: category || (activeCategory === "Tudo" ? "Tudo" : activeCategory),
+        category: activeCategory === "Tudo" ? "Tudo" : activeCategory,
         createdAt: Date.now(),
         comments: []
       };
@@ -694,7 +702,7 @@
       const note = notes.find(n => n.id === noteId);
       if (!note) return;
       if (title) note.title = title.trim();
-      note.body = String(body || "").trim();
+      note.body = cleanSpeechText(body);
       saveData();
       renderNotes();
       openNoteEditor(note.id);
@@ -717,7 +725,7 @@
       const note = notes.find(n => n.id === pendingBodyEditNoteId);
       pendingBodyEditNoteId = null;
       if (!note) return { reply: "Não encontrei a nota para editar o corpo." };
-      updateNoteContentAndOpen(note.id, note.title, cleanSpeechText(text));
+      updateNoteContentAndOpen(note.id, note.title, text);
       return { reply: `Pronto, escrevi o texto no corpo da nota "${note.title || "Sem título"}".` };
     }
 
@@ -762,20 +770,14 @@
     document.getElementById("editorBody").addEventListener("input", syncActiveNote);
     document.getElementById("editorCategory").addEventListener("change", syncActiveNote);
 
-    function addCommentToNote(note, text) {
-      const clean = String(text || "").trim();
-      if (!note || !clean) return;
-      note.comments = note.comments || [];
-      note.comments.push({ text: clean, time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
-      saveData();
-      if (activeNoteId === note.id) renderComments(note);
-    }
-
     document.getElementById("addCommentBtn").addEventListener("click", () => {
       const input = document.getElementById("commentInput");
       const note = notes.find(n => n.id === activeNoteId);
       if (!note || !input.value.trim()) return;
-      addCommentToNote(note, input.value);
+      note.comments = note.comments || [];
+      note.comments.push({ text: input.value.trim(), time: getLocalTimeInfo().timeStr });
+      saveData();
+      renderComments(note);
       input.value = "";
     });
 
@@ -828,14 +830,11 @@
       input.value = "";
     });
 
-    const apiBaseInput = document.getElementById("apiBaseInput");
     const senhaInput = document.getElementById("senhaInput");
-    apiBaseInput.value = getApiBase();
     senhaInput.value = localStorage.getItem("notas_ia_senha") || "";
     document.getElementById("saveSenhaBtn").addEventListener("click", () => {
-      localStorage.setItem(API_KEY_STORAGE, apiBaseInput.value.trim() || DEFAULT_API_BASE);
       localStorage.setItem("notas_ia_senha", senhaInput.value.trim());
-      document.getElementById("senhaStatus").textContent = "Configuração salva.";
+      document.getElementById("senhaStatus").textContent = "Senha salva.";
     });
 
     const modelSelect = document.getElementById("modelSelect");
@@ -850,13 +849,6 @@
       if (shouldListenAutomatically() && !isSpeaking && !isListening) scheduleMicReconnect(200);
     });
 
-    const codeModeCheck = document.getElementById("codeModeCheck");
-    codeModeCheck.checked = codeModeEnabled;
-    codeModeCheck.addEventListener("change", () => {
-      codeModeEnabled = codeModeCheck.checked;
-      localStorage.setItem(CODE_MODE_KEY, String(codeModeEnabled));
-    });
-
     function capitalizeTitle(str) {
       const clean = String(str || "").trim();
       return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : "";
@@ -867,52 +859,10 @@
       const lower = text.toLowerCase();
       if (/\b(tarefa|tarefas|programad[ao]|agenda)\b/i.test(lower)) return null;
       const mentionsNote = /\b(bloco de notas|anota[cç][aã]o|anota[cç][oõ]es|nota|notas)\b/i.test(lower);
-      const isCreateVerb = /\b(cria|criar|nova|novo|anota|anotar|salva|salvar|tira|tirar|coloca|colocar|p[oõ]e|por|escreve|escrever)\b/i.test(lower);
+      const isCreateVerb = /\b(cria|criar|nova|novo|anota|anotar|salva|salvar)\b/i.test(lower);
       if (!mentionsNote || !isCreateVerb) return null;
-
-      const fetchToNote = text.match(/(?:tira|tirar|pega|pegar|busca|buscar|faz|fazer|gera|gerar)\s+(?:um|uma)?\s*(.+?)\s+(?:e\s+)?(?:coloca|colocar|p[oõ]e|por|salva|salvar|anota|anotar)\s+(?:no|na|em)?\s*(?:bloco de notas|anota[cç][aã]o|nota)/i);
-      if (fetchToNote) {
-        const title = capitalizeTitle(fetchToNote[1]);
-        return { title, body: "", needsAIContent: true, promptForAI: `Escreva o conteúdo completo para a nota "${title}" (ingredientes e preparo se for receita, ou código se for script).` };
-      }
-
       const nameMatch = text.match(/(?:nome|t[ií]tulo|chamada?)\s+(?:de\s+)?["“']?([^"”.,]+?)["”']?(?=\s+(?:e\s+|,|$))/i);
-      if (nameMatch) {
-        const title = capitalizeTitle(nameMatch[1]);
-        return { title, body: "", needsAIContent: false, promptForAI: "" };
-      }
-      return { title: "", body: "", needsAIContent: false, promptForAI: "" };
-    }
-
-    async function generateNoteBodyWithAI(promptText) {
-      try {
-        const res = await fetch(`${getApiBase()}/ia`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-senha": localStorage.getItem("notas_ia_senha") || "" },
-          body: JSON.stringify({ texto: promptText, modelo: modelSelect.value, modo_codigo: codeModeEnabled })
-        });
-        const data = await res.json();
-        return res.ok ? (data.resposta || "").trim() : "Falha ao gerar conteúdo.";
-      } catch (_) {
-        return "Sem conexão com o backend da Bella.";
-      }
-    }
-
-    async function executeNoteCommand(noteCmd, fromCall = false) {
-      const created = createAndOpenNote(noteCmd.title, noteCmd.body);
-      if (noteCmd.needsAIContent && noteCmd.promptForAI) {
-        pushChat("ai", `Criando "${created.title || "Sem título"}"...`);
-        const generated = await generateNoteBodyWithAI(noteCmd.promptForAI);
-        updateNoteContentAndOpen(created.id, created.title, generated);
-        const done = `Pronto, preenchi a nota "${created.title || "Sem título"}".`;
-        pushChat("ai", done);
-        if (callModeActive || fromCall) speakText(done);
-        return;
-      }
-      armBodyDictation(created);
-      const reply = created.title ? `Criei a anotação "${created.title}". Pode editar o texto para o corpo.` : "Abri um novo bloco de notas. Pode editar o texto para o corpo.";
-      pushChat("ai", reply);
-      if (callModeActive || fromCall) speakText(reply);
+      return { title: nameMatch ? capitalizeTitle(nameMatch[1]) : "", body: "" };
     }
 
     function shouldListenAutomatically() { return (callModeActive && keepMicConnected) || (!callModeActive && standbyWakeActive); }
@@ -947,23 +897,34 @@
       if (q.includes("desligo agora")) { pendingBodyEditNoteId = null; return { reply: "Tudo bem, desligo agora.", endCall: true }; }
       const pendingEdit = consumePendingBodyDictation(text);
       if (pendingEdit) return pendingEdit;
-      if (!callModeActive && /\b(bella|bela)\b/i.test(q)) { setCallMode(true); return { reply: "Ligação iniciada.", startedCall: true }; }
+      if (!callModeActive && /\b(bella|bela)\b/i.test(q)) {
+        setCallMode(true);
+        return { reply: "Oi, estou aqui. Como posso ajudar?", startedCall: true };
+      }
+      if (/\b(que horas|horas s[aã]o|hor[aá]rio)\b/i.test(q)) {
+        const { timeStr } = getLocalTimeInfo();
+        return { reply: `Agora são ${timeStr}.` };
+      }
       const noteCreation = parseNoteCreationCommand(text);
-      if (noteCreation) return { asyncNoteCommand: noteCreation };
-      if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) { loadWeather(); return { reply: buildWeatherSummaryForSpeech() }; }
-      const placeMap = [
-        { view: "view-notes", keys: ["anotacoes", "anotações", "notas", "nota"] },
-        { view: "view-tasks", keys: ["tarefas", "programado", "agenda"] },
-        { view: "view-chat", keys: ["chat", "conversa", "codigo", "código"] },
-        { view: "view-settings", keys: ["ajustes", "configuracoes", "configurações", "senha"] }
-      ];
-      for (const item of placeMap) {
-        for (const k of item.keys) {
-          if (new RegExp(`\\b(abrir|ver|acessa|acessar)\\s+${k}\\b|\\b${k}\\s+(abrir|acessar)\\b`, "i").test(q)) {
-            openView(item.view);
-            return { reply: `Abrindo ${k}.` };
-          }
-        }
+      if (noteCreation) {
+        const created = createAndOpenNote(noteCreation.title, noteCreation.body);
+        armBodyDictation(created);
+        return { reply: created.title ? `Criei a anotação "${created.title}". Pode editar o texto para o corpo.` : "Abri um novo bloco de notas. Pode editar o texto para o corpo." };
+      }
+      if (/\b(chuva|chover|chovendo|clima|tempo|meteorologia|previs[aã]o)\b/i.test(q)) {
+        loadWeather();
+        return { reply: buildWeatherSummaryForSpeech() };
+      }
+      const delMatch = text.match(/(?:exclua|excluir|apague|remova)\s+(.+?)(?:\s+programad[ao])?$/i);
+      if (delMatch && /\b(exclua|excluir|apague|remova)\b/i.test(q)) {
+        const target = delMatch[1].toLowerCase().trim();
+        const idx = tasks.findIndex(t => t.title.toLowerCase().includes(target));
+        if (idx === -1) return { reply: `Não encontrei "${target}" nas tarefas programadas.` };
+        const removed = tasks[idx].title;
+        tasks.splice(idx, 1);
+        saveData();
+        renderTasks();
+        return { reply: `Excluí "${removed}" do programado.` };
       }
       return null;
     }
@@ -975,22 +936,33 @@
       recognition.lang = "pt-BR";
       recognition.interimResults = false;
       try { recognition.continuous = true; } catch (_) {}
-      recognition.onstart = () => { isListening = true; document.getElementById("micBtn").classList.add("call-on"); document.getElementById("micStatus").textContent = callModeActive ? "Ligação online · ouvindo..." : "Em espera..."; };
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById("micBtn").classList.add("call-on");
+        document.getElementById("micStatus").textContent = callModeActive ? "Ligação online · ouvindo..." : "Em espera...";
+      };
       recognition.onresult = event => {
         const transcript = (event.results?.[event.results.length - 1]?.[0]?.transcript || "").trim();
         if (!transcript) return;
         const cmd = handleVoiceCommands(transcript);
         if (cmd) {
           pushChat("user", transcript);
-          if (cmd.asyncNoteCommand) { executeNoteCommand(cmd.asyncNoteCommand, true); return; }
           pushChat("ai", cmd.reply);
           speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); else if (shouldListenAutomatically()) scheduleMicReconnect(300); });
           return;
         }
         if (callModeActive) sendChat(transcript, true);
       };
-      recognition.onerror = () => { isListening = false; document.getElementById("micBtn").classList.remove("call-on"); if (shouldListenAutomatically()) scheduleMicReconnect(700); };
-      recognition.onend = () => { isListening = false; document.getElementById("micBtn").classList.remove("call-on"); if (shouldListenAutomatically() && !isSpeaking) scheduleMicReconnect(250); };
+      recognition.onerror = () => {
+        isListening = false;
+        document.getElementById("micBtn").classList.remove("call-on");
+        if (shouldListenAutomatically()) scheduleMicReconnect(700);
+      };
+      recognition.onend = () => {
+        isListening = false;
+        document.getElementById("micBtn").classList.remove("call-on");
+        if (shouldListenAutomatically() && !isSpeaking) scheduleMicReconnect(250);
+      };
     }
 
     function startListeningSafe() { if (!recognition || isListening || isSpeaking) return; try { window.speechSynthesis?.cancel(); recognition.start(); } catch (_) {} }
@@ -1010,44 +982,11 @@
     document.getElementById("callToggleBtn").addEventListener("click", () => setCallMode(!callModeActive));
     document.getElementById("micBtn").addEventListener("click", () => { if (isListening) { standbyWakeActive = false; stopListeningSafe(true); } else { standbyWakeActive = true; startListeningSafe(); } });
 
-    function renderMessageContent(role, rawText) {
-      if (role === "user") return escapeHtml(rawText);
-      const parts = String(rawText || "").split(/(```[\s\S]*?```)/g);
-      return parts.map(part => {
-        const match = part.match(/^```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```$/);
-        if (match) {
-          const lang = match[1] || "código";
-          const code = match[2].trim();
-          const encoded = encodeURIComponent(code);
-          return `
-            <div class="code-block">
-              <div class="code-header">
-                <span>${escapeHtml(lang)}</span>
-                <div class="row">
-                  <button class="small" onclick="copyCodeBlock('${encoded}')">Copiar</button>
-                  <button class="small" onclick="saveCodeToNote('${escapeHtml(lang)}', '${encoded}')">Salvar nota</button>
-                </div>
-              </div>
-              <pre>${escapeHtml(code)}</pre>
-            </div>
-          `;
-        }
-        return escapeHtml(cleanSpeechText(part));
-      }).join("");
-    }
-
-    window.copyCodeBlock = encoded => {
-      navigator.clipboard?.writeText(decodeURIComponent(encoded));
-    };
-
-    window.saveCodeToNote = (lang, encoded) => {
-      createAndOpenNote(`Código · ${lang}`, decodeURIComponent(encoded), "código");
-    };
-
     function pushChat(role, text) {
-      chatHistory.push({ role, text: String(text || "") });
+      const cleanText = role === "ai" ? cleanSpeechText(text) : String(text || "");
+      chatHistory.push({ role, text: cleanText });
       const box = document.getElementById("chatList");
-      box.innerHTML = chatHistory.map(m => `<div class="msg ${m.role}">${renderMessageContent(m.role, m.text)}</div>`).join("");
+      box.innerHTML = chatHistory.map(m => `<div class="msg ${m.role}">${escapeHtml(m.text)}</div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1060,7 +999,6 @@
 
       const cmd = handleVoiceCommands(text);
       if (cmd) {
-        if (cmd.asyncNoteCommand) { await executeNoteCommand(cmd.asyncNoteCommand, fromCall); return; }
         pushChat("ai", cmd.reply);
         if (callModeActive || cmd.endCall || fromCall) speakText(cmd.reply, () => { if (cmd.endCall) setCallMode(false); });
         return;
@@ -1068,19 +1006,28 @@
 
       let reply = "Sem resposta.";
       try {
-        const res = await fetch(`${getApiBase()}/ia`, {
+        const res = await fetch(`${API_BASE}/ia`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-senha": localStorage.getItem("notas_ia_senha") || "" },
           body: JSON.stringify({
             texto: text,
-            contexto_notas: [buildWeatherContextForAI(), ...notes.slice(0, 4).map(n => `Nota "${n.title}": ${n.body.slice(0, 200)}`)].join("\n"),
-            historico: chatHistory.slice(-10).map(m => ({ role: m.role === "user" ? "user" : "assistant", text: m.text })),
-            modelo: modelSelect.value,
-            modo_codigo: codeModeEnabled
+            instrucao: "Identidade obrigatória: Bella. Nunca uses o nome Bellion. Responde em texto puro, curto e direto, sem asteriscos.",
+            contexto_notas: buildWeatherContextForAI(),
+            historico: chatHistory.slice(-8).map(m => ({ role: m.role === "user" ? "user" : "assistant", text: m.text })),
+            modelo: modelSelect.value
           })
         });
-        const data = await res.json();
-        reply = res.ok ? (data.resposta || reply).trim() : (data?.detail || `Erro ${res.status}`);
+        const rawText = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawText); } catch (_) { data = null; }
+        if (!res.ok || !data) {
+          reply = data?.detail || `Erro HTTP ${res.status} no backend (resposta não-JSON).`;
+        } else {
+          if (data.acao === "criar_tarefa" && data.tarefa_titulo && !parseNoteCreationCommand(text)) {
+            addTaskDirect(data.tarefa_titulo);
+          }
+          reply = (data.resposta || reply).trim();
+        }
       } catch (e) {
         reply = `Falha na conexão: ${e.message}`;
       }
