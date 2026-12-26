@@ -18,7 +18,7 @@
       --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 10px 32px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 10px 78px; }
     .wrap { max-width: 720px; margin: 0 auto; }
 
     .top-fixed {
@@ -37,17 +37,17 @@
     .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 40; display: none; }
     .backdrop.open { display: block; }
     aside.drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 275px; max-width: 85vw;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 285px; max-width: 86vw;
       background: var(--surface); border-right: 1px solid var(--border);
       z-index: 50; padding: 14px 12px; overflow-y: auto;
       transform: translateX(-100%); transition: transform 0.2s ease;
     }
     aside.drawer.open { transform: translateX(0); }
     .drawer-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .drawer-sec { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 0 5px; }
+    .drawer-sec { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 0 5px; display: flex; justify-content: space-between; align-items: center; }
     .drawer-item {
       width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-      border-radius: 9px; padding: 8px 10px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem;
+      border-radius: 9px; padding: 8px 10px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
     }
     .drawer-item.active { background: var(--surface-2); border-color: var(--border); color: var(--accent); }
     .drawer-help { font-size: 0.72rem; color: var(--muted); line-height: 1.35; margin-top: 8px; }
@@ -65,68 +65,101 @@
     button.ok-btn { color: var(--ok); }
     button.chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 
-    .panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; margin: 0 auto 8px;
-    }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin: 0 auto 8px; }
     .center-box { max-width: 680px; margin: 0 auto; }
     .row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
     .row > * { flex: 1; min-width: 0; }
-
-    /* Barra de mês numa única linha */
-    .month-bar { display: grid; grid-template-columns: 40px 1fr 40px; gap: 6px; align-items: center; }
-    .month-bar button { padding: 8px 0; text-align: center; }
-
-    /* Grade compacta do formulário de contas */
     .tx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .tx-full { grid-column: 1 / -1; }
+    .scroll-feed { max-height: 66vh; overflow-y: auto; padding-right: 2px; margin-top: 6px; }
 
-    .scroll-feed { max-height: 46vh; overflow-y: auto; padding-right: 2px; margin-top: 6px; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; margin-top: 7px;
+    /* Cartões de notas com cor */
+    .note-card {
+      border-radius: 11px; padding: 10px 12px; margin-top: 7px;
+      color: #111827; border: 1px solid rgba(0,0,0,0.12); cursor: pointer;
     }
-    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
-    .badge {
-      font-size: 0.68rem; color: var(--accent); background: var(--surface-2);
-      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
-    }
-    .badge.paid { color: var(--ok); }
-    .badge.pending { color: var(--accent); }
-    .badge.rollover { color: #93c5fd; }
-    .body-text { margin-top: 5px; color: #d1d5db; font-size: 0.86rem; white-space: pre-wrap; }
-    .meta { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    .note-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .note-title { font-weight: 700; font-size: 0.92rem; }
+    .note-icons { display: flex; gap: 6px; font-size: 0.82rem; opacity: 0.85; }
+    .note-preview { margin-top: 4px; font-size: 0.82rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .note-date { margin-top: 6px; font-size: 0.7rem; text-align: right; opacity: 0.75; }
 
+    /* Botão flutuante + */
+    .fab {
+      position: fixed; right: 18px; bottom: 18px; z-index: 25;
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--accent); color: var(--accent-text); border: none;
+      font-size: 1.6rem; display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+
+    /* Editor em tela cheia */
+    .editor-modal {
+      position: fixed; inset: 0; z-index: 60; background: #ffffff; color: #111827;
+      display: none; flex-direction: column;
+    }
+    .editor-modal.open { display: flex; }
+    .ed-bar {
+      background: #1f2937; color: #f9fafb; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative;
+    }
+    .ed-bar button { background: transparent; border: none; color: #f9fafb; font-size: 0.95rem; padding: 6px 8px; }
+    .ed-meta-sub { font-size: 0.7rem; color: #cbd5e1; }
+    .ed-body-wrap { flex: 1; display: flex; overflow: hidden; }
+    .ed-main { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .ed-title {
+      width: 100%; border: 1px solid rgba(0,0,0,0.18); border-radius: 8px;
+      padding: 8px 10px; font-size: 1rem; font-weight: 700; background: rgba(255,255,255,0.78); color: #111827;
+    }
+    .ed-text {
+      flex: 1; width: 100%; border: none; background: transparent; color: #111827;
+      resize: none; outline: none; line-height: 1.45;
+    }
+    .palette-rail {
+      width: 34px; display: flex; flex-direction: column; gap: 4px; padding: 6px 4px;
+      background: rgba(0,0,0,0.08);
+    }
+    .swatch { flex: 1; border-radius: 4px; border: 1px solid rgba(0,0,0,0.25); cursor: pointer; padding: 0; }
+    .ed-menu {
+      position: fixed; top: 52px; right: 10px; z-index: 70; width: 215px;
+      background: #1f2937; color: #f9fafb; border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.35); display: none; overflow: hidden;
+    }
+    .ed-menu.open { display: block; }
+    .ed-menu button {
+      width: 100%; text-align: left; background: transparent; border: none;
+      border-bottom: 1px solid rgba(255,255,255,0.08); border-radius: 0; padding: 10px 12px; color: #f9fafb;
+    }
+    .ed-save-fab {
+      position: fixed; right: 48px; bottom: 18px; z-index: 65;
+      width: 50px; height: 50px; border-radius: 50%; background: #1f2937; color: #fff;
+      border: none; font-size: 1.2rem; display: grid; place-items: center;
+    }
+
+    /* Contas & Calendário */
+    .month-bar { display: grid; grid-template-columns: 40px 1fr 40px; gap: 6px; align-items: center; }
     .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; text-align: center; }
     .kpi span { display: block; font-size: 0.69rem; color: var(--muted); }
     .kpi strong { font-size: 0.92rem; margin-top: 2px; display: block; }
-    .ok { color: var(--ok); }
-    .bad { color: var(--bad); }
-
+    .ok { color: var(--ok); } .bad { color: var(--bad); }
     .donut-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .donut-legend { flex: 1; display: grid; gap: 5px; font-size: 0.8rem; }
     .legend-item { display: flex; justify-content: space-between; align-items: center; }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 7px; }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .badge { font-size: 0.68rem; color: var(--accent); background: var(--surface-2); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .badge.paid { color: var(--ok); } .badge.pending { color: var(--accent); }
+    .meta { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
     .cal-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
     .cal-nav { display: flex; gap: 4px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .cal-dow { font-size: 0.68rem; color: var(--muted); padding: 2px 0; }
-    .cal-day {
-      background: var(--surface-2); border: 1px solid transparent; border-radius: 8px;
-      padding: 6px 2px; font-size: 0.78rem; position: relative;
-    }
+    .cal-day { background: var(--surface-2); border: 1px solid transparent; border-radius: 8px; padding: 6px 2px; font-size: 0.78rem; position: relative; }
     .cal-day.holiday { color: var(--accent); }
-    .cal-day.has-dot::after {
-      content: ""; width: 4px; height: 4px; border-radius: 50%;
-      background: var(--ok); position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
-    }
+    .cal-day.has-dot::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ok); position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); }
     .cal-day.selected { border-color: var(--accent); background: #261e0d; }
-
-    .view { display: none; }
-    .view.active { display: block; }
+    .view { display: none; } .view.active { display: block; }
     .empty { text-align: center; color: var(--muted); padding: 22px 10px; font-size: 0.84rem; }
   </style>
 </head>
@@ -134,26 +167,31 @@
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-title">
-      <span>Menu</span>
+      <span>Pastas</span>
       <button id="closeDrawer">✕</button>
     </div>
 
-    <div class="drawer-sec">Seções</div>
-    <button class="drawer-item active" data-view="view-notes"><span>Notas</span><span>✎</span></button>
+    <button class="drawer-item active" data-folder="__all"><span>Início</span><span>⌂</span></button>
+    <button class="drawer-item" data-folder="__fav"><span>Meus Favoritos</span><span>★</span></button>
+
+    <div class="drawer-sec">
+      <span>Pastas</span>
+      <button id="addFolderBtn" style="padding:2px 8px; font-size:0.74rem;">+ Nova pasta</button>
+    </div>
+    <div id="drawerFolders"></div>
+
+    <button class="drawer-item" data-folder="__trash"><span>Lixeira</span><span>🗑</span></button>
+
+    <div class="drawer-sec">Ferramentas</div>
     <button class="drawer-item" data-view="view-finance"><span>Contas</span><span>R$</span></button>
     <button class="drawer-item" data-view="view-calendar"><span>Calendário</span><span>▦</span></button>
     <button class="drawer-item" data-view="view-insights"><span>Insights</span><span>✦</span></button>
 
-    <div class="drawer-sec">Categorias de Notas</div>
-    <div id="drawerCats"></div>
-
-    <div class="drawer-sec">Arquivo local</div>
+    <div class="drawer-sec">Backup local</div>
     <button class="drawer-item" id="downloadBtn"><span>Baixar backup (.json)</span><span>↓</span></button>
     <button class="drawer-item" id="importBtn"><span>Restaurar backup</span><span>↑</span></button>
     <input id="importFile" type="file" accept="application/json,.json" hidden />
-    <p class="drawer-help">
-      <strong>Restaurar</strong> abre um backup <code>.json</code> salvo antes e recupera seus dados no aparelho.
-    </p>
+    <p class="drawer-help"><strong>Restaurar</strong> recupera um backup <code>.json</code> salvo antes no aparelho.</p>
   </aside>
 
   <div class="wrap">
@@ -162,68 +200,46 @@
         <div class="hdr-left">
           <button class="menu-btn" id="openDrawer" aria-label="Abrir menu">☰</button>
           <div>
-            <h1 id="pageTitle" style="font-size:1.05rem;">Notas</h1>
-            <div id="pageSub" style="font-size:0.7rem; color:var(--muted);">Tudo · Offline</div>
+            <h1 id="pageTitle" style="font-size:1.05rem;">Início</h1>
+            <div id="pageSub" style="font-size:0.7rem; color:var(--muted);">Offline · localStorage</div>
           </div>
         </div>
+        <button id="emptyTrashBtn" style="display:none; color:var(--bad);">Esvaziar</button>
       </header>
       <div class="status" id="status"></div>
     </div>
 
-    <!-- NOTAS -->
     <section id="view-notes" class="view active">
       <div class="center-box">
-        <div class="panel">
-          <input id="noteTitle" type="text" placeholder="Título (ex.: Bio, Ensaio, Projeto)" />
-          <div class="tx-grid">
-            <select id="noteCat">
-              <option value="Estudo">Estudo</option>
-              <option value="Vida pessoal">Vida pessoal</option>
-              <option value="Trabalho">Trabalho</option>
-              <option value="Geral">Geral</option>
-            </select>
-            <input id="noteDate" type="date" />
-            <textarea id="noteBody" class="tx-full" rows="4" placeholder="Escreva sua bio, anotações ou ideias..."></textarea>
-          </div>
-          <div class="row">
-            <button class="primary" id="saveNoteBtn">Salvar nota</button>
-            <button id="clearNoteBtn">Limpar</button>
-          </div>
-        </div>
-
-        <input id="searchNotes" type="search" placeholder="Buscar nas notas..." />
+        <input id="searchNotes" type="search" placeholder="Pesquisar notas..." />
         <div id="notesList" class="scroll-feed"></div>
       </div>
+      <button class="fab" id="fabNewNote" title="Nova nota">+</button>
     </section>
 
-    <!-- CONTAS -->
     <section id="view-finance" class="view">
       <div class="center-box">
         <div class="panel">
           <div class="month-bar">
-            <button id="prevFinMonth" title="Mês anterior">‹</button>
-            <input id="finMonth" type="month" aria-label="Mês das contas" />
-            <button id="nextFinMonth" title="Próximo mês">›</button>
+            <button id="prevFinMonth">‹</button>
+            <input id="finMonth" type="month" />
+            <button id="nextFinMonth">›</button>
           </div>
           <div class="meta" id="finMonthInfo" style="text-align:center;">Apenas lançamentos deste mês entram no cálculo.</div>
         </div>
-
         <div class="grid-4">
           <div class="kpi"><span>Entradas (mês)</span><strong class="ok" id="kpiIn">R$ 0,00</strong></div>
           <div class="kpi"><span>Gastos pagos</span><strong class="bad" id="kpiPaidOut">R$ 0,00</strong></div>
           <div class="kpi"><span>Saldo (pagos)</span><strong id="kpiBal">R$ 0,00</strong></div>
           <div class="kpi"><span>Saldo previsto</span><strong id="kpiForecast">R$ 0,00</strong></div>
         </div>
-
         <div class="panel">
           <strong style="display:block; margin-bottom:6px; font-size:0.86rem;">Estatística</strong>
           <div class="donut-wrap">
-            <svg id="donutSvg" width="92" height="92" viewBox="0 0 126 126" aria-label="Estatística de gastos" style="flex-shrink:0;">
+            <svg width="92" height="92" viewBox="0 0 126 126" style="flex-shrink:0;">
               <circle cx="63" cy="63" r="46" fill="none" stroke="#27272a" stroke-width="16" />
-              <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16"
-                transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
-              <circle id="donutPending" cx="63" cy="63" r="46" fill="none" stroke="#f59e0b" stroke-width="16"
-                transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+              <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+              <circle id="donutPending" cx="63" cy="63" r="46" fill="none" stroke="#f59e0b" stroke-width="16" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
               <text id="donutCenter" x="63" y="68" text-anchor="middle" fill="#f3f4f6" font-size="16" font-weight="700">0%</text>
             </svg>
             <div class="donut-legend">
@@ -233,26 +249,16 @@
             </div>
           </div>
         </div>
-
         <div class="panel">
           <div class="tx-grid" style="margin-top:0;">
-            <input id="txDesc" class="tx-full" type="text" placeholder="Descrição (ex.: Internet, Mercado, Freela)" />
-            <select id="txType">
-              <option value="expense">Gasto / Conta</option>
-              <option value="income">Entrada</option>
-            </select>
-            <select id="txStatus">
-              <option value="pending">Pendente (a pagar)</option>
-              <option value="paid">Pago</option>
-            </select>
-            <input id="txAmount" type="number" step="0.01" placeholder="Valor (ex.: 120.50)" />
+            <input id="txDesc" class="tx-full" type="text" placeholder="Descrição (ex.: Internet, Mercado)" />
+            <select id="txType"><option value="expense">Gasto / Conta</option><option value="income">Entrada</option></select>
+            <select id="txStatus"><option value="pending">Pendente</option><option value="paid">Pago</option></select>
+            <input id="txAmount" type="number" step="0.01" placeholder="Valor" />
             <input id="txDate" type="date" />
           </div>
-          <div class="row">
-            <button class="primary" id="saveTxBtn">Adicionar lançamento</button>
-          </div>
+          <div class="row"><button class="primary" id="saveTxBtn">Adicionar lançamento</button></div>
         </div>
-
         <div class="row" style="margin-bottom:6px;">
           <button class="chip active" data-txfilter="all">Histórico</button>
           <button class="chip" data-txfilter="pending">Pendentes</button>
@@ -262,25 +268,17 @@
       </div>
     </section>
 
-    <!-- CALENDÁRIO -->
     <section id="view-calendar" class="view">
       <div class="center-box">
         <div class="panel">
           <div class="cal-head">
-            <div class="cal-nav">
-              <button id="prevYear" title="Ano anterior">«</button>
-              <button id="prevMonth" title="Mês anterior">‹</button>
-            </div>
+            <div class="cal-nav"><button id="prevYear">«</button><button id="prevMonth">‹</button></div>
             <strong id="monthLabel" style="font-size:0.9rem;"></strong>
-            <div class="cal-nav">
-              <button id="nextMonth" title="Próximo mês">›</button>
-              <button id="nextYear" title="Próximo ano">»</button>
-            </div>
+            <div class="cal-nav"><button id="nextMonth">›</button><button id="nextYear">»</button></div>
           </div>
           <div class="cal-grid" id="calDow"></div>
           <div class="cal-grid" id="calDays" style="margin-top:4px;"></div>
         </div>
-
         <div class="panel">
           <strong id="selectedDateLabel" style="display:block; text-align:center; font-size:0.9rem;">Dia selecionado</strong>
           <div id="holidayBox" class="meta" style="text-align:center;"></div>
@@ -294,414 +292,232 @@
       </div>
     </section>
 
-    <!-- INSIGHTS -->
     <section id="view-insights" class="view">
       <div class="center-box" id="insightsBox"></div>
     </section>
   </div>
 
+  <div class="editor-modal" id="editorModal">
+    <div class="ed-bar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="edBack" aria-label="Voltar">←</button>
+        <div>
+          <div id="edDateLabel" style="font-size:0.86rem; font-weight:700;">Data e hora</div>
+          <div class="ed-meta-sub" id="edFolderLabel">Pasta: Geral</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <button id="edFavBtn" title="Favorito">☆</button>
+        <button id="edFontBtn" title="Tamanho da letra">A↕</button>
+        <button id="edMenuBtn" title="Mais opções">⋮</button>
+      </div>
+    </div>
+
+    <div class="ed-menu" id="edMenu">
+      <button id="actUndo">Desfazer</button>
+      <button id="actRedo">Refazer</button>
+      <button id="actShare">Compartilhar</button>
+      <button id="actDuplicate">Duplicar</button>
+      <button id="actExport">Exportar para arquivo</button>
+      <button id="actPin">Definir senha</button>
+      <button id="actTrash" style="color:#fca5a5;">Excluir</button>
+    </div>
+
+    <div class="ed-body-wrap" id="edSurface">
+      <div class="ed-main">
+        <input class="ed-title" id="edTitle" type="text" placeholder="Título da nota" />
+        <select id="edFolderSelect" style="background:rgba(255,255,255,0.82); color:#111827;"></select>
+        <textarea class="ed-text" id="edText" placeholder="Escreva aqui..."></textarea>
+      </div>
+      <div class="palette-rail" id="paletteRail"></div>
+    </div>
+    <button class="ed-save-fab" id="edSaveBtn" title="Salvar">✓</button>
+  </div>
+
   <script>
-    const KEY = "caderno_pessoal_v4";
-    const CATS = ["Tudo", "Estudo", "Vida pessoal", "Trabalho", "Geral"];
+    const KEY = "caderno_pessoal_v5";
+    const COLORS = ["#ffffff","#e5e7eb","#bfdbfe","#ddd6fe","#fde68a","#bbf7d0","#fed7aa","#fecdd3"];
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const currentMonthStr = () => todayStr().slice(0, 7);
 
-    let db = JSON.parse(localStorage.getItem(KEY) || "null") || { notes: [], txs: [], customHolidays: {} };
-    if (!db.customHolidays) db.customHolidays = {};
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
+      folders: ["Geral", "Compras", "Trabalho", "Estudo"],
+      notes: [],
+      txs: [],
+      customHolidays: {}
+    };
 
-    let editingNoteId = null;
-    let activeCat = "Tudo";
+    let activeFolder = "__all";
     let txFilter = "all";
     let activeFinMonth = currentMonthStr();
     let calRef = new Date();
     let selectedDay = todayStr();
+
+    let editingId = null, edColor = COLORS[2], edFav = false, edPin = "", edFontSize = 15;
+    let undoStack = [], redoStack = [];
 
     const $ = id => document.getElementById(id);
     const fmtBRL = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
 
     function saveDB() { localStorage.setItem(KEY, JSON.stringify(db)); }
-    function setStatus(msg) {
-      $("status").textContent = msg;
-      clearTimeout(setStatus._t);
-      setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 3200);
-    }
-
-    function shiftMonth(ym, delta) {
-      const [y, m] = ym.split("-").map(Number);
-      const dt = new Date(y, (m - 1) + delta, 1);
-      if (dt.getFullYear() < 2000) return "2000-01";
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
-    }
+    function setStatus(msg) { $("status").textContent = msg; clearTimeout(setStatus._t); setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 3000); }
+    function shiftMonth(ym, delta) { const [y,m]=ym.split("-").map(Number); const dt=new Date(y,(m-1)+delta,1); return dt.getFullYear()<2000?"2000-01":`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`; }
 
     function openMenu() { $("drawer").classList.add("open"); $("backdrop").classList.add("open"); }
     function closeMenu() { $("drawer").classList.remove("open"); $("backdrop").classList.remove("open"); }
-    $("openDrawer").addEventListener("click", openMenu);
-    $("closeDrawer").addEventListener("click", closeMenu);
-    $("backdrop").addEventListener("click", closeMenu);
+    $("openDrawer").onclick = openMenu; $("closeDrawer").onclick = closeMenu; $("backdrop").onclick = closeMenu;
 
-    function showView(viewId) {
+    function renderDrawerFolders() {
+      $("drawerFolders").innerHTML = db.folders.map(f => `<button class="drawer-item ${activeFolder===f?"active":""}" data-folder="${esc(f)}"><span>${esc(f)}</span><span>📁</span></button>`).join("");
+      document.querySelectorAll("[data-folder]").forEach(btn => {
+        btn.onclick = () => { activeFolder = btn.dataset.folder; showSection("view-notes"); renderDrawerFolders(); renderNotes(); closeMenu(); };
+      });
+    }
+
+    function showSection(viewId) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       $(viewId).classList.add("active");
-      document.querySelectorAll(".drawer-item[data-view]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.view === viewId);
-      });
-      const titles = {
-        "view-notes": ["Notas", `${activeCat} · Offline`],
-        "view-finance": ["Contas", `Mês ${activeFinMonth} · Separação mensal`],
-        "view-calendar": ["Calendário", "2000+ · Feriados e agenda"],
-        "view-insights": ["Insights", "Resumo local"]
-      };
-      $("pageTitle").textContent = titles[viewId][0];
-      $("pageSub").textContent = titles[viewId][1];
-      if (viewId === "view-finance") renderFinance();
-      if (viewId === "view-calendar") renderCalendar();
-      if (viewId === "view-insights") renderInsights();
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      $("emptyTrashBtn").style.display = (viewId === "view-notes" && activeFolder === "__trash") ? "inline-block" : "none";
+      if (viewId === "view-notes") {
+        const names = { __all: "Início", __fav: "Meus Favoritos", __trash: "Lixeira" };
+        $("pageTitle").textContent = names[activeFolder] || activeFolder;
+        $("pageSub").textContent = "Notas · Offline";
+      } else if (viewId === "view-finance") { $("pageTitle").textContent = "Contas"; renderFinance(); }
+      else if (viewId === "view-calendar") { $("pageTitle").textContent = "Calendário"; $("pageSub").textContent = "2000+ · Feriados"; renderCalendar(); }
+      else if (viewId === "view-insights") { $("pageTitle").textContent = "Insights"; $("pageSub").textContent = "Resumo local"; renderInsights(); }
       closeMenu();
     }
+    document.querySelectorAll("[data-view]").forEach(btn => btn.onclick = () => showSection(btn.dataset.view));
 
-    document.querySelectorAll(".drawer-item[data-view]").forEach(btn => {
-      btn.addEventListener("click", () => showView(btn.dataset.view));
-    });
-
-    function renderDrawerCats() {
-      $("drawerCats").innerHTML = CATS.map(c =>
-        `<button class="drawer-item ${c === activeCat ? "active" : ""}" data-cat="${c}"><span>${c}</span><span>•</span></button>`
-      ).join("");
-      $("drawerCats").querySelectorAll("button").forEach(b => {
-        b.addEventListener("click", () => {
-          activeCat = b.dataset.cat;
-          renderDrawerCats();
-          renderNotes();
-          showView("view-notes");
-        });
-      });
-    }
-
-    $("noteDate").value = todayStr();
-    $("txDate").value = todayStr();
-    $("finMonth").value = activeFinMonth;
+    $("addFolderBtn").onclick = () => {
+      const name = (prompt("Nome da nova pasta:") || "").trim();
+      if (name && !db.folders.includes(name)) { db.folders.push(name); saveDB(); renderDrawerFolders(); setStatus("Pasta criada."); }
+    };
 
     function renderNotes() {
       const q = $("searchNotes").value.trim().toLowerCase();
-      const items = db.notes.filter(n => {
-        const okCat = activeCat === "Tudo" || n.cat === activeCat;
-        const okQ = !q || (n.title + " " + n.body + " " + n.cat).toLowerCase().includes(q);
-        return okCat && okQ;
+      const list = db.notes.filter(n => {
+        if (activeFolder === "__trash") return !!n.trashed;
+        if (n.trashed) return false;
+        if (activeFolder === "__fav" && !n.fav) return false;
+        if (!activeFolder.startsWith("__") && n.folder !== activeFolder) return false;
+        return !q || (n.title + " " + n.body + " " + n.folder).toLowerCase().includes(q);
       });
-      if (!items.length) { $("notesList").innerHTML = '<div class="empty">Nenhuma nota nessa categoria.</div>'; return; }
-      $("notesList").innerHTML = items.map(n => `
-        <article class="card">
-          <div class="card-top">
-            <strong>${esc(n.title || "Sem título")}</strong>
-            <span class="badge">${esc(n.cat || "Geral")}</span>
-          </div>
-          <div class="body-text">${esc(n.body)}</div>
-          <div class="meta">${esc(n.date || "")}</div>
-          <div class="row">
-            <button onclick="editNote('${n.id}')">Editar</button>
-            <button class="danger" onclick="delNote('${n.id}')">Excluir</button>
-          </div>
+      if (!list.length) { $("notesList").innerHTML = '<div class="empty">Nenhuma nota por aqui.</div>'; return; }
+      $("notesList").innerHTML = list.map(n => `
+        <article class="note-card" style="background:${n.color||COLORS[0]};" onclick="openNote('${n.id}')">
+          <div class="note-top"><div class="note-title">${esc(n.title||"Sem título")}</div><div class="note-icons">${n.pin?"🔒":""}${n.fav?"★":""}</div></div>
+          <div class="note-preview">${n.pin?"Nota protegida por senha":esc(n.body||"")}</div>
+          <div class="note-date">${esc(n.updatedLabel||"")}</div>
         </article>
       `).join("");
     }
 
-    window.editNote = id => {
-      const n = db.notes.find(x => x.id === id);
-      if (!n) return;
-      editingNoteId = n.id;
-      $("noteTitle").value = n.title || "";
-      $("noteCat").value = n.cat || "Geral";
-      $("noteDate").value = n.date || todayStr();
-      $("noteBody").value = n.body || "";
-      showView("view-notes");
-    };
+    function renderPalette() { $("paletteRail").innerHTML = COLORS.map(c => `<button class="swatch" style="background:${c};" onclick="setEditorColor('${c}')"></button>`).join(""); }
+    window.setEditorColor = c => { edColor = c; $("edSurface").style.background = c; };
 
-    window.delNote = id => {
-      db.notes = db.notes.filter(x => x.id !== id);
-      if (editingNoteId === id) editingNoteId = null;
-      saveDB(); renderNotes(); setStatus("Nota excluída.");
-    };
-
-    $("saveNoteBtn").addEventListener("click", () => {
-      const title = $("noteTitle").value.trim();
-      const cat = $("noteCat").value;
-      const date = $("noteDate").value || todayStr();
-      const body = $("noteBody").value.trim();
-      if (!title && !body) return;
-      if (editingNoteId) {
-        const n = db.notes.find(x => x.id === editingNoteId);
-        if (n) Object.assign(n, { title, cat, date, body });
-        editingNoteId = null;
-        setStatus("Nota atualizada.");
-      } else {
-        db.notes.unshift({ id: String(Date.now()), title, cat, date, body });
-        setStatus("Nota salva.");
-      }
-      saveDB(); $("noteTitle").value = ""; $("noteBody").value = ""; renderNotes();
-    });
-
-    $("clearNoteBtn").addEventListener("click", () => { editingNoteId = null; $("noteTitle").value = ""; $("noteBody").value = ""; });
-    $("searchNotes").addEventListener("input", renderNotes);
-
-    function renderDonut(paidExp, pendingExp) {
-      const total = paidExp + pendingExp;
-      const circ = 2 * Math.PI * 46;
-      if (total <= 0) {
-        $("donutPaid").setAttribute("stroke-dasharray", `0 ${circ}`);
-        $("donutPending").setAttribute("stroke-dasharray", `0 ${circ}`);
-        $("donutCenter").textContent = "R$ 0";
-      } else {
-        const paidLen = (paidExp / total) * circ;
-        const pendLen = (pendingExp / total) * circ;
-        $("donutPaid").setAttribute("stroke-dasharray", `${paidLen} ${circ}`);
-        $("donutPaid").setAttribute("stroke-dashoffset", "0");
-        $("donutPending").setAttribute("stroke-dasharray", `${pendLen} ${circ}`);
-        $("donutPending").setAttribute("stroke-dashoffset", String(-paidLen));
-        $("donutCenter").textContent = `${Math.round((paidExp / total) * 100)}%`;
-      }
-      $("legPaid").textContent = fmtBRL(paidExp);
-      $("legPending").textContent = fmtBRL(pendingExp);
-      $("legTotal").textContent = fmtBRL(total);
+    function openEditor(note) {
+      editingId = note ? note.id : null;
+      const folder = note ? note.folder : (activeFolder.startsWith("__") ? (db.folders[0]||"Geral") : activeFolder);
+      edColor = note?.color || COLORS[2]; edFav = !!note?.fav; edPin = note?.pin || ""; edFontSize = 15;
+      undoStack = [note?.body || ""]; redoStack = [];
+      $("edTitle").value = note?.title || ""; $("edText").value = note?.body || "";
+      $("edText").style.fontSize = edFontSize + "px"; $("edSurface").style.background = edColor;
+      $("edFavBtn").textContent = edFav ? "★" : "☆";
+      $("edDateLabel").textContent = note?.updatedLabel || new Date().toLocaleString("pt-BR");
+      $("edFolderLabel").textContent = `Pasta: ${folder}`;
+      $("edFolderSelect").innerHTML = db.folders.map(f => `<option value="${esc(f)}" ${f===folder?"selected":""}>${esc(f)}</option>`).join("");
+      renderPalette(); $("edMenu").classList.remove("open"); $("editorModal").classList.add("open");
     }
 
+    window.openNote = id => {
+      const n = db.notes.find(x => x.id === id); if (!n) return;
+      if (n.pin && prompt("Senha da nota:") !== n.pin) { setStatus("Senha incorreta."); return; }
+      openEditor(n);
+    };
+
+    $("fabNewNote").onclick = () => openEditor(null);
+    $("edBack").onclick = () => $("editorModal").classList.remove("open");
+    $("edFavBtn").onclick = () => { edFav = !edFav; $("edFavBtn").textContent = edFav ? "★" : "☆"; };
+    $("edFontBtn").onclick = () => { edFontSize = edFontSize >= 20 ? 14 : edFontSize + 2; $("edText").style.fontSize = edFontSize + "px"; };
+    $("edMenuBtn").onclick = () => $("edMenu").classList.toggle("open");
+    $("edText").oninput = () => { undoStack.push($("edText").value); if (undoStack.length > 40) undoStack.shift(); redoStack = []; };
+    $("actUndo").onclick = () => { if (undoStack.length > 1) { redoStack.push(undoStack.pop()); $("edText").value = undoStack[undoStack.length-1]; } };
+    $("actRedo").onclick = () => { if (redoStack.length) { const v = redoStack.pop(); undoStack.push(v); $("edText").value = v; } };
+
+    function saveCurrentNote() {
+      const title = $("edTitle").value.trim(), body = $("edText").value, folder = $("edFolderSelect").value || "Geral";
+      const updatedLabel = new Date().toLocaleString("pt-BR");
+      if (!title && !body.trim()) return;
+      if (editingId) { const n = db.notes.find(x => x.id === editingId); if (n) Object.assign(n, { title, body, folder, color: edColor, fav: edFav, pin: edPin, trashed: false, updatedLabel, date: todayStr() }); }
+      else { const id = String(Date.now()); db.notes.unshift({ id, title, body, folder, color: edColor, fav: edFav, pin: edPin, trashed: false, updatedLabel, date: todayStr() }); editingId = id; }
+      saveDB(); renderNotes(); setStatus("Nota salva.");
+    }
+    $("edSaveBtn").onclick = () => { saveCurrentNote(); $("editorModal").classList.remove("open"); };
+    $("actShare").onclick = async () => { const txt = `${$("edTitle").value}\n\n${$("edText").value}`; if (navigator.share) { try { await navigator.share({ title: $("edTitle").value || "Nota", text: txt }); return; } catch (_) {} } try { await navigator.clipboard.writeText(txt); setStatus("Copiado."); } catch (_) {} };
+    $("actDuplicate").onclick = () => { saveCurrentNote(); const n = db.notes.find(x => x.id === editingId); if (n) { db.notes.unshift({ ...n, id: String(Date.now()), title: (n.title||"Nota")+" (cópia)", updatedLabel: new Date().toLocaleString("pt-BR") }); saveDB(); renderNotes(); setStatus("Duplicada."); } };
+    $("actExport").onclick = () => { const blob = new Blob([`${$("edTitle").value}\n\n${$("edText").value}`], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${($("edTitle").value||"nota").toLowerCase().replace(/\s+/g,"-")}.txt`; a.click(); URL.revokeObjectURL(url); };
+    $("actPin").onclick = () => { const p = prompt("Senha da nota (vazio remove):"); if (p !== null) { edPin = p.trim(); setStatus(edPin ? "Senha definida." : "Senha removida."); } };
+    $("actTrash").onclick = () => { if (editingId) { const n = db.notes.find(x => x.id === editingId); if (n) n.trashed = true; saveDB(); renderNotes(); setStatus("Movida para a lixeira."); } $("editorModal").classList.remove("open"); };
+    $("emptyTrashBtn").onclick = () => { db.notes = db.notes.filter(n => !n.trashed); saveDB(); renderNotes(); setStatus("Lixeira esvaziada."); };
+    $("searchNotes").oninput = renderNotes;
+
+    // Finanças por mês
+    $("txDate").value = todayStr(); $("finMonth").value = activeFinMonth;
+    function renderDonut(paidExp, pendingExp) {
+      const total = paidExp + pendingExp, circ = 2 * Math.PI * 46;
+      if (total <= 0) { $("donutPaid").setAttribute("stroke-dasharray", `0 ${circ}`); $("donutPending").setAttribute("stroke-dasharray", `0 ${circ}`); $("donutCenter").textContent = "R$ 0"; }
+      else { const p = (paidExp/total)*circ, pe = (pendingExp/total)*circ; $("donutPaid").setAttribute("stroke-dasharray", `${p} ${circ}`); $("donutPaid").setAttribute("stroke-dashoffset", "0"); $("donutPending").setAttribute("stroke-dasharray", `${pe} ${circ}`); $("donutPending").setAttribute("stroke-dashoffset", String(-p)); $("donutCenter").textContent = `${Math.round((paidExp/total)*100)}%`; }
+      $("legPaid").textContent = fmtBRL(paidExp); $("legPending").textContent = fmtBRL(pendingExp); $("legTotal").textContent = fmtBRL(total);
+    }
     function renderFinance() {
-      $("finMonth").value = activeFinMonth;
-      $("pageSub").textContent = `Mês ${activeFinMonth} · Separação mensal`;
-
-      const monthTxs = db.txs.filter(t => (t.date || "").slice(0, 7) === activeFinMonth);
-      const inc = monthTxs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
-      const paidExp = monthTxs.filter(t => t.type === "expense" && t.status === "paid").reduce((s, t) => s + t.amount, 0);
-      const pendingExp = monthTxs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
-      const bal = inc - paidExp;
-      const forecast = inc - paidExp - pendingExp;
-
-      $("kpiIn").textContent = fmtBRL(inc);
-      $("kpiPaidOut").textContent = fmtBRL(paidExp);
-      $("kpiBal").textContent = fmtBRL(bal);
-      $("kpiBal").className = bal >= 0 ? "ok" : "bad";
-      $("kpiForecast").textContent = fmtBRL(forecast);
-      $("kpiForecast").className = forecast >= 0 ? "ok" : "bad";
-
-      const otherPendingCount = db.txs.filter(t => t.type === "expense" && t.status !== "paid" && (t.date || "").slice(0, 7) !== activeFinMonth).length;
-      $("finMonthInfo").textContent = otherPendingCount > 0
-        ? `Este mês isolado · ${otherPendingCount} pendente(s) em outros meses.`
-        : "Apenas lançamentos deste mês entram no cálculo.";
-
+      $("finMonth").value = activeFinMonth; $("pageSub").textContent = `Mês ${activeFinMonth} · Separação mensal`;
+      const monthTxs = db.txs.filter(t => (t.date||"").slice(0,7) === activeFinMonth);
+      const inc = monthTxs.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+      const paidExp = monthTxs.filter(t=>t.type==="expense"&&t.status==="paid").reduce((s,t)=>s+t.amount,0);
+      const pendingExp = monthTxs.filter(t=>t.type==="expense"&&t.status!=="paid").reduce((s,t)=>s+t.amount,0);
+      $("kpiIn").textContent = fmtBRL(inc); $("kpiPaidOut").textContent = fmtBRL(paidExp);
+      const bal = inc - paidExp, forecast = inc - paidExp - pendingExp;
+      $("kpiBal").textContent = fmtBRL(bal); $("kpiBal").className = bal>=0?"ok":"bad";
+      $("kpiForecast").textContent = fmtBRL(forecast); $("kpiForecast").className = forecast>=0?"ok":"bad";
       renderDonut(paidExp, pendingExp);
-
-      const filtered = monthTxs.filter(t => {
-        if (txFilter === "pending") return t.type === "expense" && t.status !== "paid";
-        if (txFilter === "paid") return t.type === "income" || t.status === "paid";
-        return true;
-      });
-
-      if (!filtered.length) {
-        $("txList").innerHTML = `<div class="empty">Nenhum lançamento em ${esc(activeFinMonth)}.</div>`;
-        return;
-      }
-
+      const filtered = monthTxs.filter(t => txFilter==="pending"?(t.type==="expense"&&t.status!=="paid"):txFilter==="paid"?(t.type==="income"||t.status==="paid"):true);
+      if (!filtered.length) { $("txList").innerHTML = '<div class="empty">Sem lançamentos neste mês.</div>'; return; }
       $("txList").innerHTML = filtered.map(t => {
-        const isExp = t.type === "expense";
-        const isPaid = !isExp || t.status === "paid";
-        const nextMonth = shiftMonth(activeFinMonth, 1);
-        return `
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <strong>${esc(t.desc || "Lançamento")}</strong>
-                <div class="meta">${esc(t.date)} · ${isExp ? "Gasto" : "Entrada"}${t.rolledFrom ? ` · veio de ${esc(t.rolledFrom)}` : ""}</div>
-              </div>
-              <div style="text-align:right;">
-                <strong class="${isExp ? "bad" : "ok"}">${isExp ? "-" : "+"} ${fmtBRL(t.amount)}</strong>
-                <div class="meta">
-                  ${isExp ? `<span class="badge ${isPaid ? "paid" : "pending"}">${isPaid ? "Pago" : "Pendente"}</span>` : `<span class="badge paid">Recebido</span>`}
-                  ${t.rolledFrom ? `<span class="badge rollover">Transferida</span>` : ""}
-                </div>
-              </div>
-            </div>
-            <div class="row">
-              ${isExp ? `<button class="ok-btn" onclick="togglePaid('${t.id}')">${isPaid ? "Pendente" : "Marcar pago"}</button>` : ""}
-              ${isExp && !isPaid ? `<button onclick="rolloverTx('${t.id}')">P/ ${nextMonth}</button>` : ""}
-              <button class="danger" onclick="delTx('${t.id}')">Remover</button>
-            </div>
-          </div>
-        `;
+        const isExp = t.type==="expense", isPaid = !isExp || t.status==="paid", nextM = shiftMonth(activeFinMonth, 1);
+        return `<div class="card"><div class="card-top"><div><strong>${esc(t.desc||"Lançamento")}</strong><div class="meta">${esc(t.date)}${t.rolledFrom?` · veio de ${esc(t.rolledFrom)}`:""}</div></div><div style="text-align:right;"><strong class="${isExp?"bad":"ok"}">${isExp?"-":"+"} ${fmtBRL(t.amount)}</strong><div class="meta">${isExp?`<span class="badge ${isPaid?"paid":"pending"}">${isPaid?"Pago":"Pendente"}</span>`:`<span class="badge paid">Recebido</span>`}</div></div></div><div class="row">${isExp?`<button class="ok-btn" onclick="togglePaid('${t.id}')">${isPaid?"Pendente":"Marcar pago"}</button>`:""}${isExp&&!isPaid?`<button onclick="rolloverTx('${t.id}')">P/ ${nextM}</button>`:""}<button class="danger" onclick="delTx('${t.id}')">Remover</button></div></div>`;
       }).join("");
     }
+    $("prevFinMonth").onclick = () => { activeFinMonth = shiftMonth(activeFinMonth, -1); renderFinance(); };
+    $("nextFinMonth").onclick = () => { activeFinMonth = shiftMonth(activeFinMonth, 1); renderFinance(); };
+    $("finMonth").onchange = e => { if (e.target.value) { activeFinMonth = e.target.value < "2000-01" ? "2000-01" : e.target.value; renderFinance(); } };
+    document.querySelectorAll("[data-txfilter]").forEach(btn => btn.onclick = () => { txFilter = btn.dataset.txfilter; document.querySelectorAll("[data-txfilter]").forEach(b=>b.classList.toggle("active",b===btn)); renderFinance(); });
+    window.togglePaid = id => { const t = db.txs.find(x=>x.id===id); if (t) { t.status = t.status==="paid"?"pending":"paid"; saveDB(); renderFinance(); } };
+    window.rolloverTx = id => { const t = db.txs.find(x=>x.id===id); if (!t) return; const oldM = (t.date||activeFinMonth).slice(0,7); const nextM = shiftMonth(oldM,1); t.rolledFrom = t.rolledFrom||oldM; t.date = `${nextM}-${(t.date||"01").slice(8,10)||"01"}`; t.status = "pending"; activeFinMonth = nextM; saveDB(); renderFinance(); };
+    window.delTx = id => { db.txs = db.txs.filter(x=>x.id!==id); saveDB(); renderFinance(); };
+    $("saveTxBtn").onclick = () => { const desc=$("txDesc").value.trim(),type=$("txType").value,status=type==="expense"?$("txStatus").value:"paid",amount=parseFloat($("txAmount").value),date=$("txDate").value||`${activeFinMonth}-01`; if(!Number.isFinite(amount)||amount<=0)return; db.txs.unshift({id:String(Date.now()),desc,type,status,amount,date}); activeFinMonth=date.slice(0,7); saveDB(); $("txDesc").value=""; $("txAmount").value=""; renderFinance(); };
 
-    $("prevFinMonth").addEventListener("click", () => { activeFinMonth = shiftMonth(activeFinMonth, -1); renderFinance(); });
-    $("nextFinMonth").addEventListener("click", () => { activeFinMonth = shiftMonth(activeFinMonth, 1); renderFinance(); });
-    $("finMonth").addEventListener("change", e => {
-      if (e.target.value) { activeFinMonth = e.target.value < "2000-01" ? "2000-01" : e.target.value; renderFinance(); }
-    });
+    // Calendário 2000+ com feriados BR
+    function easterDate(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+    const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    function getHolidays(y){const map={[`${y}-01-01`]:"Ano Novo",[`${y}-04-21`]:"Tiradentes",[`${y}-05-01`]:"Dia do Trabalhador",[`${y}-09-07`]:"Independência",[`${y}-10-12`]:"Aparecida",[`${y}-11-02`]:"Finados",[`${y}-11-15`]:"República",[`${y}-11-20`]:"Consciência Negra",[`${y}-12-25`]:"Natal"};const e=easterDate(y);[[-47,"Carnaval"],[-2,"Sexta-feira Santa"],[0,"Páscoa"],[60,"Corpus Christi"]].forEach(([o,n])=>{const dt=new Date(e);dt.setDate(dt.getDate()+o);map[isoDate(dt)]=n;});Object.entries(db.customHolidays||{}).forEach(([iso,n])=>{if(iso.startsWith(`${y}-`)&&n)map[iso]=map[iso]?`${map[iso]} · ${n}`:n;});return map;}
+    function renderCalendar(){if(calRef.getFullYear()<2000)calRef.setFullYear(2000);const y=calRef.getFullYear(),m=calRef.getMonth();$("monthLabel").textContent=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});$("calDow").innerHTML=["D","S","T","Q","Q","S","S"].map(d=>`<div class="cal-dow">${d}</div>`).join("");const hol=getHolidays(y),first=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();const active=new Set([...db.notes.filter(n=>!n.trashed).map(n=>n.date),...db.txs.map(t=>t.date)]);const cells=Array(first).fill("<div></div>");for(let d=1;d<=total;d++){const iso=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;cells.push(`<button class="cal-day ${hol[iso]?"holiday":""} ${active.has(iso)?"has-dot":""} ${iso===selectedDay?"selected":""}" onclick="pickDay('${iso}')">${d}</button>`);}$("calDays").innerHTML=cells.join("");const[yy,mm,dd]=selectedDay.split("-");$("selectedDateLabel").textContent=`Dia ${dd}/${mm}/${yy}`;$("holidayBox").innerHTML=hol[selectedDay]?`<span class="badge">${esc(hol[selectedDay])}</span>`:"Sem feriado registrado.";const dayTxs=db.txs.filter(t=>t.date===selectedDay);$("dayFinanceBox").textContent=dayTxs.length?`${dayTxs.length} lançamento(s) neste dia.`:"Sem movimentos.";const lines=[...db.notes.filter(n=>!n.trashed&&n.date===selectedDay).map(n=>`• [${n.folder}] ${n.title||"Sem título"}`),...dayTxs.map(t=>`• ${t.desc||"Item"}: ${fmtBRL(t.amount)}`)];$("daySummary").innerHTML=lines.length?`<div class="meta">${esc(lines.join(" · "))}</div>`:"";$("customHolidayInput").value=db.customHolidays[selectedDay]||"";}
+    window.pickDay=iso=>{selectedDay=iso;renderCalendar();};
+    $("prevMonth").onclick=()=>{calRef.setMonth(calRef.getMonth()-1);if(calRef.getFullYear()<2000)calRef.setFullYear(2000,0,1);renderCalendar();};
+    $("nextMonth").onclick=()=>{calRef.setMonth(calRef.getMonth()+1);renderCalendar();};
+    $("prevYear").onclick=()=>{calRef.setFullYear(Math.max(2000,calRef.getFullYear()-1));renderCalendar();};
+    $("nextYear").onclick=()=>{calRef.setFullYear(calRef.getFullYear()+1);renderCalendar();};
+    $("saveHolidayBtn").onclick=()=>{const v=$("customHolidayInput").value.trim();if(v)db.customHolidays[selectedDay]=v;else delete db.customHolidays[selectedDay];saveDB();renderCalendar();setStatus("Salvo no dia.");};
 
-    document.querySelectorAll("button[data-txfilter]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        txFilter = btn.dataset.txfilter;
-        document.querySelectorAll("button[data-txfilter]").forEach(b => b.classList.toggle("active", b === btn));
-        renderFinance();
-      });
-    });
+    function renderInsights(){const activeNotes=db.notes.filter(n=>!n.trashed);$("insightsBox").innerHTML=[`Notas ativas: ${activeNotes.length} · Na lixeira: ${db.notes.length-activeNotes.length}.`,`Pastas: ${db.folders.join(", ")}.`,"Dica: baixe o backup .json antes de limpar o navegador."].map(t=>`<div class="card"><div class="meta" style="font-size:0.86rem;color:var(--text);">${esc(t)}</div></div>`).join("");}
 
-    window.togglePaid = id => {
-      const t = db.txs.find(x => x.id === id);
-      if (!t || t.type !== "expense") return;
-      t.status = t.status === "paid" ? "pending" : "paid";
-      saveDB(); renderFinance();
-    };
+    $("downloadBtn").onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`caderno-backup-${todayStr()}.json`;a.click();URL.revokeObjectURL(url);closeMenu();setStatus("Backup baixado.");};
+    $("importBtn").onclick=()=>$("importFile").click();
+    $("importFile").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const p=JSON.parse(await f.text());if(p&&Array.isArray(p.notes)&&Array.isArray(p.txs)){db={folders:p.folders||db.folders,notes:p.notes,txs:p.txs,customHolidays:p.customHolidays||{}};saveDB();renderDrawerFolders();renderNotes();closeMenu();setStatus("Backup restaurado.");}}catch(_){setStatus("Arquivo inválido.");}e.target.value="";};
 
-    window.rolloverTx = id => {
-      const t = db.txs.find(x => x.id === id);
-      if (!t || t.type !== "expense") return;
-      const oldMonth = (t.date || activeFinMonth).slice(0, 7);
-      const nextMonth = shiftMonth(oldMonth, 1);
-      const dayPart = (t.date || `${oldMonth}-01`).slice(8, 10) || "01";
-      t.rolledFrom = t.rolledFrom || oldMonth;
-      t.date = `${nextMonth}-${dayPart}`;
-      t.status = "pending";
-      saveDB(); activeFinMonth = nextMonth; renderFinance();
-      setStatus(`Transferida para ${nextMonth} como Pendente.`);
-    };
-
-    window.delTx = id => { db.txs = db.txs.filter(x => x.id !== id); saveDB(); renderFinance(); };
-
-    $("txType").addEventListener("change", () => {
-      $("txStatus").style.display = $("txType").value === "expense" ? "block" : "none";
-    });
-
-    $("saveTxBtn").addEventListener("click", () => {
-      const desc = $("txDesc").value.trim();
-      const type = $("txType").value;
-      const status = type === "expense" ? $("txStatus").value : "paid";
-      const amount = parseFloat($("txAmount").value);
-      const date = $("txDate").value || `${activeFinMonth}-01`;
-      if (!Number.isFinite(amount) || amount <= 0) return;
-      db.txs.unshift({ id: String(Date.now()), desc, type, status, amount, date });
-      activeFinMonth = date.slice(0, 7);
-      saveDB(); $("txDesc").value = ""; $("txAmount").value = ""; renderFinance();
-    });
-
-    function easterDate(year) {
-      const a = year % 19, b = Math.floor(year / 100), c = year % 100;
-      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-      const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-      const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
-      const m = Math.floor((a + 11 * h + 22 * l) / 451);
-      const month = Math.floor((h + l - 7 * m + 114) / 31);
-      const day = ((h + l - 7 * m + 114) % 31) + 1;
-      return new Date(year, month - 1, day);
-    }
-    function isoFromDate(d) {
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    }
-    function getHolidaysForYear(year) {
-      const map = {
-        [`${year}-01-01`]: "Confraternização Universal",
-        [`${year}-04-21`]: "Tiradentes",
-        [`${year}-05-01`]: "Dia do Trabalhador",
-        [`${year}-09-07`]: "Independência do Brasil",
-        [`${year}-10-12`]: "Nossa Senhora Aparecida",
-        [`${year}-11-02`]: "Finados",
-        [`${year}-11-15`]: "Proclamação da República",
-        [`${year}-11-20`]: "Consciência Negra",
-        [`${year}-12-25`]: "Natal"
-      };
-      const easter = easterDate(year);
-      const addDays = (days, name) => { const dt = new Date(easter); dt.setDate(dt.getDate() + days); map[isoFromDate(dt)] = name; };
-      addDays(-47, "Carnaval"); addDays(-2, "Sexta-feira Santa"); addDays(0, "Páscoa"); addDays(60, "Corpus Christi");
-      Object.entries(db.customHolidays || {}).forEach(([iso, name]) => {
-        if (iso.startsWith(`${year}-`) && name) map[iso] = map[iso] ? `${map[iso]} · ${name}` : name;
-      });
-      return map;
-    }
-
-    function renderCalendar() {
-      if (calRef.getFullYear() < 2000) calRef.setFullYear(2000);
-      const y = calRef.getFullYear(), m = calRef.getMonth();
-      $("monthLabel").textContent = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-      $("calDow").innerHTML = ["D","S","T","Q","Q","S","S"].map(d => `<div class="cal-dow">${d}</div>`).join("");
-      const holidays = getHolidaysForYear(y);
-      const firstDow = new Date(y, m, 1).getDay();
-      const totalDays = new Date(y, m + 1, 0).getDate();
-      const activeDates = new Set([...db.notes.map(n => n.date), ...db.txs.map(t => t.date)]);
-      let cells = Array(firstDow).fill("<div></div>");
-      for (let d = 1; d <= totalDays; d++) {
-        const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-        const cls = ["cal-day", holidays[iso] ? "holiday" : "", activeDates.has(iso) ? "has-dot" : "", iso === selectedDay ? "selected" : ""].filter(Boolean).join(" ");
-        cells.push(`<button class="${cls}" onclick="pickDay('${iso}')">${d}</button>`);
-      }
-      $("calDays").innerHTML = cells.join("");
-      renderDaySummary(holidays);
-    }
-
-    window.pickDay = iso => { selectedDay = iso; renderCalendar(); };
-    $("prevMonth").addEventListener("click", () => { calRef.setMonth(calRef.getMonth() - 1); if (calRef.getFullYear() < 2000) calRef.setFullYear(2000, 0, 1); renderCalendar(); });
-    $("nextMonth").addEventListener("click", () => { calRef.setMonth(calRef.getMonth() + 1); renderCalendar(); });
-    $("prevYear").addEventListener("click", () => { calRef.setFullYear(Math.max(2000, calRef.getFullYear() - 1)); renderCalendar(); });
-    $("nextYear").addEventListener("click", () => { calRef.setFullYear(calRef.getFullYear() + 1); renderCalendar(); });
-
-    function renderDaySummary(holidays) {
-      const [y, m, d] = selectedDay.split("-");
-      $("selectedDateLabel").textContent = `Dia ${d}/${m}/${y}`;
-      const hName = holidays[selectedDay];
-      $("holidayBox").innerHTML = hName ? `<span class="badge">${esc(hName)}</span>` : "Sem feriado registrado.";
-      const dayNotes = db.notes.filter(n => n.date === selectedDay);
-      const dayTxs = db.txs.filter(t => t.date === selectedDay);
-      const dayExpPaid = dayTxs.filter(t => t.type === "expense" && t.status === "paid").reduce((s,t)=>s+t.amount,0);
-      const dayExpPend = dayTxs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s,t)=>s+t.amount,0);
-      const dayInc = dayTxs.filter(t => t.type === "income").reduce((s,t)=>s+t.amount,0);
-      $("dayFinanceBox").textContent = dayTxs.length ? `+${fmtBRL(dayInc)} · Pago: ${fmtBRL(dayExpPaid)} · Pendente: ${fmtBRL(dayExpPend)}` : "Sem movimentação.";
-      const lines = [
-        ...dayNotes.map(n => `• [${n.cat}] ${n.title || "Sem título"}`),
-        ...dayTxs.map(t => `• ${t.desc || "Item"} (${t.status === "paid" ? "Pago" : "Pendente"}): ${fmtBRL(t.amount)}`)
-      ];
-      $("daySummary").innerHTML = lines.length ? `<div class="body-text">${esc(lines.join("\n"))}</div>` : '<div class="meta" style="text-align:center;">Nada registrado.</div>';
-      $("customHolidayInput").value = db.customHolidays[selectedDay] || "";
-    }
-
-    $("saveHolidayBtn").addEventListener("click", () => {
-      const val = $("customHolidayInput").value.trim();
-      if (val) db.customHolidays[selectedDay] = val; else delete db.customHolidays[selectedDay];
-      saveDB(); renderCalendar(); setStatus("Salvo no dia.");
-    });
-
-    function renderInsights() {
-      const monthTxs = db.txs.filter(t => (t.date || "").slice(0, 7) === activeFinMonth);
-      const inc = monthTxs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
-      const paidExp = monthTxs.filter(t => t.type === "expense" && t.status === "paid").reduce((s, t) => s + t.amount, 0);
-      const pendingExp = monthTxs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
-      const tips = [
-        `Notas: ${db.notes.length}.`,
-        `${activeFinMonth}: saldo ${fmtBRL(inc - paidExp)} · previsto ${fmtBRL(inc - paidExp - pendingExp)}.`,
-        `Pendentes no mês: ${fmtBRL(pendingExp)}.`
-      ];
-      $("insightsBox").innerHTML = tips.map(t => `<div class="card"><div class="body-text">${esc(t)}</div></div>`).join("");
-    }
-
-    $("downloadBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `caderno-backup-${todayStr()}.json`; a.click();
-      URL.revokeObjectURL(url); closeMenu(); setStatus("Backup baixado.");
-    });
-
-    const importFile = $("importFile");
-    $("importBtn").addEventListener("click", () => importFile.click());
-    importFile.addEventListener("change", async e => {
-      const file = e.target.files?.[0]; if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.txs)) {
-          db = { notes: parsed.notes, txs: parsed.txs, customHolidays: parsed.customHolidays || {} };
-          saveDB(); renderNotes(); renderFinance(); renderCalendar(); renderInsights(); closeMenu(); setStatus("Backup restaurado.");
-        }
-      } catch (_) { setStatus("Arquivo inválido."); }
-      importFile.value = "";
-    });
-
-    renderDrawerCats();
+    renderDrawerFolders();
     renderNotes();
   </script>
 </body>
