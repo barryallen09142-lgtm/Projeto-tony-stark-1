@@ -2,4 +2,4 @@ fastapi
 uvicorn
 httpx
 pydantic
-goolge-genai
+google-genai
