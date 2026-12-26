@@ -5,183 +5,112 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon-192.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/styles.css" />
   <title>Sistema</title>
+  <style>
+    :root{--bg:#faf8f5;--surface:#fff;--surface-2:#f1efe9;--ink:#09090b;--muted:#71717a;--accent:#f59e0b;--editor-bg:#fbf3d5;--border:rgba(9,9,11,.12)}
+    body.dark{--bg:#09090b;--surface:#141418;--surface-2:#1f1f26;--ink:#f4f4f5;--muted:#a1a1aa;--editor-bg:#1c1917;--border:rgba(255,255,255,.12)}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}
+    .appbar{position:sticky;top:0;z-index:30;height:56px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--border)}
+    .appbar-left,.appbar-right{display:flex;align-items:center;gap:4px}
+    .icon-btn{width:40px;height:40px;border:none;background:transparent;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;color:var(--ink);cursor:pointer}
+    .badge-pill{background:var(--accent);color:#09090b;font-weight:900;font-size:.72rem;padding:4px 9px;border-radius:999px;border:none}
+    .chips-wrap{display:flex;align-items:center;gap:6px;padding:8px 12px}
+    .chips{display:flex;gap:8px;overflow-x:auto;flex:1}
+    .chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-weight:700;cursor:pointer}
+    .chip.active{background:var(--ink);color:var(--bg);border-color:transparent}
+    .view{display:none;padding:8px 12px 104px}.view.active{display:block}
+    .notes-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .note-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;cursor:pointer}
+    .empty-state{display:flex;flex-direction:column;align-items:center;padding:52px 16px;gap:18px;text-align:center}
+    .speech-bubble{background:#18181b;color:#fafafa;padding:14px 18px;border-radius:16px;font-weight:700;max-width:270px}
+    .fab{position:fixed;right:20px;bottom:24px;width:56px;height:56px;border-radius:50%;border:none;background:var(--ink);color:var(--bg);font-size:2rem;display:grid;place-items:center;cursor:pointer;z-index:28}
+    .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:70}.drawer-backdrop.open{display:block}
+    .drawer{position:fixed;top:0;left:0;bottom:0;width:82vw;max-width:320px;background:var(--surface);transform:translateX(-100%);transition:.2s;z-index:75;padding:16px;overflow-y:auto}.drawer.open{transform:translateX(0)}
+    .drawer-item{width:100%;display:flex;justify-content:space-between;padding:12px;border:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;color:var(--ink);cursor:pointer}
+    .editor{position:fixed;inset:0;background:var(--editor-bg);display:none;flex-direction:column;z-index:90}.editor.open{display:flex}
+    .ed-top{display:flex;justify-content:space-between;padding:8px}
+    .ed-body{flex:1;padding:8px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    .ed-title{border:none;background:transparent;font-size:1.3rem;font-weight:800;color:var(--ink);outline:none}
+    .ed-rich{min-height:180px;outline:none;line-height:1.5}
+    .cal-dow,.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+    .cal-day{height:40px;border:none;background:transparent;border-radius:50%;color:var(--ink);cursor:pointer}
+    .cal-day.selected{background:var(--ink);color:var(--bg);font-weight:800}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:85}.modal.open{display:flex}
+    .sheet{width:100%;background:var(--surface);border-radius:20px 20px 0 0;padding:16px}
+  </style>
 </head>
 <body>
   <header class="appbar" id="mainAppbar">
-    <div class="appbar-left">
-      <button class="icon-btn" id="btnMenu" aria-label="Menu">☰</button>
-      <span class="appbar-title">Sistema</span>
-    </div>
+    <div class="appbar-left"><button class="icon-btn" id="btnMenu">☰</button><strong>Sistema</strong></div>
     <div class="appbar-right">
-      <button class="badge-pill" id="btnInfo">OFFLINE</button>
-      <button class="icon-btn" id="btnOpenSearch" aria-label="Pesquisar">🔍</button>
-      <button class="icon-btn" id="btnOpenCal" aria-label="Calendário">📅</button>
-      <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
+      <button class="badge-pill" id="btnTheme">TEMA</button>
+      <button class="icon-btn" id="btnOpenCal">📅</button>
     </div>
   </header>
-
-  <header class="selection-bar" id="selectionBar">
-    <div style="display:flex;align-items:center;gap:8px;">
-      <button class="icon-btn" id="selCancel">✕</button>
-      <strong id="selCount">0 selecionada(s)</strong>
-    </div>
-    <div style="display:flex;gap:4px;">
-      <button class="icon-btn" id="selArchive" title="Arquivar">⤓</button>
-      <button class="icon-btn" id="selDelete" title="Excluir">🗑</button>
-    </div>
-  </header>
-
-  <div class="popover" id="homePopover">
-    <button id="actToggleView"><span>▤</span><span id="txtViewMode">Visão de lista</span></button>
-    <button id="actSelectMode"><span>☑</span><span>Selecionar</span></button>
-    <button id="actSort"><span>⇅</span><span>Ordenar</span></button>
-    <button id="actSync"><span>↻</span><span>Sincronizar</span></button>
-    <button id="actImport"><span>⤓</span><span>Importar (.json)</span></button>
-  </div>
-  <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
-
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer-backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer">
-    <div class="drawer-brand">Siste<span>ma</span></div>
-    <div class="drawer-pro">
-      <span>Modo Pessoal</span>
-      <span style="background:#09090b;color:#f59e0b;padding:5px 10px;border-radius:999px;font-size:0.75rem;">ATIVO</span>
-    </div>
-    <div class="drawer-group">
-      <button class="drawer-item active" data-filter="all"><span>▭ Todas as notas</span><span id="cntAll">0</span></button>
-      <button class="drawer-item" id="drawerCal"><span>📅 Calendário</span><span>›</span></button>
-    </div>
-    <div class="drawer-group">
-      <button class="drawer-item" data-filter="reminder"><span>⏰ Lembrete</span><span id="cntRem">0</span></button>
-      <button class="drawer-item" data-filter="favorite"><span>☆ Favoritos</span><span id="cntFav">0</span></button>
-      <button class="drawer-item" data-filter="tags"><span># Etiquetas</span><span>›</span></button>
-      <button class="drawer-item" data-filter="archived"><span>⤓ Arquivar</span><span id="cntArc">0</span></button>
-      <button class="drawer-item" data-filter="trash"><span>🗑 Lixeira</span><span id="cntTrash">0</span></button>
-    </div>
-    <div class="drawer-group">
-      <button class="drawer-item" id="drawerBackup"><span>☁ Exportar backup (.json)</span><span>›</span></button>
-      <button class="drawer-item" id="drawerTheme"><span>⚙ Modo escuro</span><span id="themeState">Off</span></button>
-    </div>
+    <h2 style="margin-bottom:12px;">Sistema</h2>
+    <button class="drawer-item" id="navNotes"><span>Todas as notas</span><span id="cntNotes">0</span></button>
+    <button class="drawer-item" id="navCal"><span>Calendário</span><span>›</span></button>
+    <button class="drawer-item" id="btnExport"><span>Exportar backup (.json)</span><span>↓</span></button>
   </aside>
-
   <main class="view active" id="viewNotes">
-    <div class="chips-wrap">
-      <div class="chips" id="chipsBar"></div>
-      <button class="icon-btn" id="btnManageCats" title="Gerenciar categorias">⊞</button>
-    </div>
-    <div class="notes-wrap grid" id="notesContainer"></div>
-    <button class="fab" id="fabMain" aria-label="Nova nota">+</button>
+    <div class="chips-wrap"><div class="chips" id="chipsBar"></div><button class="icon-btn" id="btnCat">⊞</button></div>
+    <div class="notes-grid" id="notesGrid"></div>
+    <button class="fab" id="fab">+</button>
   </main>
-
-  <section class="view" id="viewCalendar">
-    <div class="cal-bar">
+  <section class="view" id="viewCal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
       <button class="icon-btn" id="calBack">←</button>
-      <div class="cal-month">
-        <button class="icon-btn" id="calPrev">◀</button>
-        <span id="calLabel">dezembro/2026</span>
-        <button class="icon-btn" id="calNext">▶</button>
-      </div>
-      <button class="icon-btn" id="calToday" title="Hoje">⋮</button>
+      <button class="icon-btn" id="calPrev">◀</button>
+      <strong id="calLabel"></strong>
+      <button class="icon-btn" id="calNext">▶</button>
+      <span></span>
     </div>
-    <div class="cal-dow">
-      <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SAB</div>
-    </div>
+    <div class="cal-dow"><div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SAB</div></div>
     <div class="cal-days" id="calDays"></div>
-    <div id="calNotes"></div>
-    <button class="fab" id="fabCal" aria-label="Adicionar nota na data">+</button>
+    <div id="calList" style="margin-top:14px;"></div>
   </section>
-
   <div class="modal" id="catModal">
     <div class="sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <strong>Gerenciar categorias</strong>
-        <button class="icon-btn" id="closeCatModal">✕</button>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <input id="newCatInput" type="text" placeholder="Nova categoria" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);" />
-        <button class="mini-btn" id="addCatBtn" style="padding:0 14px;background:var(--accent);color:#09090b;border:none;">Criar</button>
-      </div>
-      <div id="catList"></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><strong>Categorias</strong><button class="icon-btn" id="closeCat">✕</button></div>
+      <div style="display:flex;gap:8px;"><input id="catInput" placeholder="Nova categoria" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink)" /><button id="addCat" style="padding:0 14px;border:none;border-radius:10px;background:var(--accent);font-weight:800;">Criar</button></div>
     </div>
   </div>
-
-  <section class="search-screen" id="searchScreen">
-    <div class="search-top">
-      <div class="search-box">
-        <span>🔍</span>
-        <input type="search" id="searchInput" placeholder="Pesquisar" autocomplete="off" />
-      </div>
-      <button class="icon-btn" id="btnCloseSearch" style="width:auto;padding:0 8px;font-size:0.95rem;font-weight:700;">Cancelar</button>
-    </div>
-    <div id="searchResults" style="padding:12px;flex:1;overflow-y:auto;"></div>
-  </section>
-
   <section class="editor" id="editor">
-    <div class="ed-top">
-      <button class="icon-btn" id="edSave" title="Salvar e voltar">✓</button>
-      <div>
-        <button class="icon-btn" id="edUndo" title="Desfazer">↶</button>
-        <button class="icon-btn" id="edRedo" title="Refazer">↷</button>
-      </div>
-      <div>
-        <button class="icon-btn" id="edShare" title="Compartilhar">⎋</button>
-        <button class="icon-btn" id="edMore" title="Opções">⋮</button>
-      </div>
-    </div>
-    <div class="ed-meta">
-      <span id="edDate">Hoje</span>
-      <select id="edCategory"></select>
-    </div>
-    <div class="ed-body">
-      <input class="ed-title" id="edTitle" placeholder="Título" />
-      <div class="ed-rich" id="edRich" contenteditable="true" data-ph="Anote aqui ou selecione um modelo"></div>
-      <div class="audio-box" id="audioBox">
-        <audio id="audioPlayer" controls></audio>
-        <button class="mini-btn" id="removeAudioBtn">✕</button>
-      </div>
-      <div class="chk-list" id="edChecks"></div>
-      <div class="ed-draw" id="edDraw">
-        <canvas id="drawCanvas" width="600" height="200"></canvas>
-        <div style="display:flex;gap:6px;padding:6px;background:#f4f4f5;">
-          <button type="button" class="mini-btn" onclick="setDrawColor('#09090b',3)">Preto</button>
-          <button type="button" class="mini-btn" onclick="setDrawColor('#f59e0b',6)">Âmbar</button>
-          <button type="button" class="mini-btn" onclick="setDrawColor('#ffffff',16)">Borracha</button>
-          <button type="button" class="mini-btn" onclick="clearDraw()" style="margin-left:auto;">Limpar</button>
-        </div>
-      </div>
-      <img id="edImgPreview" style="display:none;max-width:100%;border-radius:10px;" />
-    </div>
-    <div class="ed-bar">
-      <button class="icon-btn" id="tbBold" title="Negrito">Aa</button>
-      <button class="icon-btn" id="tbCheck" title="Checklist">☑</button>
-      <button class="icon-btn" id="tbAudio" title="Gravar áudio">🎙</button>
-      <button class="icon-btn" id="tbDraw" title="Desenho">✎</button>
-      <button class="icon-btn" id="tbImg" title="Imagem">🖼</button>
-      <button class="icon-btn" id="tbBg" title="Fundo">◐</button>
-      <button class="icon-btn" id="tbList" title="Lista">☰</button>
-    </div>
-    <input type="file" id="edImgInput" accept="image/*" hidden />
+    <div class="ed-top"><button class="icon-btn" id="edSave">✓</button><select id="edCat"></select></div>
+    <div class="ed-body"><input class="ed-title" id="edTitle" placeholder="Título" /><div class="ed-rich" id="edBody" contenteditable="true"></div></div>
   </section>
-
-  <div class="ed-menu" id="edMenu">
-    <div class="ed-quick">
-      <button id="qPin"><span style="color:#d97706;font-size:1.2rem;">📌</span><span>Fixar</span></button>
-      <button id="qRem"><span style="color:#16a34a;font-size:1.2rem;">⏰</span><span>Lembrete</span></button>
-      <button id="qLock"><span style="color:#27272a;font-size:1.2rem;">🔒</span><span>Bloquear</span></button>
-    </div>
-    <button class="ed-menu-item" id="mRead"><span>📖</span><span>Modo de leitura</span></button>
-    <button class="ed-menu-item" id="mTag"><span>#</span><span>Adicionar etiquetas</span></button>
-    <button class="ed-menu-item" id="mExport"><span>⤓</span><span>Exportar (.txt)</span></button>
-    <button class="ed-menu-item" id="mInfo"><span>ⓘ</span><span>Detalhes da nota</span></button>
-    <button class="ed-menu-item" id="mFav"><span>☆</span><span>Adicionar aos favoritos</span></button>
-    <button class="ed-menu-item" id="mArc"><span>⤓</span><span>Arquivar</span></button>
-    <button class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Excluir</span></button>
-  </div>
-
-  <div class="toast" id="toast"></div>
-  <script type="module" src="./js/app.js"></script>
+  <script>
+    const KEY="sistema_single_v1",$=id=>document.getElementById(id);
+    let db=JSON.parse(localStorage.getItem(KEY)||"null")||{cats:["Escola","Compras"],notes:[],dark:false};
+    let chip="Todos",editing=null,cal=new Date(),selISO=new Date().toISOString().slice(0,10);
+    const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+    const applyTheme=()=>document.body.classList.toggle("dark",!!db.dark);
+    function render(){
+      applyTheme();$("cntNotes").textContent=db.notes.length;
+      $("chipsBar").innerHTML=["Todos",...db.cats].map(c=>`<button class="chip ${chip===c?"active":""}" onclick="chip='${c}';render()">${c}</button>`).join("");
+      const list=db.notes.filter(n=>chip==="Todos"||n.cat===chip);
+      $("notesGrid").innerHTML=list.length?list.map(n=>`<div class="note-card" onclick="openEd('${n.id}')"><strong>${n.title||"Sem título"}</strong><p style="font-size:.82rem;color:var(--muted);margin-top:4px;">${n.body||""}</p></div>`).join(""):`<div class="empty-state" style="grid-column:1/-1"><div class="speech-bubble">Toque em + para adicionar sua primeira nota</div></div>`;
+    }
+    window.openEd=id=>{editing=id?db.notes.find(x=>x.id===id):null;$("edCat").innerHTML=db.cats.map(c=>`<option ${c===(editing?.cat||db.cats[0])?"selected":""}>${c}</option>`).join("");$("edTitle").value=editing?.title||"";$("edBody").innerHTML=editing?.body||"";$("editor").classList.add("open");};
+    $("fab").onclick=()=>openEd(null);
+    $("edSave").onclick=()=>{const t=$("edTitle").value.trim(),b=$("edBody").innerHTML.trim(),cat=$("edCat").value;if(t||b){if(editing){editing.title=t;editing.body=b;editing.cat=cat;}else db.notes.unshift({id:String(Date.now()),title:t,body:b,cat,iso:selISO});save();}editing=null;$("editor").classList.remove("open");render();};
+    $("btnMenu").onclick=()=>$("drawer").classList.add("open")||$("backdrop").classList.add("open");
+    $("backdrop").onclick=()=>$("drawer").classList.remove("open")||$("backdrop").classList.remove("open");
+    $("btnTheme").onclick=()=>{db.dark=!db.dark;save();applyTheme();};
+    $("btnCat").onclick=()=>$("catModal").classList.add("open");
+    $("closeCat").onclick=()=>$("catModal").classList.remove("open");
+    $("addCat").onclick=()=>{const v=$("catInput").value.trim();if(v&&!db.cats.includes(v)){db.cats.push(v);save();$("catInput").value="";render();}$("catModal").classList.remove("open");};
+    const showV=id=>{document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");$("drawer").classList.remove("open");$("backdrop").classList.remove("open");};
+    $("navNotes").onclick=()=>showV("viewNotes");
+    $("btnOpenCal").onclick=$("navCal").onclick=()=>{showV("viewCal");renderCal();};
+    $("calBack").onclick=()=>showV("viewNotes");
+    function renderCal(){const y=cal.getFullYear(),m=cal.getMonth();$("calLabel").textContent=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});const first=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();let h=Array(first).fill("<div></div>").join("");for(let d=1;d<=total;d++){const iso=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;h+=`<button class="cal-day ${iso===selISO?"selected":""}" onclick="selISO='${iso}';renderCal()">${d}</button>`;} $("calDays").innerHTML=h;$("calList").innerHTML=db.notes.filter(n=>n.iso===selISO).map(n=>`<div class="note-card" onclick="openEd('${n.id}')"><strong>${n.title||"Sem título"}</strong></div>`).join("")||'<p style="text-align:center;color:var(--muted)">Nenhuma nota para esta data</p>';}
+    $("calPrev").onclick=()=>{cal.setMonth(cal.getMonth()-1);renderCal();};$("calNext").onclick=()=>{cal.setMonth(cal.getMonth()+1);renderCal();};
+    $("btnExport").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="sistema-backup.json";a.click();};
+    render();
+  </script>
 </body>
 </html>
