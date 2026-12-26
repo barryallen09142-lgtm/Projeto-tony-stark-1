@@ -4,245 +4,51 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="manifest" href="./manifest.json?v=20" />
-  <title>EasyNotes — Caderno</title>
-  <style>
-    :root {
-      --bg: #faf8f5;
-      --surface: #ffffff;
-      --surface-2: #f1efe9;
-      --ink: #09090b;
-      --ink-2: #27272a;
-      --muted: #71717a;
-      --accent: #09090b;
-      --accent-amber: #f59e0b;
-      --bubble: #18181b;
-      --bubble-text: #fafafa;
-      --editor-bg: #fbf3d5;
-      --border: rgba(9, 9, 11, 0.12);
-    }
-    body.dark {
-      --bg: #09090b;
-      --surface: #141418;
-      --surface-2: #1f1f26;
-      --ink: #f4f4f5;
-      --ink-2: #e4e4e7;
-      --muted: #a1a1aa;
-      --accent: #f59e0b;
-      --bubble: #27272a;
-      --bubble-text: #f4f4f5;
-      --editor-bg: #1c1917;
-      --border: rgba(255, 255, 255, 0.12);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
-    button, input, select { font-family: inherit; color: inherit; }
-
-    /* AppBar */
-    .appbar {
-      position: sticky; top: 0; z-index: 25;
-      display: flex; align-items: center; justify-content: space-between;
-      height: 56px; padding: 0 8px 0 6px; background: var(--bg); border-bottom: 1px solid var(--border);
-    }
-    .appbar-left, .appbar-right { display: flex; align-items: center; gap: 2px; }
-    .icon-btn {
-      width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%;
-      display: grid; place-items: center; font-size: 1.25rem; cursor: pointer;
-    }
-    .icon-btn:active { background: var(--surface-2); }
-    .promo-pill {
-      background: linear-gradient(90deg, #f59e0b, #ea580c); color: #fff; font-weight: 800;
-      font-size: 0.72rem; padding: 4px 8px; border-radius: 10px; border: none; margin-right: 2px; cursor: pointer;
-    }
-
-    /* Chips */
-    .chips-wrap {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 8px 12px 6px;
-    }
-    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      flex: 0 0 auto; padding: 7px 15px; border-radius: 999px; border: none;
-      background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 0.86rem; cursor: pointer;
-    }
-    .chip.active { background: var(--ink); color: var(--bg); }
-    body.dark .chip.active { background: var(--accent-amber); color: #09090b; }
-
-    /* Views */
-    .view { display: none; padding: 8px 12px 104px; min-height: calc(100vh - 56px); position: relative; }
-    .view.active { display: block; }
-
-    /* Notes grid & list */
-    .notes-wrap.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .notes-wrap.list { display: flex; flex-direction: column; gap: 8px; }
-    .note-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; cursor: pointer; position: relative;
-    }
-    .note-card.selected { outline: 2px solid var(--accent-amber); }
-    .note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
-    .note-snippet { font-size: 0.8rem; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-    .note-img { width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
-    .note-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
-
-    /* Empty state */
-    .empty-state {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 56px 16px 120px; text-align: center; gap: 22px;
-    }
-    .speech-bubble {
-      position: relative; background: var(--bubble); color: var(--bubble-text);
-      padding: 14px 20px; border-radius: 16px; font-weight: 700; font-size: 0.95rem; line-height: 1.35;
-      max-width: 270px; box-shadow: 0 10px 24px rgba(0,0,0,0.18);
-    }
-    .speech-bubble::after {
-      content: ""; position: absolute; right: 24px; bottom: -10px;
-      border-width: 10px 9px 0; border-style: solid; border-color: var(--bubble) transparent transparent;
-    }
-    .spark { position: absolute; color: var(--accent-amber); font-size: 1.1rem; }
-    .spark.tl { top: -10px; left: -6px; }
-    .spark.tr { top: -12px; right: 6px; }
-    .spark.br { bottom: -6px; left: 16px; font-size: 0.85rem; }
-
-    /* FAB */
-    .fab {
-      position: fixed; right: 20px; bottom: 26px; z-index: 28;
-      width: 56px; height: 56px; border-radius: 50%; border: none;
-      background: var(--ink); color: var(--bg); font-size: 2rem; line-height: 1;
-      display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0,0,0,0.28); cursor: pointer;
-    }
-    body.dark .fab { background: var(--accent-amber); color: #09090b; }
-
-    /* Overflow menu */
-    .popover {
-      position: fixed; top: 52px; right: 10px; z-index: 60; width: 224px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      box-shadow: 0 14px 34px rgba(0,0,0,0.22); display: none; overflow: hidden;
-    }
-    .popover.open { display: block; }
-    .popover button {
-      width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 16px;
-      border: none; background: transparent; text-align: left; font-size: 0.92rem; cursor: pointer;
-    }
-    .popover button:hover { background: var(--surface-2); }
-
-    /* Drawer */
-    .drawer-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.45); display: none; }
-    .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 82vw; max-width: 320px; z-index: 75;
-      background: var(--surface); overflow-y: auto; transform: translateX(-100%); transition: transform 0.2s ease;
-      padding: 16px 14px 32px;
-    }
-    .drawer.open { transform: translateX(0); }
-    .drawer-brand { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.03em; margin-bottom: 12px; }
-    .drawer-brand span { color: var(--accent-amber); }
-    .drawer-pro {
-      background: linear-gradient(110deg, #d97706, #f59e0b); color: #fff;
-      border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; font-weight: 700; font-size: 0.88rem;
-    }
-    .drawer-group { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 10px; }
-    .drawer-item {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 12px; border: none; background: transparent; border-radius: 10px; font-size: 0.92rem; cursor: pointer;
-    }
-    .drawer-item.active { background: var(--surface-2); font-weight: 800; }
-
-    /* Search screen */
-    .search-screen { position: fixed; inset: 0; z-index: 80; background: var(--bg); display: none; flex-direction: column; }
-    .search-screen.open { display: flex; }
-    .search-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .search-box { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--surface-2); border-radius: 999px; padding: 8px 14px; }
-    .search-box input { border: none; background: transparent; width: 100%; outline: none; font-size: 0.95rem; }
-
-    /* Calendar */
-    .cal-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 12px; }
-    .cal-month { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 1.05rem; }
-    .cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 4px; }
-    .cal-dow div { font-size: 0.76rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
-    .cal-day {
-      height: 42px; border: none; background: transparent; border-radius: 50%;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer; position: relative;
-    }
-    .cal-day.muted { color: var(--muted); opacity: 0.45; }
-    .cal-day.selected { background: var(--ink); color: var(--bg); font-weight: 800; }
-    body.dark .cal-day.selected { background: var(--accent-amber); color: #09090b; }
-    .cal-day.has-note::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-amber); position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); }
-    .cal-empty { text-align: center; color: var(--muted); padding: 72px 16px; line-height: 1.7; font-size: 0.95rem; }
-
-    /* Editor */
-    .editor { position: fixed; inset: 0; z-index: 90; background: var(--editor-bg); display: none; flex-direction: column; }
-    .editor.open { display: flex; }
-    .ed-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px; }
-    .ed-meta { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 8px; font-size: 0.84rem; color: var(--muted); }
-    .ed-meta select { border: none; background: transparent; font-weight: 700; outline: none; cursor: pointer; }
-    .ed-body { flex: 1; overflow-y: auto; padding: 4px 16px 20px; display: flex; flex-direction: column; gap: 8px; }
-    .ed-title { border: none; background: transparent; font-size: 1.35rem; font-weight: 800; outline: none; width: 100%; }
-    .ed-rich { min-height: 160px; outline: none; font-size: 1rem; line-height: 1.55; }
-    .ed-rich:empty::before { content: attr(data-ph); color: var(--muted); }
-    .chk-list { display: flex; flex-direction: column; gap: 6px; }
-    .chk-item { display: flex; align-items: center; gap: 8px; }
-    .chk-item input[type="text"] { flex: 1; border: none; border-bottom: 1px dashed var(--border); background: transparent; padding: 4px; outline: none; }
-    .chk-item.done input[type="text"] { text-decoration: line-through; opacity: 0.55; }
-    .ed-draw { display: none; background: #fff; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
-    .ed-draw.open { display: block; }
-    .ed-draw canvas { width: 100%; height: 190px; display: block; touch-action: none; }
-    .ed-bar {
-      display: flex; align-items: center; justify-content: space-around;
-      padding: 8px 6px; background: var(--surface); border-top: 1px solid var(--border);
-    }
-    .ed-menu {
-      position: fixed; top: 50px; right: 10px; z-index: 105; width: 256px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      box-shadow: 0 16px 38px rgba(0,0,0,0.28); display: none; overflow: hidden;
-    }
-    .ed-menu.open { display: block; }
-    .ed-quick { display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 6px; border-bottom: 1px solid var(--border); text-align: center; font-size: 0.78rem; }
-    .ed-quick button { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-    .ed-menu-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 16px; border: none; background: transparent; text-align: left; font-size: 0.9rem; cursor: pointer; }
-    .ed-menu-item.danger { color: #dc2626; }
-
-    .toast {
-      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 120;
-      background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px;
-      font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <title>Sistema</title>
 </head>
 <body>
-  <!-- AppBar Principal -->
   <header class="appbar" id="mainAppbar">
     <div class="appbar-left">
       <button class="icon-btn" id="btnMenu" aria-label="Menu">☰</button>
+      <span class="appbar-title">Sistema</span>
     </div>
     <div class="appbar-right">
-      <button class="promo-pill" id="btnPromo">-50%</button>
+      <button class="badge-pill" id="btnInfo">OFFLINE</button>
       <button class="icon-btn" id="btnOpenSearch" aria-label="Pesquisar">🔍</button>
       <button class="icon-btn" id="btnOpenCal" aria-label="Calendário">📅</button>
       <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
     </div>
   </header>
 
-  <!-- Popover ⋮ da Home -->
+  <header class="selection-bar" id="selectionBar">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="icon-btn" id="selCancel">✕</button>
+      <strong id="selCount">0 selecionada(s)</strong>
+    </div>
+    <div style="display:flex;gap:4px;">
+      <button class="icon-btn" id="selArchive" title="Arquivar">⤓</button>
+      <button class="icon-btn" id="selDelete" title="Excluir">🗑</button>
+    </div>
+  </header>
+
   <div class="popover" id="homePopover">
     <button id="actToggleView"><span>▤</span><span id="txtViewMode">Visão de lista</span></button>
     <button id="actSelectMode"><span>☑</span><span>Selecionar</span></button>
     <button id="actSort"><span>⇅</span><span>Ordenar</span></button>
     <button id="actSync"><span>↻</span><span>Sincronizar</span></button>
-    <button id="actImport"><span>⤓</span><span>Importar</span></button>
+    <button id="actImport"><span>⤓</span><span>Importar (.json)</span></button>
   </div>
   <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
 
-  <!-- Drawer Lateral -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="drawer">
-    <div class="drawer-brand">Easy<span>Notes</span></div>
+    <div class="drawer-brand">Siste<span>ma</span></div>
     <div class="drawer-pro">
-      <span>Obter Premium</span>
-      <span style="background:#fff;color:#d97706;padding:5px 10px;border-radius:999px;font-size:0.75rem;">OBTER</span>
+      <span>Modo Pessoal</span>
+      <span style="background:#09090b;color:#f59e0b;padding:5px 10px;border-radius:999px;font-size:0.75rem;">ATIVO</span>
     </div>
     <div class="drawer-group">
       <button class="drawer-item active" data-filter="all"><span>▭ Todas as notas</span><span id="cntAll">0</span></button>
@@ -256,22 +62,20 @@
       <button class="drawer-item" data-filter="trash"><span>🗑 Lixeira</span><span id="cntTrash">0</span></button>
     </div>
     <div class="drawer-group">
-      <button class="drawer-item" id="drawerBackup"><span>☁ Sincronizar e fazer backup</span><span>›</span></button>
+      <button class="drawer-item" id="drawerBackup"><span>☁ Exportar backup (.json)</span><span>›</span></button>
       <button class="drawer-item" id="drawerTheme"><span>⚙ Modo escuro</span><span id="themeState">Off</span></button>
     </div>
   </aside>
 
-  <!-- View: Notas -->
   <main class="view active" id="viewNotes">
     <div class="chips-wrap">
       <div class="chips" id="chipsBar"></div>
-      <button class="icon-btn" id="btnAddCat" title="Gerenciar categorias">⊞</button>
+      <button class="icon-btn" id="btnManageCats" title="Gerenciar categorias">⊞</button>
     </div>
     <div class="notes-wrap grid" id="notesContainer"></div>
     <button class="fab" id="fabMain" aria-label="Nova nota">+</button>
   </main>
 
-  <!-- View: Calendário -->
   <section class="view" id="viewCalendar">
     <div class="cal-bar">
       <button class="icon-btn" id="calBack">←</button>
@@ -280,7 +84,7 @@
         <span id="calLabel">dezembro/2026</span>
         <button class="icon-btn" id="calNext">▶</button>
       </div>
-      <button class="icon-btn" id="calToday">⋮</button>
+      <button class="icon-btn" id="calToday" title="Hoje">⋮</button>
     </div>
     <div class="cal-dow">
       <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SAB</div>
@@ -290,7 +94,20 @@
     <button class="fab" id="fabCal" aria-label="Adicionar nota na data">+</button>
   </section>
 
-  <!-- Tela de Pesquisa -->
+  <div class="modal" id="catModal">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong>Gerenciar categorias</strong>
+        <button class="icon-btn" id="closeCatModal">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="newCatInput" type="text" placeholder="Nova categoria" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);" />
+        <button class="mini-btn" id="addCatBtn" style="padding:0 14px;background:var(--accent);color:#09090b;border:none;">Criar</button>
+      </div>
+      <div id="catList"></div>
+    </div>
+  </div>
+
   <section class="search-screen" id="searchScreen">
     <div class="search-top">
       <div class="search-box">
@@ -302,10 +119,9 @@
     <div id="searchResults" style="padding:12px;flex:1;overflow-y:auto;"></div>
   </section>
 
-  <!-- Editor de Nota -->
   <section class="editor" id="editor">
     <div class="ed-top">
-      <button class="icon-btn" id="edSave">✓</button>
+      <button class="icon-btn" id="edSave" title="Salvar e voltar">✓</button>
       <div>
         <button class="icon-btn" id="edUndo" title="Desfazer">↶</button>
         <button class="icon-btn" id="edRedo" title="Refazer">↷</button>
@@ -316,28 +132,32 @@
       </div>
     </div>
     <div class="ed-meta">
-      <span id="edDate">Hoje, 16:08</span>
+      <span id="edDate">Hoje</span>
       <select id="edCategory"></select>
     </div>
     <div class="ed-body">
       <input class="ed-title" id="edTitle" placeholder="Título" />
       <div class="ed-rich" id="edRich" contenteditable="true" data-ph="Anote aqui ou selecione um modelo"></div>
+      <div class="audio-box" id="audioBox">
+        <audio id="audioPlayer" controls></audio>
+        <button class="mini-btn" id="removeAudioBtn">✕</button>
+      </div>
       <div class="chk-list" id="edChecks"></div>
       <div class="ed-draw" id="edDraw">
-        <canvas id="drawCanvas" width="600" height="190"></canvas>
+        <canvas id="drawCanvas" width="600" height="200"></canvas>
         <div style="display:flex;gap:6px;padding:6px;background:#f4f4f5;">
-          <button type="button" onclick="setDrawColor('#09090b',3)">Preto</button>
-          <button type="button" onclick="setDrawColor('#f59e0b',6)">Âmbar</button>
-          <button type="button" onclick="setDrawColor('#ffffff',16)">Borracha</button>
-          <button type="button" onclick="clearDraw()" style="margin-left:auto;">Limpar</button>
+          <button type="button" class="mini-btn" onclick="setDrawColor('#09090b',3)">Preto</button>
+          <button type="button" class="mini-btn" onclick="setDrawColor('#f59e0b',6)">Âmbar</button>
+          <button type="button" class="mini-btn" onclick="setDrawColor('#ffffff',16)">Borracha</button>
+          <button type="button" class="mini-btn" onclick="clearDraw()" style="margin-left:auto;">Limpar</button>
         </div>
       </div>
       <img id="edImgPreview" style="display:none;max-width:100%;border-radius:10px;" />
     </div>
     <div class="ed-bar">
-      <button class="icon-btn" id="tbBold" title="Formatar">Aa</button>
+      <button class="icon-btn" id="tbBold" title="Negrito">Aa</button>
       <button class="icon-btn" id="tbCheck" title="Checklist">☑</button>
-      <button class="icon-btn" id="tbVoice" title="Voz">🎤</button>
+      <button class="icon-btn" id="tbAudio" title="Gravar áudio">🎙</button>
       <button class="icon-btn" id="tbDraw" title="Desenho">✎</button>
       <button class="icon-btn" id="tbImg" title="Imagem">🖼</button>
       <button class="icon-btn" id="tbBg" title="Fundo">◐</button>
@@ -346,7 +166,6 @@
     <input type="file" id="edImgInput" accept="image/*" hidden />
   </section>
 
-  <!-- Menu ⋮ do Editor -->
   <div class="ed-menu" id="edMenu">
     <div class="ed-quick">
       <button id="qPin"><span style="color:#d97706;font-size:1.2rem;">📌</span><span>Fixar</span></button>
@@ -363,372 +182,6 @@
   </div>
 
   <div class="toast" id="toast"></div>
-
-  <script>
-    const DB_KEY = "easynotes_black_v20";
-    const $ = id => document.getElementById(id);
-    const uid = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
-    const todayISO = () => new Date().toISOString().slice(0, 10);
-
-    let db = JSON.parse(localStorage.getItem(DB_KEY) || "null") || {
-      categories: ["Escola", "Compras"],
-      notes: [],
-      viewMode: "grid",
-      sortBy: "updated",
-      dark: false
-    };
-    let activeFilter = "all";
-    let activeChip = "Todos";
-    let selectMode = false;
-    let selectedIds = new Set();
-    let calDate = new Date(2026, 11, 26);
-    let selectedCalISO = "2026-12-26";
-    let editingNote = null;
-    let edChecks = [];
-    let edDrawing = "";
-    let edImage = "";
-    let edBg = "";
-    let edTags = [];
-
-    function save() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-    function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); }
-    function esc(s) { return String(s || "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
-    function strip(h) { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); }
-
-    /* SVGs: Homem escrevendo (home) e Mulher com lupa (pesquisa) — sem azul */
-    const SVG_MAN_WRITING = `
-      <svg width="176" height="156" viewBox="0 0 180 160" fill="none" aria-hidden="true">
-        <line x1="20" y1="142" x2="160" y2="142" stroke="#18181b" stroke-width="2" stroke-linecap="round"/>
-        <rect x="28" y="34" width="38" height="48" rx="6" fill="#fff" stroke="#18181b" stroke-width="2"/>
-        <line x1="36" y1="48" x2="58" y2="48" stroke="#71717a" stroke-width="2"/>
-        <line x1="36" y1="58" x2="54" y2="58" stroke="#a1a1aa" stroke-width="2"/>
-        <circle cx="106" cy="46" r="16" fill="#18181b"/>
-        <path d="M93 43c3-6 18-6 23 0" stroke="#fff" stroke-width="2" fill="none"/>
-        <path d="M72 142c0-26 14-44 34-44s34 18 34 44" fill="#fff" stroke="#18181b" stroke-width="2.2"/>
-        <path d="M104 112l34-24 6 8-34 24-10 3 4-11z" fill="#f59e0b" stroke="#18181b" stroke-width="1.6"/>
-      </svg>`;
-
-    const SVG_WOMAN_LENS = `
-      <svg width="168" height="150" viewBox="0 0 180 160" fill="none" aria-hidden="true">
-        <line x1="22" y1="142" x2="158" y2="142" stroke="#18181b" stroke-width="2" stroke-linecap="round"/>
-        <path d="M84 44c0-18 14-30 30-30s30 12 30 30v26H84V44z" fill="#18181b"/>
-        <circle cx="114" cy="52" r="15" fill="#fff" stroke="#18181b" stroke-width="2"/>
-        <path d="M78 142c2-26 16-42 36-42s34 16 36 42" fill="#fff" stroke="#18181b" stroke-width="2.2"/>
-        <circle cx="72" cy="86" r="20" fill="#fff" stroke="#18181b" stroke-width="2.4"/>
-        <path d="M86 100l22 22" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
-        <text x="148" y="34" fill="#18181b" font-size="22" font-weight="800">?</text>
-      </svg>`;
-
-    function applyTheme() {
-      document.body.classList.toggle("dark", !!db.dark);
-      $("themeState").textContent = db.dark ? "On" : "Off";
-    }
-
-    function updateCounts() {
-      const notes = db.notes;
-      $("cntAll").textContent = notes.filter(n => !n.trashed && !n.archived).length;
-      $("cntRem").textContent = notes.filter(n => !n.trashed && n.reminder).length;
-      $("cntFav").textContent = notes.filter(n => !n.trashed && n.favorite).length;
-      $("cntArc").textContent = notes.filter(n => !n.trashed && n.archived).length;
-      $("cntTrash").textContent = notes.filter(n => n.trashed).length;
-    }
-
-    function renderChips() {
-      const list = ["Todos", ...db.categories];
-      $("chipsBar").innerHTML = list.map(c =>
-        `<button class="chip ${activeChip === c ? "active" : ""}" data-chip="${esc(c)}">${esc(c)}</button>`
-      ).join("");
-      $("chipsBar").querySelectorAll(".chip").forEach(b => b.onclick = () => {
-        activeChip = b.dataset.chip;
-        renderNotes();
-      });
-    }
-
-    function getFilteredNotes() {
-      return db.notes
-        .filter(n => {
-          if (activeFilter === "trash") return !!n.trashed;
-          if (n.trashed) return false;
-          if (activeFilter === "archived") return !!n.archived;
-          if (n.archived) return false;
-          if (activeFilter === "favorite" && !n.favorite) return false;
-          if (activeFilter === "reminder" && !n.reminder) return false;
-          if (activeChip !== "Todos" && (n.category || "Sem categoria") !== activeChip) return false;
-          return true;
-        })
-        .sort((a, b) => {
-          if (db.sortBy === "title") return (a.title || "").localeCompare(b.title || "");
-          return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0);
-        });
-    }
-
-    function renderNotes() {
-      renderChips();
-      updateCounts();
-      const wrap = $("notesContainer");
-      wrap.className = `notes-wrap ${db.viewMode}`;
-      const list = getFilteredNotes();
-      $("txtViewMode").textContent = db.viewMode === "grid" ? "Visão de lista" : "Visão de grade";
-
-      if (!list.length) {
-        wrap.className = "notes-wrap list";
-        wrap.innerHTML = `
-          <div class="empty-state">
-            ${SVG_MAN_WRITING}
-            <div class="speech-bubble">
-              <span class="spark tl">✦</span><span class="spark tr">✦</span><span class="spark br">✦</span>
-              Toque para adicionar sua primeira nota
-            </div>
-          </div>`;
-        return;
-      }
-
-      wrap.innerHTML = list.map(n => `
-        <article class="note-card ${selectedIds.has(n.id) ? "selected" : ""}" style="${n.bg ? `background:${n.bg};color:#09090b;` : ""}" data-id="${n.id}">
-          ${n.image ? `<img class="note-img" src="${n.image}" alt="" />` : ""}
-          <div class="note-title">${n.pinned ? "📌 " : ""}${n.locked ? "🔒 " : ""}${esc(n.title || "Sem título")}</div>
-          <div class="note-snippet">${n.locked ? "Nota bloqueada" : esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens` : ""))}</div>
-          <div class="note-meta"><span>${esc(n.category || "Sem categoria")}</span><span>${esc(n.dateLabel || "")}</span></div>
-        </article>`).join("");
-
-      wrap.querySelectorAll(".note-card").forEach(card => {
-        card.onclick = () => {
-          const id = card.dataset.id;
-          if (selectMode) {
-            selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id);
-            renderNotes();
-            return;
-          }
-          const n = db.notes.find(x => x.id === id);
-          if (!n) return;
-          if (n.locked && prompt("Senha da nota:") !== n.pin) { toast("Senha incorreta"); return; }
-          openEditor(n);
-        };
-      });
-    }
-
-    /* Drawer & Popover */
-    const openDrawer = () => { $("drawerBackdrop").classList.add("open"); $("drawer").classList.add("open"); };
-    const closeDrawer = () => { $("drawerBackdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
-    $("btnMenu").onclick = openDrawer;
-    $("drawerBackdrop").onclick = closeDrawer;
-
-    $("drawer").querySelectorAll("[data-filter]").forEach(btn => btn.onclick = () => {
-      activeFilter = btn.dataset.filter;
-      if (activeFilter === "tags") {
-        const tag = prompt("Filtrar por etiqueta (ou vazio para todas):");
-        activeChip = "Todos";
-        toast(tag ? `Etiqueta: ${tag}` : "Todas as notas");
-      }
-      $("drawer").querySelectorAll(".drawer-item").forEach(i => i.classList.toggle("active", i === btn));
-      closeDrawer();
-      showView("viewNotes");
-      renderNotes();
-    });
-
-    $("drawerCal").onclick = () => { closeDrawer(); showView("viewCalendar"); renderCalendar(); };
-    $("drawerTheme").onclick = () => { db.dark = !db.dark; save(); applyTheme(); };
-    $("drawerBackup").onclick = () => {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `easynotes-${todayISO()}.json`; a.click();
-      toast("Backup exportado");
-    };
-
-    $("btnMore").onclick = e => { e.stopPropagation(); $("homePopover").classList.toggle("open"); };
-    document.addEventListener("click", () => { $("homePopover").classList.remove("open"); $("edMenu").classList.remove("open"); });
-    $("actToggleView").onclick = () => { db.viewMode = db.viewMode === "grid" ? "list" : "grid"; save(); renderNotes(); };
-    $("actSelectMode").onclick = () => { selectMode = !selectMode; selectedIds.clear(); toast(selectMode ? "Modo selecionar ativo" : "Seleção encerrada"); renderNotes(); };
-    $("actSort").onclick = () => { db.sortBy = db.sortBy === "updated" ? "title" : "updated"; save(); toast(`Ordenado por ${db.sortBy === "title" ? "título" : "data"}`); renderNotes(); };
-    $("actSync").onclick = () => toast("Dados locais sincronizados");
-    $("actImport").onclick = () => $("importJsonInput").click();
-    $("importJsonInput").onchange = async e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      try { const p = JSON.parse(await f.text()); if (Array.isArray(p.notes)) { db = { ...db, ...p }; save(); applyTheme(); renderNotes(); toast("Importado"); } }
-      catch { toast("Arquivo inválido"); }
-      e.target.value = "";
-    };
-
-    $("btnAddCat").onclick = () => {
-      const name = (prompt("Nova categoria:") || "").trim();
-      if (name && !db.categories.includes(name)) { db.categories.push(name); activeChip = name; save(); renderNotes(); }
-    };
-
-    /* Views */
-    function showView(id) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      $(id).classList.add("active");
-      $("mainAppbar").style.display = id === "viewNotes" ? "flex" : "none";
-    }
-    $("btnOpenCal").onclick = () => { showView("viewCalendar"); renderCalendar(); };
-    $("calBack").onclick = () => { showView("viewNotes"); renderNotes(); };
-
-    /* Pesquisa */
-    $("btnOpenSearch").onclick = () => { $("searchScreen").classList.add("open"); $("searchInput").value = ""; renderSearch(""); $("searchInput").focus(); };
-    $("btnCloseSearch").onclick = () => $("searchScreen").classList.remove("open");
-    $("searchInput").oninput = e => renderSearch(e.target.value.trim().toLowerCase());
-    function renderSearch(q) {
-      const matches = q ? db.notes.filter(n => !n.trashed && ((n.title || "") + " " + strip(n.body)).toLowerCase().includes(q)) : [];
-      if (!matches.length) {
-        $("searchResults").innerHTML = `<div class="empty-state">${SVG_WOMAN_LENS}<div style="color:var(--muted);font-size:1rem;">Ainda sem notas</div></div>`;
-        return;
-      }
-      $("searchResults").innerHTML = matches.map(n => `<div class="note-card" style="margin-bottom:8px;" data-id="${n.id}"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snippet">${esc(strip(n.body))}</div></div>`).join("");
-      $("searchResults").querySelectorAll(".note-card").forEach(c => c.onclick = () => { $("searchScreen").classList.remove("open"); openEditor(db.notes.find(x => x.id === c.dataset.id)); });
-    }
-
-    /* Calendário */
-    function renderCalendar() {
-      const y = calDate.getFullYear(), m = calDate.getMonth();
-      $("calLabel").textContent = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-      const first = new Date(y, m, 1).getDay();
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const prevDays = new Date(y, m, 0).getDate();
-      const noteDates = new Set(db.notes.filter(n => !n.trashed).map(n => n.isoDate));
-      let html = "";
-      for (let i = first - 1; i >= 0; i--) html += `<button class="cal-day muted">${prevDays - i}</button>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        html += `<button class="cal-day ${iso === selectedCalISO ? "selected" : ""} ${noteDates.has(iso) ? "has-note" : ""}" data-iso="${iso}">${d}</button>`;
-      }
-      $("calDays").innerHTML = html;
-      $("calDays").querySelectorAll("[data-iso]").forEach(b => b.onclick = () => { selectedCalISO = b.dataset.iso; renderCalendar(); });
-
-      const dayNotes = db.notes.filter(n => !n.trashed && n.isoDate === selectedCalISO);
-      $("calNotes").innerHTML = dayNotes.length
-        ? dayNotes.map(n => `<div class="note-card" style="margin-top:10px;" onclick="openEditor(db.notes.find(x=>x.id==='${n.id}'))"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snippet">${esc(strip(n.body))}</div></div>`).join("")
-        : `<div class="cal-empty">Nenhuma nota para esta data<br>Pressione "+" para adicionar.</div>`;
-    }
-    $("calPrev").onclick = () => { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); };
-    $("calNext").onclick = () => { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); };
-    $("calToday").onclick = () => { calDate = new Date(); selectedCalISO = todayISO(); renderCalendar(); };
-
-    /* Desenho */
-    const canvas = $("drawCanvas"), ctx = canvas.getContext("2d");
-    let penColor = "#09090b", penWidth = 3, isDrawing = false;
-    window.setDrawColor = (c, w) => { penColor = c; penWidth = w; };
-    window.clearDraw = () => { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); edDrawing = ""; };
-    function pt(e) { const r = canvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) }; }
-    canvas.addEventListener("pointerdown", e => { isDrawing = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-    canvas.addEventListener("pointermove", e => { if (!isDrawing) return; const p = pt(e); ctx.strokeStyle = penColor; ctx.lineWidth = penWidth; ctx.lineCap = "round"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
-    window.addEventListener("pointerup", () => { if (!isDrawing) return; isDrawing = false; edDrawing = canvas.toDataURL("image/png"); });
-
-    /* Editor */
-    function openEditor(note, isoOverride) {
-      editingNote = note ? { ...note } : null;
-      const cats = ["Sem categoria", ...db.categories];
-      $("edCategory").innerHTML = cats.map(c => `<option value="${esc(c)}" ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
-      $("edTitle").value = note?.title || "";
-      $("edRich").innerHTML = note?.body || "";
-      const now = new Date();
-      $("edDate").textContent = note?.dateLabel || `Hoje, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      edChecks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
-      edDrawing = note?.drawing || "";
-      edImage = note?.image || "";
-      edBg = note?.bg || "";
-      edTags = note?.tags ? [...note.tags] : [];
-      $("editor").style.background = edBg || "var(--editor-bg)";
-      $("edImgPreview").src = edImage;
-      $("edImgPreview").style.display = edImage ? "block" : "none";
-      $("edDraw").classList.toggle("open", !!edDrawing);
-      clearDraw();
-      if (edDrawing) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = edDrawing; }
-      editingNote = editingNote || { isoDate: isoOverride || todayISO() };
-      renderChecks();
-      $("editor").classList.add("open");
-    }
-
-    function renderChecks() {
-      $("edChecks").innerHTML = edChecks.map((c, i) => `
-        <div class="chk-item ${c.done ? "done" : ""}">
-          <input type="checkbox" ${c.done ? "checked" : ""} onchange="edChecks[${i}].done=this.checked;renderChecks();" />
-          <input type="text" value="${esc(c.text)}" oninput="edChecks[${i}].text=this.value;" placeholder="Item" />
-          <button class="icon-btn" onclick="edChecks.splice(${i},1);renderChecks();">✕</button>
-        </div>`).join("");
-    }
-
-    $("fabMain").onclick = () => openEditor(null, todayISO());
-    $("fabCal").onclick = () => openEditor(null, selectedCalISO);
-
-    $("edSave").onclick = () => {
-      const title = $("edTitle").value.trim(), body = $("edRich").innerHTML;
-      if (title || strip(body) || edChecks.length || edDrawing || edImage) {
-        const now = new Date();
-        const record = {
-          id: editingNote?.id || uid(),
-          title, body,
-          category: $("edCategory").value,
-          checks: edChecks, drawing: edDrawing, image: edImage, bg: edBg, tags: edTags,
-          pinned: !!editingNote?.pinned, favorite: !!editingNote?.favorite,
-          archived: !!editingNote?.archived, trashed: false,
-          reminder: editingNote?.reminder || "",
-          locked: !!editingNote?.locked, pin: editingNote?.pin || "",
-          isoDate: editingNote?.isoDate || todayISO(),
-          dateLabel: editingNote?.dateLabel || `Hoje, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
-          updatedAt: Date.now()
-        };
-        const idx = db.notes.findIndex(x => x.id === record.id);
-        if (idx >= 0) db.notes[idx] = record; else db.notes.unshift(record);
-        save();
-        toast("Nota salva");
-      }
-      $("editor").classList.remove("open");
-      renderNotes();
-      if ($("viewCalendar").classList.contains("active")) renderCalendar();
-    };
-
-    $("edUndo").onclick = () => document.execCommand("undo");
-    $("edRedo").onclick = () => document.execCommand("redo");
-    $("edShare").onclick = async () => {
-      const txt = `${$("edTitle").value}\n\n${strip($("edRich").innerHTML)}`;
-      if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch {} }
-      navigator.clipboard?.writeText(txt); toast("Copiado");
-    };
-    $("edMore").onclick = e => { e.stopPropagation(); $("edMenu").classList.toggle("open"); };
-
-    $("tbBold").onclick = () => document.execCommand("bold");
-    $("tbCheck").onclick = () => { edChecks.push({ text: "", done: false }); renderChecks(); };
-    $("tbDraw").onclick = () => $("edDraw").classList.toggle("open");
-    $("tbImg").onclick = () => $("edImgInput").click();
-    $("edImgInput").onchange = e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { edImage = r.result; $("edImgPreview").src = edImage; $("edImgPreview").style.display = "block"; }; r.readAsDataURL(f);
-    };
-    $("tbBg").onclick = () => {
-      const p = ["", "#fbf3d5", "#f4f4f5", "#fef3c7", "#e7e5e4"];
-      edBg = p[(p.indexOf(edBg) + 1) % p.length];
-      $("editor").style.background = edBg || "var(--editor-bg)";
-    };
-    $("tbList").onclick = () => document.execCommand("insertUnorderedList");
-    $("tbVoice").onclick = () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { toast("Voz indisponível neste navegador"); return; }
-      const rec = new SR(); rec.lang = "pt-BR";
-      rec.onresult = ev => { $("edRich").innerHTML += (strip($("edRich").innerHTML) ? " " : "") + ev.results[0][0].transcript; };
-      rec.start(); toast("Ouvindo...");
-    };
-
-    /* Ações do menu do editor */
-    $("qPin").onclick = () => { editingNote.pinned = !editingNote.pinned; toast(editingNote.pinned ? "Fixada" : "Desafixada"); };
-    $("qRem").onclick = () => { editingNote.reminder = prompt("Lembrete (ex: 18:00):") || ""; toast("Lembrete salvo"); };
-    $("qLock").onclick = () => {
-      const p = prompt("Senha da nota (vazio remove):");
-      if (p !== null) { editingNote.pin = p.trim(); editingNote.locked = !!editingNote.pin; toast(editingNote.locked ? "Bloqueada" : "Desbloqueada"); }
-    };
-    $("mRead").onclick = () => { const ro = $("edRich").contentEditable === "false"; $("edRich").contentEditable = ro ? "true" : "false"; toast(ro ? "Edição ativa" : "Modo leitura"); };
-    $("mTag").onclick = () => { const t = prompt("Etiquetas (separadas por vírgula):", edTags.join(", ")); if (t !== null) edTags = t.split(",").map(s => s.trim()).filter(Boolean); };
-    $("mExport").onclick = () => { const b = new Blob([`${$("edTitle").value}\n\n${strip($("edRich").innerHTML)}`], { type: "text/plain" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "nota.txt"; a.click(); };
-    $("mInfo").onclick = () => toast(`Data: ${editingNote?.isoDate || todayISO()} · Tags: ${edTags.join(", ") || "nenhuma"}`);
-    $("mFav").onclick = () => { editingNote.favorite = !editingNote.favorite; toast("Favorito atualizado"); };
-    $("mArc").onclick = () => { editingNote.archived = true; const i = db.notes.findIndex(x => x.id === editingNote.id); if (i >= 0) db.notes[i] = editingNote; else db.notes.unshift(editingNote); save(); $("editor").classList.remove("open"); renderNotes(); };
-    $("mDel").onclick = () => { editingNote.trashed = true; const i = db.notes.findIndex(x => x.id === editingNote.id); if (i >= 0) db.notes[i] = editingNote; else db.notes.unshift(editingNote); save(); $("editor").classList.remove("open"); renderNotes(); };
-    $("btnPromo").onclick = () => toast("Versão pessoal sem anúncios");
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=20").catch(() => {}));
-    }
-
-    applyTheme();
-    renderNotes();
-  </script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
