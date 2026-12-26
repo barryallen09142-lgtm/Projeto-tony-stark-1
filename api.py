@@ -25,10 +25,19 @@ client = genai.Client(api_key=API_KEY) if API_KEY else None
 PRIMARY_MODEL = "gemini-3.6-flash"
 FALLBACK_MODEL = "gemini-3.5-flash-lite"
 
-BELLA_SYSTEM_PROMPT = (
-    "Você é a Bella, assistente pessoal de voz e anotações, com fala direta, curta e objetiva em português. "
+BELLA_BASE_PROMPT = (
+    "Você é a Bella, assistente pessoal de voz, anotações e engenharia de software, em português. "
     "Nunca use nem mencione o nome Bellion. "
     "Quando o usuário pedir para criar, ler, editar ou reescrever anotações ou bloco de notas, trate isso como NOTA, nunca como tarefa programada."
+)
+
+CODE_MODE_PROMPT = (
+    "Modo programação multi-linguagem ativo (Python, JS/TS, HTML/CSS, SQL, Bash, C/C++, Go, Rust, Java, Kotlin e afins). "
+    "Entregue diagnóstico direto, código completo sem truncar dentro de blocos ```linguagem, e explicação curta e clara."
+)
+
+VOICE_PLAIN_PROMPT = (
+    "Responda em texto puro, curto e direto, sem asteriscos soltos nem Markdown pesado para leitura fluida por voz."
 )
 
 
@@ -43,6 +52,19 @@ class IARequest(BaseModel):
     contexto_notas: Optional[str] = ""
     historico: Optional[List[HistoryItem]] = []
     modelo: Optional[str] = PRIMARY_MODEL
+    modo_codigo: Optional[bool] = False
+
+
+def _is_code_intent(text: str, explicit_mode: bool) -> bool:
+    if explicit_mode:
+        return True
+    q = (text or "").lower()
+    markers = (
+        "código", "codigo", "script", "função", "funcao", "bug", "erro", "traceback",
+        "python", "javascript", "typescript", "html", "css", "sql", "bash", "docker",
+        "regex", "api", "fastapi", "refatora", "algoritmo", "class ", "def ", "SELECT "
+    )
+    return any(m in q for m in markers)
 
 
 def _build_contents(req: IARequest) -> List[types.Content]:
@@ -50,17 +72,11 @@ def _build_contents(req: IARequest) -> List[types.Content]:
     for item in (req.historico or [])[-10:]:
         role = "model" if item.role in ("assistant", "model") else "user"
         contents.append(
-            types.Content(
-                role=role,
-                parts=[types.Part.from_text(text=item.text)],
-            )
+            types.Content(role=role, parts=[types.Part.from_text(text=item.text)])
         )
     context_block = f"\nContexto:\n{req.contexto_notas}" if req.contexto_notas else ""
     contents.append(
-        types.Content(
-            role="user",
-            parts=[types.Part.from_text(text=f"{req.texto}{context_block}")],
-        )
+        types.Content(role="user", parts=[types.Part.from_text(text=f"{req.texto}{context_block}")])
     )
     return contents
 
@@ -81,7 +97,7 @@ def _generate_with_fallback(preferred_model: str, contents: List[types.Content],
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
-                    temperature=0.4,
+                    temperature=0.35,
                 ),
             )
             return resp.text or "", model_name
@@ -109,21 +125,23 @@ async def endpoint_ia(
     if BACKEND_PASSWORD and x_senha != BACKEND_PASSWORD:
         raise HTTPException(status_code=401, detail="Senha inválida.")
 
-    system_instruction = BELLA_SYSTEM_PROMPT
+    code_mode = _is_code_intent(req.texto or "", bool(req.modo_codigo))
+    parts = [BELLA_BASE_PROMPT, CODE_MODE_PROMPT if code_mode else VOICE_PLAIN_PROMPT]
     if req.instrucao:
-        clean_instruction = req.instrucao.replace("Bellion", "Bella").replace("bellion", "Bella")
-        system_instruction = f"{BELLA_SYSTEM_PROMPT}\n{clean_instruction}"
+        cleaned = req.instrucao.replace("Bellion", "Bella").replace("bellion", "Bella")
+        parts.append(cleaned)
 
+    system_instruction = "\n".join(parts)
     contents = _build_contents(req)
     reply_text, used_model = _generate_with_fallback(req.modelo or PRIMARY_MODEL, contents, system_instruction)
 
-    # Nunca força criar_tarefa quando o pedido menciona notas/biografia
     lower_q = (req.texto or "").lower()
-    is_note_request = any(k in lower_q for k in ("nota", "anotação", "anotacoes", "bloco de notas", "biografia"))
+    is_note_request = any(k in lower_q for k in ("nota", "anotação", "anotacoes", "bloco de notas", "biografia", "receita"))
 
     return {
         "resposta": reply_text.strip(),
         "modelo_usado": used_model,
+        "modo_codigo": code_mode,
         "acao": None if is_note_request else None,
         "tarefa_titulo": None,
     }
