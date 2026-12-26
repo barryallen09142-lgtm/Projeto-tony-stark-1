@@ -18,54 +18,47 @@
       --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 14px 48px; }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 10px 32px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
 
-    /* Topo fixo e centralizado */
     .top-fixed {
       position: sticky; top: 0; z-index: 30;
       background: rgba(0, 0, 0, 0.96);
       border-bottom: 1px solid var(--border);
-      padding: 10px 0 8px;
-      margin-bottom: 14px;
+      padding: 8px 0 6px;
+      margin-bottom: 10px;
     }
-    header {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hdr-titles { text-align: left; }
-    .menu-btn { width: 42px; height: 42px; display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
-    .status { font-size: 0.8rem; color: var(--accent); margin-top: 6px; min-height: 18px; text-align: center; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hdr-left { display: flex; align-items: center; gap: 8px; }
+    .menu-btn { width: 36px; height: 36px; display: grid; place-items: center; font-size: 1.05rem; padding: 0; }
+    .status { font-size: 0.75rem; color: var(--accent); margin-top: 4px; min-height: 15px; text-align: center; }
 
     /* Drawer */
-    .backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      z-index: 40; display: none;
-    }
+    .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 40; display: none; }
     .backdrop.open { display: block; }
     aside.drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 86vw;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 275px; max-width: 85vw;
       background: var(--surface); border-right: 1px solid var(--border);
-      z-index: 50; padding: 18px 14px; overflow-y: auto;
+      z-index: 50; padding: 14px 12px; overflow-y: auto;
       transform: translateX(-100%); transition: transform 0.2s ease;
     }
     aside.drawer.open { transform: translateX(0); }
-    .drawer-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .drawer-sec { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px; }
+    .drawer-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-sec { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 0 5px; }
     .drawer-item {
       width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-      border-radius: 10px; padding: 10px 12px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;
+      border-radius: 9px; padding: 8px 10px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem;
     }
     .drawer-item.active { background: var(--surface-2); border-color: var(--border); color: var(--accent); }
-    .drawer-help { font-size: 0.76rem; color: var(--muted); line-height: 1.4; margin-top: 8px; }
+    .drawer-help { font-size: 0.72rem; color: var(--muted); line-height: 1.35; margin-top: 8px; }
 
     input, textarea, select {
       width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-size: 0.94rem;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.86rem;
     }
     button {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 12px; padding: 9px 13px; font-weight: 600; cursor: pointer; font-size: 0.88rem;
+      border-radius: 10px; padding: 7px 10px; font-weight: 600; cursor: pointer; font-size: 0.82rem;
     }
     button.primary { background: var(--accent); color: var(--accent-text); border: none; }
     button.danger { color: var(--bad); }
@@ -74,66 +67,67 @@
 
     .panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin: 0 auto 12px;
+      border-radius: 12px; padding: 10px; margin: 0 auto 8px;
     }
     .center-box { max-width: 680px; margin: 0 auto; }
-    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
-    .row > * { flex: 1; min-width: 120px; }
+    .row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1; min-width: 0; }
 
-    /* Área de rolagem inferior para notas e histórico de contas */
-    .scroll-feed {
-      max-height: 58vh;
-      overflow-y: auto;
-      padding-right: 2px;
-      margin-top: 8px;
-    }
+    /* Barra de mês numa única linha */
+    .month-bar { display: grid; grid-template-columns: 40px 1fr 40px; gap: 6px; align-items: center; }
+    .month-bar button { padding: 8px 0; text-align: center; }
+
+    /* Grade compacta do formulário de contas */
+    .tx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .tx-full { grid-column: 1 / -1; }
+
+    .scroll-feed { max-height: 46vh; overflow-y: auto; padding-right: 2px; margin-top: 6px; }
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px; margin-top: 10px;
+      border-radius: 12px; padding: 10px; margin-top: 7px;
     }
     .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
     .badge {
-      font-size: 0.74rem; color: var(--accent); background: var(--surface-2);
-      padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+      font-size: 0.68rem; color: var(--accent); background: var(--surface-2);
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
     }
     .badge.paid { color: var(--ok); }
     .badge.pending { color: var(--accent); }
     .badge.rollover { color: #93c5fd; }
-    .body-text { margin-top: 7px; color: #d1d5db; font-size: 0.92rem; white-space: pre-wrap; }
-    .meta { font-size: 0.76rem; color: var(--muted); margin-top: 7px; text-align: center; }
-    .card .meta { text-align: left; }
+    .body-text { margin-top: 5px; color: #d1d5db; font-size: 0.86rem; white-space: pre-wrap; }
+    .meta { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
-    .kpi span { display: block; font-size: 0.74rem; color: var(--muted); }
-    .kpi strong { font-size: 1rem; margin-top: 4px; display: block; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; text-align: center; }
+    .kpi span { display: block; font-size: 0.69rem; color: var(--muted); }
+    .kpi strong { font-size: 0.92rem; margin-top: 2px; display: block; }
     .ok { color: var(--ok); }
     .bad { color: var(--bad); }
 
-    .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
-    .donut-legend { flex: 1; min-width: 180px; display: grid; gap: 8px; font-size: 0.86rem; }
+    .donut-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .donut-legend { flex: 1; display: grid; gap: 5px; font-size: 0.8rem; }
     .legend-item { display: flex; justify-content: space-between; align-items: center; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 
-    .cal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .cal-nav { display: flex; align-items: center; gap: 6px; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
-    .cal-dow { font-size: 0.72rem; color: var(--muted); padding: 4px 0; }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .cal-nav { display: flex; gap: 4px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow { font-size: 0.68rem; color: var(--muted); padding: 2px 0; }
     .cal-day {
-      background: var(--surface-2); border: 1px solid transparent; border-radius: 10px;
-      padding: 8px 4px; font-size: 0.84rem; position: relative;
+      background: var(--surface-2); border: 1px solid transparent; border-radius: 8px;
+      padding: 6px 2px; font-size: 0.78rem; position: relative;
     }
     .cal-day.holiday { color: var(--accent); }
     .cal-day.has-dot::after {
-      content: ""; width: 5px; height: 5px; border-radius: 50%;
-      background: var(--ok); position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+      content: ""; width: 4px; height: 4px; border-radius: 50%;
+      background: var(--ok); position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
     }
     .cal-day.selected { border-color: var(--accent); background: #261e0d; }
 
     .view { display: none; }
     .view.active { display: block; }
-    .empty { text-align: center; color: var(--muted); padding: 28px 12px; }
+    .empty { text-align: center; color: var(--muted); padding: 22px 10px; font-size: 0.84rem; }
   </style>
 </head>
 <body>
@@ -158,7 +152,7 @@
     <button class="drawer-item" id="importBtn"><span>Restaurar backup</span><span>↑</span></button>
     <input id="importFile" type="file" accept="application/json,.json" hidden />
     <p class="drawer-help">
-      <strong>Restaurar</strong> abre um backup <code>.json</code> que você baixou antes e recupera suas notas, contas e eventos no aparelho.
+      <strong>Restaurar</strong> abre um backup <code>.json</code> salvo antes e recupera seus dados no aparelho.
     </p>
   </aside>
 
@@ -167,9 +161,9 @@
       <header>
         <div class="hdr-left">
           <button class="menu-btn" id="openDrawer" aria-label="Abrir menu">☰</button>
-          <div class="hdr-titles">
-            <h1 id="pageTitle" style="font-size:1.15rem;">Notas</h1>
-            <div id="pageSub" style="font-size:0.74rem; color:var(--muted);">Tudo · Offline</div>
+          <div>
+            <h1 id="pageTitle" style="font-size:1.05rem;">Notas</h1>
+            <div id="pageSub" style="font-size:0.7rem; color:var(--muted);">Tudo · Offline</div>
           </div>
         </div>
       </header>
@@ -180,8 +174,8 @@
     <section id="view-notes" class="view active">
       <div class="center-box">
         <div class="panel">
-          <input id="noteTitle" type="text" placeholder="Título (ex.: Bio, Ensaio, Projeto)" style="margin-bottom:8px;" />
-          <div class="row" style="margin-top:0; margin-bottom:8px;">
+          <input id="noteTitle" type="text" placeholder="Título (ex.: Bio, Ensaio, Projeto)" />
+          <div class="tx-grid">
             <select id="noteCat">
               <option value="Estudo">Estudo</option>
               <option value="Vida pessoal">Vida pessoal</option>
@@ -189,8 +183,8 @@
               <option value="Geral">Geral</option>
             </select>
             <input id="noteDate" type="date" />
+            <textarea id="noteBody" class="tx-full" rows="4" placeholder="Escreva sua bio, anotações ou ideias..."></textarea>
           </div>
-          <textarea id="noteBody" rows="5" placeholder="Escreva sua bio, anotações ou ideias..."></textarea>
           <div class="row">
             <button class="primary" id="saveNoteBtn">Salvar nota</button>
             <button id="clearNoteBtn">Limpar</button>
@@ -206,12 +200,12 @@
     <section id="view-finance" class="view">
       <div class="center-box">
         <div class="panel">
-          <div class="row" style="margin-top:0;">
+          <div class="month-bar">
             <button id="prevFinMonth" title="Mês anterior">‹</button>
             <input id="finMonth" type="month" aria-label="Mês das contas" />
             <button id="nextFinMonth" title="Próximo mês">›</button>
           </div>
-          <div class="meta" id="finMonthInfo">Apenas lançamentos deste mês entram no cálculo.</div>
+          <div class="meta" id="finMonthInfo" style="text-align:center;">Apenas lançamentos deste mês entram no cálculo.</div>
         </div>
 
         <div class="grid-4">
@@ -222,27 +216,27 @@
         </div>
 
         <div class="panel">
-          <strong style="display:block; margin-bottom:10px; font-size:0.95rem; text-align:center;">Estatística</strong>
+          <strong style="display:block; margin-bottom:6px; font-size:0.86rem;">Estatística</strong>
           <div class="donut-wrap">
-            <svg id="donutSvg" width="126" height="126" viewBox="0 0 126 126" aria-label="Estatística de gastos">
+            <svg id="donutSvg" width="92" height="92" viewBox="0 0 126 126" aria-label="Estatística de gastos" style="flex-shrink:0;">
               <circle cx="63" cy="63" r="46" fill="none" stroke="#27272a" stroke-width="16" />
               <circle id="donutPaid" cx="63" cy="63" r="46" fill="none" stroke="#f87171" stroke-width="16"
-                stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+                transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
               <circle id="donutPending" cx="63" cy="63" r="46" fill="none" stroke="#f59e0b" stroke-width="16"
-                stroke-linecap="butt" transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
-              <text id="donutCenter" x="63" y="67" text-anchor="middle" fill="#f3f4f6" font-size="13" font-weight="700">0%</text>
+                transform="rotate(-90 63 63)" stroke-dasharray="0 289.03" />
+              <text id="donutCenter" x="63" y="68" text-anchor="middle" fill="#f3f4f6" font-size="16" font-weight="700">0%</text>
             </svg>
             <div class="donut-legend">
               <div class="legend-item"><span><i class="dot" style="background:#f87171;"></i>Pagos</span><strong id="legPaid">R$ 0,00</strong></div>
               <div class="legend-item"><span><i class="dot" style="background:#f59e0b;"></i>Pendentes</span><strong id="legPending">R$ 0,00</strong></div>
-              <div class="legend-item"><span style="color:var(--muted);">Total de contas</span><strong id="legTotal">R$ 0,00</strong></div>
+              <div class="legend-item"><span style="color:var(--muted);">Total</span><strong id="legTotal">R$ 0,00</strong></div>
             </div>
           </div>
         </div>
 
         <div class="panel">
-          <input id="txDesc" type="text" placeholder="Descrição (ex.: Internet, Mercado, Freela)" style="margin-bottom:8px;" />
-          <div class="row" style="margin-top:0;">
+          <div class="tx-grid" style="margin-top:0;">
+            <input id="txDesc" class="tx-full" type="text" placeholder="Descrição (ex.: Internet, Mercado, Freela)" />
             <select id="txType">
               <option value="expense">Gasto / Conta</option>
               <option value="income">Entrada</option>
@@ -259,8 +253,8 @@
           </div>
         </div>
 
-        <div class="row" style="margin-bottom:8px;">
-          <button class="chip active" data-txfilter="all">Histórico (mês)</button>
+        <div class="row" style="margin-bottom:6px;">
+          <button class="chip active" data-txfilter="all">Histórico</button>
           <button class="chip" data-txfilter="pending">Pendentes</button>
           <button class="chip" data-txfilter="paid">Pagos</button>
         </div>
@@ -277,24 +271,24 @@
               <button id="prevYear" title="Ano anterior">«</button>
               <button id="prevMonth" title="Mês anterior">‹</button>
             </div>
-            <strong id="monthLabel"></strong>
+            <strong id="monthLabel" style="font-size:0.9rem;"></strong>
             <div class="cal-nav">
               <button id="nextMonth" title="Próximo mês">›</button>
               <button id="nextYear" title="Próximo ano">»</button>
             </div>
           </div>
           <div class="cal-grid" id="calDow"></div>
-          <div class="cal-grid" id="calDays" style="margin-top:6px;"></div>
+          <div class="cal-grid" id="calDays" style="margin-top:4px;"></div>
         </div>
 
         <div class="panel">
-          <strong id="selectedDateLabel" style="display:block; text-align:center;">Dia selecionado</strong>
-          <div id="holidayBox" class="meta" style="margin-top:6px;"></div>
-          <div id="dayFinanceBox" class="meta" style="margin-top:6px;"></div>
-          <div id="daySummary" style="margin-top:8px;"></div>
-          <div class="row" style="margin-top:12px;">
-            <input id="customHolidayInput" type="text" placeholder="Marcar feriado ou evento neste dia (ex.: Feriado local)" />
-            <button id="saveHolidayBtn">Salvar no dia</button>
+          <strong id="selectedDateLabel" style="display:block; text-align:center; font-size:0.9rem;">Dia selecionado</strong>
+          <div id="holidayBox" class="meta" style="text-align:center;"></div>
+          <div id="dayFinanceBox" class="meta" style="text-align:center;"></div>
+          <div id="daySummary" style="margin-top:6px;"></div>
+          <div class="row" style="margin-top:8px;">
+            <input id="customHolidayInput" type="text" placeholder="Feriado ou evento neste dia" />
+            <button id="saveHolidayBtn">Salvar</button>
           </div>
         </div>
       </div>
@@ -312,11 +306,7 @@
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const currentMonthStr = () => todayStr().slice(0, 7);
 
-    let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
-      notes: [],
-      txs: [],
-      customHolidays: {}
-    };
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || { notes: [], txs: [], customHolidays: {} };
     if (!db.customHolidays) db.customHolidays = {};
 
     let editingNoteId = null;
@@ -334,7 +324,7 @@
     function setStatus(msg) {
       $("status").textContent = msg;
       clearTimeout(setStatus._t);
-      setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 3400);
+      setStatus._t = setTimeout(() => { $("status").textContent = ""; }, 3200);
     }
 
     function shiftMonth(ym, delta) {
@@ -344,7 +334,6 @@
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
     }
 
-    // Drawer
     function openMenu() { $("drawer").classList.add("open"); $("backdrop").classList.add("open"); }
     function closeMenu() { $("drawer").classList.remove("open"); $("backdrop").classList.remove("open"); }
     $("openDrawer").addEventListener("click", openMenu);
@@ -389,7 +378,6 @@
       });
     }
 
-    // Notas
     $("noteDate").value = todayStr();
     $("txDate").value = todayStr();
     $("finMonth").value = activeFinMonth;
@@ -427,7 +415,6 @@
       $("noteDate").value = n.date || todayStr();
       $("noteBody").value = n.body || "";
       showView("view-notes");
-      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     window.delNote = id => {
@@ -451,17 +438,12 @@
         db.notes.unshift({ id: String(Date.now()), title, cat, date, body });
         setStatus("Nota salva.");
       }
-      saveDB();
-      $("noteTitle").value = ""; $("noteBody").value = "";
-      renderNotes();
+      saveDB(); $("noteTitle").value = ""; $("noteBody").value = ""; renderNotes();
     });
 
-    $("clearNoteBtn").addEventListener("click", () => {
-      editingNoteId = null; $("noteTitle").value = ""; $("noteBody").value = "";
-    });
+    $("clearNoteBtn").addEventListener("click", () => { editingNoteId = null; $("noteTitle").value = ""; $("noteBody").value = ""; });
     $("searchNotes").addEventListener("input", renderNotes);
 
-    // Finanças separadas por mês + Estatística
     function renderDonut(paidExp, pendingExp) {
       const total = paidExp + pendingExp;
       const circ = 2 * Math.PI * 46;
@@ -476,7 +458,7 @@
         $("donutPaid").setAttribute("stroke-dashoffset", "0");
         $("donutPending").setAttribute("stroke-dasharray", `${pendLen} ${circ}`);
         $("donutPending").setAttribute("stroke-dashoffset", String(-paidLen));
-        $("donutCenter").textContent = `${Math.round((paidExp / total) * 100)}% pago`;
+        $("donutCenter").textContent = `${Math.round((paidExp / total) * 100)}%`;
       }
       $("legPaid").textContent = fmtBRL(paidExp);
       $("legPending").textContent = fmtBRL(pendingExp);
@@ -503,7 +485,7 @@
 
       const otherPendingCount = db.txs.filter(t => t.type === "expense" && t.status !== "paid" && (t.date || "").slice(0, 7) !== activeFinMonth).length;
       $("finMonthInfo").textContent = otherPendingCount > 0
-        ? `Este mês não mistura outros meses. Há ${otherPendingCount} conta(s) pendente(s) em outros meses.`
+        ? `Este mês isolado · ${otherPendingCount} pendente(s) em outros meses.`
         : "Apenas lançamentos deste mês entram no cálculo.";
 
       renderDonut(paidExp, pendingExp);
@@ -515,7 +497,7 @@
       });
 
       if (!filtered.length) {
-        $("txList").innerHTML = `<div class="empty">Nenhum lançamento em ${esc(activeFinMonth)} nesse filtro.</div>`;
+        $("txList").innerHTML = `<div class="empty">Nenhum lançamento em ${esc(activeFinMonth)}.</div>`;
         return;
       }
 
@@ -533,16 +515,14 @@
               <div style="text-align:right;">
                 <strong class="${isExp ? "bad" : "ok"}">${isExp ? "-" : "+"} ${fmtBRL(t.amount)}</strong>
                 <div class="meta">
-                  ${isExp
-                    ? `<span class="badge ${isPaid ? "paid" : "pending"}">${isPaid ? "Pago" : "Pendente"}</span>`
-                    : `<span class="badge paid">Recebido</span>`}
+                  ${isExp ? `<span class="badge ${isPaid ? "paid" : "pending"}">${isPaid ? "Pago" : "Pendente"}</span>` : `<span class="badge paid">Recebido</span>`}
                   ${t.rolledFrom ? `<span class="badge rollover">Transferida</span>` : ""}
                 </div>
               </div>
             </div>
             <div class="row">
-              ${isExp ? `<button class="ok-btn" onclick="togglePaid('${t.id}')">${isPaid ? "Marcar pendente" : "Marcar como pago"}</button>` : ""}
-              ${isExp && !isPaid ? `<button onclick="rolloverTx('${t.id}')">Passar p/ ${nextMonth}</button>` : ""}
+              ${isExp ? `<button class="ok-btn" onclick="togglePaid('${t.id}')">${isPaid ? "Pendente" : "Marcar pago"}</button>` : ""}
+              ${isExp && !isPaid ? `<button onclick="rolloverTx('${t.id}')">P/ ${nextMonth}</button>` : ""}
               <button class="danger" onclick="delTx('${t.id}')">Remover</button>
             </div>
           </div>
@@ -553,10 +533,7 @@
     $("prevFinMonth").addEventListener("click", () => { activeFinMonth = shiftMonth(activeFinMonth, -1); renderFinance(); });
     $("nextFinMonth").addEventListener("click", () => { activeFinMonth = shiftMonth(activeFinMonth, 1); renderFinance(); });
     $("finMonth").addEventListener("change", e => {
-      if (e.target.value) {
-        activeFinMonth = e.target.value < "2000-01" ? "2000-01" : e.target.value;
-        renderFinance();
-      }
+      if (e.target.value) { activeFinMonth = e.target.value < "2000-01" ? "2000-01" : e.target.value; renderFinance(); }
     });
 
     document.querySelectorAll("button[data-txfilter]").forEach(btn => {
@@ -572,7 +549,6 @@
       if (!t || t.type !== "expense") return;
       t.status = t.status === "paid" ? "pending" : "paid";
       saveDB(); renderFinance();
-      setStatus(t.status === "paid" ? "Marcada como paga." : "Marcada como pendente.");
     };
 
     window.rolloverTx = id => {
@@ -584,16 +560,11 @@
       t.rolledFrom = t.rolledFrom || oldMonth;
       t.date = `${nextMonth}-${dayPart}`;
       t.status = "pending";
-      saveDB();
-      activeFinMonth = nextMonth;
-      renderFinance();
-      setStatus(`Conta transferida para ${nextMonth} como Pendente.`);
+      saveDB(); activeFinMonth = nextMonth; renderFinance();
+      setStatus(`Transferida para ${nextMonth} como Pendente.`);
     };
 
-    window.delTx = id => {
-      db.txs = db.txs.filter(x => x.id !== id);
-      saveDB(); renderFinance(); setStatus("Lançamento removido.");
-    };
+    window.delTx = id => { db.txs = db.txs.filter(x => x.id !== id); saveDB(); renderFinance(); };
 
     $("txType").addEventListener("change", () => {
       $("txStatus").style.display = $("txType").value === "expense" ? "block" : "none";
@@ -608,12 +579,9 @@
       if (!Number.isFinite(amount) || amount <= 0) return;
       db.txs.unshift({ id: String(Date.now()), desc, type, status, amount, date });
       activeFinMonth = date.slice(0, 7);
-      saveDB();
-      $("txDesc").value = ""; $("txAmount").value = "";
-      renderFinance(); setStatus("Lançamento salvo no mês.");
+      saveDB(); $("txDesc").value = ""; $("txAmount").value = ""; renderFinance();
     });
 
-    // Feriados Brasil (fixos + Páscoa)
     function easterDate(year) {
       const a = year % 19, b = Math.floor(year / 100), c = year % 100;
       const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
@@ -640,16 +608,10 @@
         [`${year}-12-25`]: "Natal"
       };
       const easter = easterDate(year);
-      const addDays = (days, name) => {
-        const dt = new Date(easter); dt.setDate(dt.getDate() + days);
-        map[isoFromDate(dt)] = name;
-      };
-      addDays(-47, "Carnaval"); addDays(-2, "Sexta-feira Santa");
-      addDays(0, "Páscoa"); addDays(60, "Corpus Christi");
+      const addDays = (days, name) => { const dt = new Date(easter); dt.setDate(dt.getDate() + days); map[isoFromDate(dt)] = name; };
+      addDays(-47, "Carnaval"); addDays(-2, "Sexta-feira Santa"); addDays(0, "Páscoa"); addDays(60, "Corpus Christi");
       Object.entries(db.customHolidays || {}).forEach(([iso, name]) => {
-        if (iso.startsWith(`${year}-`) && name) {
-          map[iso] = map[iso] ? `${map[iso]} · ${name}` : name;
-        }
+        if (iso.startsWith(`${year}-`) && name) map[iso] = map[iso] ? `${map[iso]} · ${name}` : name;
       });
       return map;
     }
@@ -659,21 +621,14 @@
       const y = calRef.getFullYear(), m = calRef.getMonth();
       $("monthLabel").textContent = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       $("calDow").innerHTML = ["D","S","T","Q","Q","S","S"].map(d => `<div class="cal-dow">${d}</div>`).join("");
-
       const holidays = getHolidaysForYear(y);
       const firstDow = new Date(y, m, 1).getDay();
       const totalDays = new Date(y, m + 1, 0).getDate();
       const activeDates = new Set([...db.notes.map(n => n.date), ...db.txs.map(t => t.date)]);
-
       let cells = Array(firstDow).fill("<div></div>");
       for (let d = 1; d <= totalDays; d++) {
         const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-        const cls = [
-          "cal-day",
-          holidays[iso] ? "holiday" : "",
-          activeDates.has(iso) ? "has-dot" : "",
-          iso === selectedDay ? "selected" : ""
-        ].filter(Boolean).join(" ");
+        const cls = ["cal-day", holidays[iso] ? "holiday" : "", activeDates.has(iso) ? "has-dot" : "", iso === selectedDay ? "selected" : ""].filter(Boolean).join(" ");
         cells.push(`<button class="${cls}" onclick="pickDay('${iso}')">${d}</button>`);
       }
       $("calDays").innerHTML = cells.join("");
@@ -690,82 +645,57 @@
       const [y, m, d] = selectedDay.split("-");
       $("selectedDateLabel").textContent = `Dia ${d}/${m}/${y}`;
       const hName = holidays[selectedDay];
-      $("holidayBox").innerHTML = hName
-        ? `<span class="badge">Feriado / Marcado: ${esc(hName)}</span>`
-        : "Sem feriado registrado nesse dia.";
-
+      $("holidayBox").innerHTML = hName ? `<span class="badge">${esc(hName)}</span>` : "Sem feriado registrado.";
       const dayNotes = db.notes.filter(n => n.date === selectedDay);
       const dayTxs = db.txs.filter(t => t.date === selectedDay);
       const dayExpPaid = dayTxs.filter(t => t.type === "expense" && t.status === "paid").reduce((s,t)=>s+t.amount,0);
       const dayExpPend = dayTxs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s,t)=>s+t.amount,0);
       const dayInc = dayTxs.filter(t => t.type === "income").reduce((s,t)=>s+t.amount,0);
-      $("dayFinanceBox").textContent = dayTxs.length
-        ? `No dia: +${fmtBRL(dayInc)} · Pago: ${fmtBRL(dayExpPaid)} · Pendente: ${fmtBRL(dayExpPend)}`
-        : "Sem movimentação financeira nesse dia.";
-
+      $("dayFinanceBox").textContent = dayTxs.length ? `+${fmtBRL(dayInc)} · Pago: ${fmtBRL(dayExpPaid)} · Pendente: ${fmtBRL(dayExpPend)}` : "Sem movimentação.";
       const lines = [
-        ...dayNotes.map(n => `• Nota [${n.cat}]: ${n.title || "Sem título"}`),
-        ...dayTxs.map(t => `• ${t.type === "income" ? "Entrada" : "Gasto"} (${t.status === "paid" ? "Pago" : "Pendente"}): ${t.desc || "Item"} (${fmtBRL(t.amount)})`)
+        ...dayNotes.map(n => `• [${n.cat}] ${n.title || "Sem título"}`),
+        ...dayTxs.map(t => `• ${t.desc || "Item"} (${t.status === "paid" ? "Pago" : "Pendente"}): ${fmtBRL(t.amount)}`)
       ];
-      $("daySummary").innerHTML = lines.length
-        ? `<div class="body-text">${esc(lines.join("\n"))}</div>`
-        : '<div class="meta">Nada registrado nesse dia.</div>';
+      $("daySummary").innerHTML = lines.length ? `<div class="body-text">${esc(lines.join("\n"))}</div>` : '<div class="meta" style="text-align:center;">Nada registrado.</div>';
       $("customHolidayInput").value = db.customHolidays[selectedDay] || "";
     }
 
     $("saveHolidayBtn").addEventListener("click", () => {
       const val = $("customHolidayInput").value.trim();
-      if (val) db.customHolidays[selectedDay] = val;
-      else delete db.customHolidays[selectedDay];
-      saveDB(); renderCalendar(); setStatus("Marcação do dia atualizada.");
+      if (val) db.customHolidays[selectedDay] = val; else delete db.customHolidays[selectedDay];
+      saveDB(); renderCalendar(); setStatus("Salvo no dia.");
     });
 
-    // Insights
     function renderInsights() {
-      const byCat = {};
-      db.notes.forEach(n => { byCat[n.cat || "Geral"] = (byCat[n.cat || "Geral"] || 0) + 1; });
-      const topCat = Object.entries(byCat).sort((a,b) => b[1]-a[1])[0];
-
       const monthTxs = db.txs.filter(t => (t.date || "").slice(0, 7) === activeFinMonth);
       const inc = monthTxs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
       const paidExp = monthTxs.filter(t => t.type === "expense" && t.status === "paid").reduce((s, t) => s + t.amount, 0);
       const pendingExp = monthTxs.filter(t => t.type === "expense" && t.status !== "paid").reduce((s, t) => s + t.amount, 0);
-
       const tips = [
-        `Notas salvas: ${db.notes.length}.${topCat ? ` Foco atual: ${topCat[0]} (${topCat[1]}).` : ""}`,
-        `Em ${activeFinMonth}: saldo real (pagos) ${fmtBRL(inc - paidExp)} · saldo previsto ${fmtBRL(inc - paidExp - pendingExp)}.`,
-        `Pendências em ${activeFinMonth}: ${fmtBRL(pendingExp)}.`,
-        "Dica: se uma conta não deu pra pagar no mês, use 'Passar p/ próximo mês' pra manter o histórico separado."
+        `Notas: ${db.notes.length}.`,
+        `${activeFinMonth}: saldo ${fmtBRL(inc - paidExp)} · previsto ${fmtBRL(inc - paidExp - pendingExp)}.`,
+        `Pendentes no mês: ${fmtBRL(pendingExp)}.`
       ];
       $("insightsBox").innerHTML = tips.map(t => `<div class="card"><div class="body-text">${esc(t)}</div></div>`).join("");
     }
 
-    // Backup (.json)
     $("downloadBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `caderno-backup-${todayStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      closeMenu();
-      setStatus("Backup baixado.");
+      a.href = url; a.download = `caderno-backup-${todayStr()}.json`; a.click();
+      URL.revokeObjectURL(url); closeMenu(); setStatus("Backup baixado.");
     });
 
     const importFile = $("importFile");
     $("importBtn").addEventListener("click", () => importFile.click());
     importFile.addEventListener("change", async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
         if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.txs)) {
           db = { notes: parsed.notes, txs: parsed.txs, customHolidays: parsed.customHolidays || {} };
-          saveDB();
-          renderNotes(); renderFinance(); renderCalendar(); renderInsights();
-          closeMenu();
-          setStatus("Backup restaurado.");
+          saveDB(); renderNotes(); renderFinance(); renderCalendar(); renderInsights(); closeMenu(); setStatus("Backup restaurado.");
         }
       } catch (_) { setStatus("Arquivo inválido."); }
       importFile.value = "";
